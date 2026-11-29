@@ -1,0 +1,269 @@
+{
+  "task_id": "META64_problem_001216",
+  "vf": 0.33873128854609613,
+  "quantity": "actual saved filtered physical density at step 0",
+  "scale": [
+    0,
+    1
+  ],
+  "support": "blue > ux / ^ uy; not passive solid constraints",
+  "force": "orange arrows with direction from actual force components",
+  "source_selection": "same-task latest representative sources in merged_source_manifest500; no reconstruction/optimization",
+  "new_FE": 0,
+  "new_API": 0,
+  "records": [
+    {
+      "method": "U",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/U/oc50/state_0000.npz",
+      "sha256": "1fd22d9f7799db6e7ad6b9c31c237ff119471511d094087937caa6f5abb054f3",
+      "image": "U_x0.png",
+      "volume": 0.33873128854609624,
+      "min_density": 0.33873128854609613,
+      "max_density": 0.33873128854609624,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "H4_B010",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/H4_B010/oc50/state_0000.npz",
+      "sha256": "c9084b9d82daeb101d79f89cb396d07b980066ee75a9bddb1dcce0fd48008d88",
+      "image": "H4_B010_x0.png",
+      "volume": 0.338731288546117,
+      "min_density": 0.3054885249858753,
+      "max_density": 0.36651527270624384,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "H4_B020",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/H4_B020/oc50/state_0000.npz",
+      "sha256": "20165aaf495183ba030dd7b19e177acb6b42c7eb8f4301a1e66623b3ee650187",
+      "image": "H4_B020_x0.png",
+      "volume": 0.33873128854613777,
+      "min_density": 0.2722457614256544,
+      "max_density": 0.39429925686639145,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "H9_B010",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/H9_B010/oc50/state_0000.npz",
+      "sha256": "df80d7b4aeb2218519463100f1d4bc5bba57be208f1623ff099afd99e24128a7",
+      "image": "H9_B010_x0.png",
+      "volume": 0.3387312885455327,
+      "min_density": 0.3077007579214278,
+      "max_density": 0.3783895445274392,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "PG1",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG1/oc50/state_0000.npz",
+      "sha256": "e2c311cfeb1cf0820860ebd96e444e71cee3660cf736f8d755a334e65270b29a",
+      "image": "PG1_x0.png",
+      "volume": 0.3387312885472854,
+      "min_density": 0.27644000398733987,
+      "max_density": 0.3749502816109134,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "PG2",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG2/oc50/state_0000.npz",
+      "sha256": "c3c316467cc23effb8120bcccb0cecebaa688b87040d1ca15cc7d665c0521122",
+      "image": "PG2_x0.png",
+      "volume": 0.3387312885439058,
+      "min_density": 0.22603731655193568,
+      "max_density": 0.4022503614723355,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "PG3",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG3/oc50/state_0000.npz",
+      "sha256": "ca46af75cf78a2f7c83845f81e4dd01bfaf8568c19e1e800a0267d7299720391",
+      "image": "PG3_x0.png",
+      "volume": 0.338731288548516,
+      "min_density": 0.173359289877487,
+      "max_density": 0.42954830270928884,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "PG4",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG4/oc50/state_0000.npz",
+      "sha256": "cccdb2eb6358f4683b2b9b32892b17145247ed38a73037131067f998c60b76a1",
+      "image": "PG4_x0.png",
+      "volume": 0.33873128854093976,
+      "min_density": 0.12120958542538958,
+      "max_density": 0.4568063636169111,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "R4_B020",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/R4_B020/oc50/state_0000.npz",
+      "sha256": "36b81e023765cf21cb689ebea48c48672ac6bcbf40fbdac518b54397923d2f1e",
+      "image": "R4_B020_x0.png",
+      "volume": 0.3387312885447722,
+      "min_density": 0.2715790339781919,
+      "max_density": 0.3779763396153743,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "MIX_PG1_H4",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/MIX_PG1_H4/oc50/state_0000.npz",
+      "sha256": "57669c10fb896f3e2dce0ccbd9ea713b07412a3be771f354f960a829f69198fc",
+      "image": "MIX_PG1_H4_x0.png",
+      "volume": 0.33873128854801327,
+      "min_density": 0.27134178630653555,
+      "max_density": 0.42857047912522445,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "MIX_PG2_H9",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/MIX_PG2_H9/oc50/state_0000.npz",
+      "sha256": "c3a3f170099946712fba73388000d7f61fa288615d108b8f708a10eb8bc9ad13",
+      "image": "MIX_PG2_H9_x0.png",
+      "volume": 0.33873128854417384,
+      "min_density": 0.27201477067400237,
+      "max_density": 0.4441642225336504,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "GUIDED9_B025",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/GUIDED9_B025/oc50/state_0000.npz",
+      "sha256": "4bda0834cf14724178da0c55b4619bb2b6fba34a55f3d7cc21d155a3a4bab7b9",
+      "image": "GUIDED9_B025_x0.png",
+      "volume": 0.33873128854575496,
+      "min_density": 0.2577949381038289,
+      "max_density": 0.39775872261318324,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "SMOOTH_NOISE05",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/SMOOTH_NOISE05/oc50/state_0000.npz",
+      "sha256": "ab582b01f1a1d2e9ffc955d03e6238204ee61c4fcb61c898ef624e55d1cb6924",
+      "image": "SMOOTH_NOISE05_x0.png",
+      "volume": 0.3387312885432887,
+      "min_density": 0.30793766532317934,
+      "max_density": 0.36639946906935694,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "SMOOTH_NOISE10",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/SMOOTH_NOISE10/oc50/state_0000.npz",
+      "sha256": "a768f7cf0a05854d1696e0b7e5cf557ccf355c911b9050c38bcee8192e4d5052",
+      "image": "SMOOTH_NOISE10_x0.png",
+      "volume": 0.33873128855531104,
+      "min_density": 0.27860555959482997,
+      "max_density": 0.39478854811717146,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "STRESS_TRAJ_B025",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/STRESS_TRAJ_B025/oc50/state_0000.npz",
+      "sha256": "73e84bfa576b67e3f42c42c2f015c727b157a6d87252dded81ba8fe6237ff66d",
+      "image": "STRESS_TRAJ_B025_x0.png",
+      "volume": 0.3387312885479187,
+      "min_density": 0.2563173362898952,
+      "max_density": 0.434761318817921,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "STRESS_RIDGE_B025",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/STRESS_RIDGE_B025/oc50/state_0000.npz",
+      "sha256": "8f08b55cb024e6c52dd8af4809bfd89ffec1ab133232e37354a0e9872c4dc94a",
+      "image": "STRESS_RIDGE_B025_x0.png",
+      "volume": 0.3387312885479079,
+      "min_density": 0.25404871640957244,
+      "max_density": 0.5040484126981694,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "COARSE30_MPC",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/COARSE30_MPC/oc50/state_0000.npz",
+      "sha256": "105b6fc48faf9b1e11146c3516c8f2354647d6f70c3a7d9553e816684e3e5b36",
+      "image": "COARSE30_MPC_x0.png",
+      "volume": 0.33873128854274287,
+      "min_density": 1.997577635314827e-06,
+      "max_density": 0.9999989975737582,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "COARSE80_MPC",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/COARSE80_MPC/oc50/state_0000.npz",
+      "sha256": "2cf209d182fd08759d78cff00d7d4d9a65df890b995d44c3563aa0d1cb1e76a4",
+      "image": "COARSE80_MPC_x0.png",
+      "volume": 0.33873128854876644,
+      "min_density": 1.997645067947569e-06,
+      "max_density": 0.9999989976415139,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "HC1_B020",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/literature_train1000/tasks/META64_problem_001216/HC1_B020/state_0000.npz",
+      "sha256": "5581497f050dc832d125e3f02e189d05c346c7a31e412b951cc0cb815a9e46cc",
+      "image": "HC1_B020_x0.png",
+      "volume": 0.33873128854669887,
+      "min_density": 0.27147301335587043,
+      "max_density": 0.3702971372412649,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "RAND_IID_S03",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/literature_train1000/tasks/META64_problem_001216/RAND_IID_S03/state_0000.npz",
+      "sha256": "59565f7d92d161703ca9ed90b9c5c311292e9c4efd553498d6edf19c30575ad9",
+      "image": "RAND_IID_S03_x0.png",
+      "volume": 0.33873128855239776,
+      "min_density": 0.11189590895527529,
+      "max_density": 0.5943029815319195,
+      "source": "historical_default",
+      "model_lineage": "fixed"
+    },
+    {
+      "method": "A1",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/flash_original100/tasks/META64_problem_001216/A1/state_0000.npz",
+      "sha256": "74ac5f44aa00d29067c371d1fb9b026e9e2cdffc5c3f2aec934b93e98a35040f",
+      "image": "A1_x0.png",
+      "volume": 0.33873128855176293,
+      "min_density": 0.10592133325038323,
+      "max_density": 0.9493738920839597,
+      "source": "flash_original100",
+      "model_lineage": "Flash_low"
+    },
+    {
+      "method": "A3",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/flash_original100/tasks/META64_problem_001216/A3/state_0000.npz",
+      "sha256": "74ac5f44aa00d29067c371d1fb9b026e9e2cdffc5c3f2aec934b93e98a35040f",
+      "image": "A3_x0.png",
+      "volume": 0.33873128855176293,
+      "min_density": 0.10592133325038323,
+      "max_density": 0.9493738920839597,
+      "source": "flash_original100",
+      "model_lineage": "Flash_low"
+    },
+    {
+      "method": "B1",
+      "state0": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/flash_original100/tasks/META64_problem_001216/B1/state_0000.npz",
+      "sha256": "e7c1e7ad5c9dfa1af32c4c7f7801705417a3b63f13bb21e0c4a5f7d480fabd08",
+      "image": "B1_x0.png",
+      "volume": 0.33873128854085055,
+      "min_density": 0.1397379382230794,
+      "max_density": 0.9277152177537996,
+      "source": "flash_original100",
+      "model_lineage": "Flash_low"
+    }
+  ]
+}

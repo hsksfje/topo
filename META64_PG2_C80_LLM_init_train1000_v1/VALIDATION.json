@@ -1,0 +1,20 @@
+{
+  "low_payload": true,
+  "transient_429_retry": true,
+  "retries_count_against_cap": true,
+  "restart_budget_reconstruction": true,
+  "permanent_auth_failure_stops_subsequent_calls": true,
+  "actual_network_calls": 0,
+  "configurations": 23,
+  "real_OC_limit": 52,
+  "all_initial_physical_volumes_passed": true,
+  "masked_design_outside_preserved": true,
+  "repair_terminal_connectivity": true,
+  "CLI_rejects_2000": true,
+  "split_export_roundtrip": true,
+  "actual_paid_API_calls": 0,
+  "diagnostic_not_production": true,
+  "validation_date": "2026-11-29",
+  "scope": "One task, all23 configurations,52 real fine OC updates each; rule-based simulated proposals; no formal LLM effectiveness claim",
+  "native_Windows_execution_tested": false
+}

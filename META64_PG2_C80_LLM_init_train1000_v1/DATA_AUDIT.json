@@ -1,0 +1,19 @@
+{
+  "tasks": 1000,
+  "physical_groups": 1000,
+  "original_manifest_sha256": "72aa34a62b85a78a6f6f602275288fd58d3726a213606a5357ab70e4cca55e18",
+  "used_raw_assets": [
+    "forces",
+    "normals",
+    "target_vf"
+  ],
+  "excluded": [
+    "reference_compliance",
+    "strain_energy",
+    "source_final_topology",
+    "historical_trajectories"
+  ],
+  "physical_inputs_zip_bytes": 15441486,
+  "new_FE": 0,
+  "new_API": 0
+}

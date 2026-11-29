@@ -1,5 +1,21 @@
 # META64 数据与拓扑优化初始化实验
 
+## PG2/COARSE80＋三类LLM初始化：原Train1000，硬上限500步
+
+[运行包与完整使用指南](META64_PG2_C80_LLM_init_train1000_v1/README.md) · [方法定义](META64_PG2_C80_LLM_init_train1000_v1/METHODS_zh.md)。借鉴SPhyR局部补全、IterSIMP软种子、LLM-DSTO网格修复，在PG2与COARSE80父底稿上分别测试。默认9配置，完整受控23配置；该23配置与历史保留23种不是同一清单。自带同一Train1000物理输入，Flash4.1 low，数值CPU自动减一，API独立4并发、瞬态错误等待重试。
+
+```bash
+cd META64_PG2_C80_LLM_init_train1000_v1
+conda env create -f environment.yml
+conda activate meta64-paper-init
+python verify.py
+python -u run.py --execute-api --env-file C:/private/ark.env
+```
+
+主实验正常6000次API生成，重试计入每输出8000次硬上限；本机仅完成离线验证，没有发起付费生成。实时查看`python monitor.py`，可按README分PG2/C80两台设备，或补全规则/随机对照，回传导出分片。细网格累计最多500步，前置粗网格和FE成本另计。
+
+[历史保留23种：同工况第0步图像示例表](docs/retained23/保留23种初始化_含图像示例.md)，图像来自实际已存初态，未用终态替代。
+
 ## 新增有文献类别来源的初始化：原Train1000，50步及收敛
 
 [独立运行包与完整使用指南](META64_literature_pending_train1000_v1/README.md)。新增中心孔HC1_B020和独立随机密度3次冻结重复，另重算Uniform，1000任务×5配置=5000条轨迹。包内自带约14 MB物理输入，不需其他数据、GPU或API。注意是Alvarez2019初始化类别的本地适配，不是原周期胞元实验逐项复现。

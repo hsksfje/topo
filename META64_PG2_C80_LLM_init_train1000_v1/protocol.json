@@ -1,0 +1,49 @@
+{
+  "schema": "paper-inspired-PG2-C80-v1",
+  "solver": {
+    "rmin": 2.5,
+    "penal": 3.0,
+    "move": 0.2,
+    "xmin": 1e-06,
+    "emin": 1e-09,
+    "emax": 1.0,
+    "nu": 0.3,
+    "residual_tolerance": 1e-06
+  },
+  "convergence": {
+    "window": 10,
+    "max_design_change": 0.01,
+    "max_relative_compliance_change": 0.0001,
+    "relative_compliance_span": 0.0005,
+    "volume_tolerance": 1e-08,
+    "residual_tolerance": 1e-06
+  },
+  "fine_OC_hard_max": 500,
+  "earliest_certifiable_step": 60,
+  "decoder_version": "paper-init-v1",
+  "grid": 16,
+  "S_editable_blocks": 64,
+  "S_max_logit_delta": 1.0,
+  "I_max_actions": 3,
+  "I_radius_range": [
+    0.04,
+    0.14
+  ],
+  "I_max_logit_delta": 1.0,
+  "D_max_binary_edits": 64,
+  "D_binary_to_logit": [
+    -2,
+    2
+  ],
+  "API": {
+    "model": "deepseek-v4-1-flash-261017",
+    "provider_host": "ark.cn-beijing.volces.com",
+    "api_reasoning_effort": "low",
+    "provider_reasoning_mapping": "low",
+    "thinking": "enabled",
+    "reasoning_max_tokens": 32768,
+    "max_input_bytes": 300000,
+    "max_api_calls": 8000,
+    "request_interval_seconds": 1.0
+  }
+}

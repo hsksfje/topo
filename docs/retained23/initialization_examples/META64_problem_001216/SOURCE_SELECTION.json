@@ -1,0 +1,332 @@
+{
+  "task_id": "META64_problem_001216",
+  "vf": 0.33873128854609613,
+  "source_task": {
+    "assets": {
+      "forces": {
+        "bytes": 67728,
+        "path": "raw/train/problem_001216_forces.npy",
+        "sha256": "be9afa97b930291ed481f9f98a11b1b9c093ce3d83ef17cd173d5a0ea2888681"
+      },
+      "id": {
+        "bytes": 136,
+        "path": "raw/train/problem_001216_id.npy",
+        "sha256": "f89ff5a0f2ff8ff3099380dae3e5cf2a3bc6e2188cd9b12de898ea22ab6f5c6e"
+      },
+      "normals": {
+        "bytes": 67728,
+        "path": "raw/train/problem_001216_normals.npy",
+        "sha256": "7a12f08d35aef2686fbd1aba7ccf29f5727eb8a105acc38f683df9fb8d7aaf57"
+      },
+      "reference_compliance": {
+        "bytes": 136,
+        "path": "raw/train/problem_001216_reference_compliance.npy",
+        "sha256": "292b6822f9b7a2843b3ec945a098d480586a2fc1522c12d5c6b8ff3922493419"
+      },
+      "strain_energy": {
+        "bytes": 32896,
+        "path": "raw/train/problem_001216_strain_energy.npy",
+        "sha256": "c1cad04e99324058a6a6fd227b7f87fb51a5dbc265e7a4d23a495485cb53bb76"
+      },
+      "target_vf": {
+        "bytes": 136,
+        "path": "raw/train/problem_001216_target_vf.npy",
+        "sha256": "94e9fd3032a6f7919e7ef9f54aeab48c200e00f2e53ab52c06c57e8272eb4db1"
+      }
+    },
+    "force_on_fixed_dofs": 0,
+    "group_id": "9dced0e02f8f78ace3f2b4c7c2ecade63c7a65a7244abfef3fbe94185a0155c2",
+    "load_nodes": 5,
+    "nx": 64,
+    "ny": 64,
+    "raw_prefix": "raw/train/problem_001216",
+    "role": "train",
+    "source_key": "train/problem_001216",
+    "source_split": "train",
+    "source_task_id": "problem_001216",
+    "support_nodes": 3,
+    "task_key": "train/problem_001216",
+    "vf_bin": 5,
+    "volume_fraction": 0.33873128854609613
+  },
+  "files": {
+    "U": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/U/oc50/state_0000.npz",
+    "H4_B010": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/H4_B010/oc50/state_0000.npz",
+    "H4_B020": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/H4_B020/oc50/state_0000.npz",
+    "H9_B010": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/H9_B010/oc50/state_0000.npz",
+    "PG1": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG1/oc50/state_0000.npz",
+    "PG2": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG2/oc50/state_0000.npz",
+    "PG3": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG3/oc50/state_0000.npz",
+    "PG4": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/PG4/oc50/state_0000.npz",
+    "R4_B020": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/R4_B020/oc50/state_0000.npz",
+    "MIX_PG1_H4": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/MIX_PG1_H4/oc50/state_0000.npz",
+    "MIX_PG2_H9": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/MIX_PG2_H9/oc50/state_0000.npz",
+    "GUIDED9_B025": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/GUIDED9_B025/oc50/state_0000.npz",
+    "SMOOTH_NOISE05": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/SMOOTH_NOISE05/oc50/state_0000.npz",
+    "SMOOTH_NOISE10": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/SMOOTH_NOISE10/oc50/state_0000.npz",
+    "STRESS_TRAJ_B025": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/STRESS_TRAJ_B025/oc50/state_0000.npz",
+    "STRESS_RIDGE_B025": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/STRESS_RIDGE_B025/oc50/state_0000.npz",
+    "COARSE30_MPC": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/COARSE30_MPC/oc50/state_0000.npz",
+    "COARSE80_MPC": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/default_initialization/tasks/META64_problem_001216/COARSE80_MPC/oc50/state_0000.npz",
+    "HC1_B020": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/literature_train1000/tasks/META64_problem_001216/HC1_B020/state_0000.npz",
+    "RAND_IID_S03": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/literature_train1000/tasks/META64_problem_001216/RAND_IID_S03/state_0000.npz",
+    "A1": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/flash_original100/tasks/META64_problem_001216/A1/state_0000.npz",
+    "A3": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/flash_original100/tasks/META64_problem_001216/A3/state_0000.npz",
+    "B1": "/public/home/cairn/topo/InitSkill-Research/experiments/meta64/flash_original100/tasks/META64_problem_001216/B1/state_0000.npz"
+  },
+  "sources": {
+    "U": {
+      "task_id": "META64_problem_001216",
+      "method": "U",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/U/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "167",
+      "stop500": 167,
+      "converged500": true
+    },
+    "H4_B010": {
+      "task_id": "META64_problem_001216",
+      "method": "H4_B010",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/H4_B010/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "203",
+      "stop500": 203,
+      "converged500": true
+    },
+    "H4_B020": {
+      "task_id": "META64_problem_001216",
+      "method": "H4_B020",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/H4_B020/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "101",
+      "stop500": 101,
+      "converged500": true
+    },
+    "H9_B010": {
+      "task_id": "META64_problem_001216",
+      "method": "H9_B010",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/H9_B010/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "210",
+      "stop500": 210,
+      "converged500": true
+    },
+    "PG1": {
+      "task_id": "META64_problem_001216",
+      "method": "PG1",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/PG1/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "129",
+      "stop500": 129,
+      "converged500": true
+    },
+    "PG2": {
+      "task_id": "META64_problem_001216",
+      "method": "PG2",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/PG2/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "151",
+      "stop500": 151,
+      "converged500": true
+    },
+    "PG3": {
+      "task_id": "META64_problem_001216",
+      "method": "PG3",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/PG3/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "213",
+      "stop500": 213,
+      "converged500": true
+    },
+    "PG4": {
+      "task_id": "META64_problem_001216",
+      "method": "PG4",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/PG4/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "300",
+      "stop500": 300,
+      "converged500": true
+    },
+    "R4_B020": {
+      "task_id": "META64_problem_001216",
+      "method": "R4_B020",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/R4_B020/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "202",
+      "stop500": 202,
+      "converged500": true
+    },
+    "MIX_PG1_H4": {
+      "task_id": "META64_problem_001216",
+      "method": "MIX_PG1_H4",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/MIX_PG1_H4/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "120",
+      "stop500": 120,
+      "converged500": true
+    },
+    "MIX_PG2_H9": {
+      "task_id": "META64_problem_001216",
+      "method": "MIX_PG2_H9",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/MIX_PG2_H9/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "167",
+      "stop500": 167,
+      "converged500": true
+    },
+    "GUIDED9_B025": {
+      "task_id": "META64_problem_001216",
+      "method": "GUIDED9_B025",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/GUIDED9_B025/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "155",
+      "stop500": 155,
+      "converged500": true
+    },
+    "SMOOTH_NOISE05": {
+      "task_id": "META64_problem_001216",
+      "method": "SMOOTH_NOISE05",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/SMOOTH_NOISE05/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "161",
+      "stop500": 161,
+      "converged500": true
+    },
+    "SMOOTH_NOISE10": {
+      "task_id": "META64_problem_001216",
+      "method": "SMOOTH_NOISE10",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/SMOOTH_NOISE10/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "159",
+      "stop500": 159,
+      "converged500": true
+    },
+    "STRESS_TRAJ_B025": {
+      "task_id": "META64_problem_001216",
+      "method": "STRESS_TRAJ_B025",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/STRESS_TRAJ_B025/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "153",
+      "stop500": 153,
+      "converged500": true
+    },
+    "STRESS_RIDGE_B025": {
+      "task_id": "META64_problem_001216",
+      "method": "STRESS_RIDGE_B025",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/STRESS_RIDGE_B025/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "201",
+      "stop500": 201,
+      "converged500": true
+    },
+    "COARSE30_MPC": {
+      "task_id": "META64_problem_001216",
+      "method": "COARSE30_MPC",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/COARSE30_MPC/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "114",
+      "stop500": 114,
+      "converged500": true
+    },
+    "COARSE80_MPC": {
+      "task_id": "META64_problem_001216",
+      "method": "COARSE80_MPC",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/default_initialization/tasks/META64_problem_001216/COARSE80_MPC/convergence/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "123",
+      "stop500": 123,
+      "converged500": true
+    },
+    "HC1_B020": {
+      "task_id": "META64_problem_001216",
+      "method": "HC1_B020",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/literature_train1000/tasks/META64_problem_001216/HC1_B020/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "175",
+      "stop500": 175,
+      "converged500": true
+    },
+    "RAND_IID_S03": {
+      "task_id": "META64_problem_001216",
+      "method": "RAND_IID_S03",
+      "source": "historical_default",
+      "model_lineage": "fixed",
+      "history": "experiments/meta64/literature_train1000/tasks/META64_problem_001216/RAND_IID_S03/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "219",
+      "stop500": 219,
+      "converged500": true
+    },
+    "A1": {
+      "task_id": "META64_problem_001216",
+      "method": "A1",
+      "source": "flash_original100",
+      "model_lineage": "Flash_low",
+      "history": "experiments/meta64/flash_original100/convergence/tasks/META64_problem_001216/A1/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "1072",
+      "stop500": 500,
+      "converged500": false
+    },
+    "A3": {
+      "task_id": "META64_problem_001216",
+      "method": "A3",
+      "source": "flash_original100",
+      "model_lineage": "Flash_low",
+      "history": "experiments/meta64/flash_original100/convergence/tasks/META64_problem_001216/A3/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "1072",
+      "stop500": 500,
+      "converged500": false
+    },
+    "B1": {
+      "task_id": "META64_problem_001216",
+      "method": "B1",
+      "source": "flash_original100",
+      "model_lineage": "Flash_low",
+      "history": "experiments/meta64/flash_original100/convergence/tasks/META64_problem_001216/B1/history.json",
+      "history_read_through_step": 500,
+      "raw_history_stop": "272",
+      "stop500": 272,
+      "converged500": true
+    }
+  }
+}
