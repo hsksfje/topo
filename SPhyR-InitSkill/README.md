@@ -24,7 +24,29 @@ python -m pip install -r requirements.txt
 python benchmark.py verify
 ```
 
-### 运行 Skill 蒸馏与闭环进化
+### 运行固定 20 方法轨迹蒸馏（第 29 版，500 步）
+
+先在设备本地复制 `.env.example` 为 `.env` 并填入原实验 Ark API 密钥，然后运行：
+
+```text
+python evolve_multi.py prepare
+python evolve_multi.py run
+```
+
+`prepare` 无需密钥。包内的 `data/fixed20_evidence.jsonl.gz` 只含 Train-Evidence 800 题的 16,000 条历史证据，含抽样柔度曲线、收敛状态、步数，以及可用的初始物理密度 16×16 缩略图。Uniform 已包含在 20 种配置中。完整原始归档约 4.7 GB，可用 `python multi_evidence/export.py <归档目录>` 重建证据包；常规运行直接使用随代码发布的证据包。固定方法只在离线蒸馏时作为证据，在线模型仍从工况和 Skill 直接生成一份 64×64 初态。
+
+训练、Dev200、Valid100、ID300 和 OOD300 的每组新 OC 求解统一最多 **500 步**。`run` 使用 Train-Dev 筛选，Valid100 通过后依次跑 ID300、OOD300。也可以依次单独运行 `train`、`validate`、`test`。默认用设备可用逻辑 CPU 数开单线程 OC 求解进程，Windows 最多 61 个。用 `--workers` 调整 CPU 并行，用 `--api-workers` 与 `--request-interval` 调整远程请求。中断后用同一命令继续。输出在 `results/skill-evolution-fixed20/`，包含筛选回执、冻结 Skill、逐题 CSV 和带初态/末态图的报告。
+
+需要测量「多了 20 种固定配置证据」的额外增益时，用同一入口跑 500 步的两来源分支：
+
+```text
+python evolve_multi.py run --two-source
+python evolve_multi.py compare
+```
+
+两来源分支输出在 `results/skill-evolution-two-source-500/`。建议顺序跑两个分支，配置和划分一致时，后跑的分支可直接复用已完成的同题 Uniform 和裸 SPhyR 结果。自定义目录时用 `--peer-output` 指向另一分支。两分支均通过 Valid100 且完成测试时，`compare` 写出 `results/skill-evolution-fixed20/reports/FIXED20_ABLATION_zh.md` 和 JSON。只跑或只比较一个测试集时，可指定 `--split test_id300` 或 `--split test_ood300`。第 28 版的既有 2,000 步运行仍使用下方的 `evolve.py` 入口。
+
+### 运行两来源 Skill 蒸馏与闭环进化（第 28 版，2,000 步）
 
 在设备本地复制 `.env.example` 为 `.env`，填入 Ark API 密钥。`evolve.py` 使用 DeepSeek 4.1 Flash `low` 归纳规则、提出修订和生成原生 64×64 初态。以下命令适用于 PowerShell、Linux 和 macOS。
 
