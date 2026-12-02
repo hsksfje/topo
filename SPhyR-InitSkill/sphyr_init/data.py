@@ -10,7 +10,7 @@ from .locking import atomic_replace
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
-SPLITS = {'test_id300': 300, 'train1000': 1000, 'test_ood300': 300}
+SPLITS = {'test_id300': 300, 'train1000': 1000, 'test_ood300': 300, 'valid100': 100}
 ASSETS = ('forces', 'normals', 'target_vf')
 
 

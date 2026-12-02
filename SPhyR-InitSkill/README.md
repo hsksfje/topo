@@ -7,8 +7,9 @@
 | `test_id300` | 300 | 默认第一阶段，带已核验的 Uniform 真收敛参照 |
 | `train1000` | 1,000 | 默认第二阶段，逐题生成及评估初态 |
 | `test_ood300` | 300 | 可单独运行，作为分布外评估 |
+| `valid100` | 100 | Skill 进化完成后一次独立验收 |
 
-三个清单和物理数组来自正式的 `META64_uniform_1000_100_300_v3`。各题的载荷、支承和目标体积均已打包，程序按 SHA-256 校验。Train1000 在此流程里是逐题推理和计算；该方法没有模型训练步骤。ID300 缓存复用本机已收到的有效回复和已完成的 OC 轨迹，数量见 [数据与缓存清单](data/BUNDLE.json)。
+四个清单和物理数组来自正式的 `META64_uniform_1000_100_300_v3`。各题的载荷、支承和目标体积均已打包，程序按 SHA-256 校验。裸 SPhyR 基准的 Train1000 是逐题推理和计算。ID300 的基准缓存见 [数据与缓存清单](data/BUNDLE.json)。
 
 ## 在另一台设备运行
 
@@ -22,6 +23,25 @@ cd SPhyR-InitSkill
 python -m pip install -r requirements.txt
 python benchmark.py verify
 ```
+
+### 运行 Skill 蒸馏与闭环进化
+
+在设备本地复制 `.env.example` 为 `.env`，填入 Ark API 密钥。`evolve.py` 使用 DeepSeek 4.1 Flash `low` 归纳规则、提出修订和生成原生 64×64 初态。以下命令适用于 PowerShell、Linux 和 macOS。
+
+```text
+python evolve.py prepare
+python evolve.py run
+```
+
+`prepare` 校验数据并固定按物理工况分组的 800/200 划分，无需密钥。`run` 完成训练、一次 Valid100 验收，并在通过后依次执行 ID300、OOD300。也可分别运行 `python evolve.py train`、`python evolve.py validate` 和 `python evolve.py test`。测试可用 `--split test_id300` 只跑 ID300。重跑同一条命令会从已保存的回复、求解和决策继续。正式验收使用 2,000 步预算。
+
+每个 OC 工况由一个单线程求解进程处理，默认按进程实际可用的逻辑 CPU 数启动并行进程。可用 `--workers` 显式指定，Windows 单池上限 61。例如有 28 个逻辑 CPU 的设备可执行 `python evolve.py run --workers 28 --api-workers 24 --request-interval 1`。API 请求与 OC 独立调度。`--api-workers` 控制请求并发，`--request-interval` 控制相邻请求的最短启动间隔，默认 5 秒。按 Ark 限流和设备内存调整这两个 API 参数及 CPU 进程数。同工况且实际提示相同的版本共享回复与 OC 结果。
+
+训练先在 Evidence 800 上以裸 SPhyR 和 Uniform 蒸馏首版，再以每轮约 100 条新轨迹诊断当前版，最多提交 3 个修订候选给 Dev 200。Valid100 不参与修改。候选及最终验收要求净新增至少 3 道双赢、真收敛率不降低、无可用初态率不升高。近等柔度加速单列，两组均真收敛、用更少 OC 步数，且相对同题 Uniform 的收敛柔度差绝对值严格小于 1%。进化实验全部使用同一 CPU SIMP/OC 协议，ID300 可复用已校验的裸 SPhyR 文本回复。
+
+默认输出为 `results/skill-evolution/`。`PARTITION.json` 保存分组，`rounds/` 保存诊断与候选回执，`ACCEPTANCE.json` 保存独立验收，`frozen/` 保存通过后的 Skill。`reports/<split>/REPORT_zh.md` 直接嵌入初态和末态图，逐题列出柔度、步数和加速指标。`--no-plots` 可跳过渲染，之后重跑 `test` 可从已缓存的密度补图。
+
+### 运行原裸 SPhyR 基准
 
 如果想先用包内的已有答复跑 ID300，无需 API 密钥：
 

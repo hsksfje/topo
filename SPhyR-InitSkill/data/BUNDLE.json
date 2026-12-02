@@ -3,9 +3,10 @@
   "counts": {
     "test_id300": 300,
     "train1000": 1000,
-    "test_ood300": 300
+    "test_ood300": 300,
+    "valid100": 100
   },
-  "physical_input_files": 4800,
+  "physical_input_files": 5100,
   "cached_id300_replies": 169,
   "cached_id300_oc": 23,
   "uniform_converged_id300": 300,
@@ -13,9 +14,10 @@
     "id300_completed_oc.zip": "51a326f9f8a74ae5d70d87f944e37fdda739a715324c98e9483c7b36659a5905",
     "id300_replies.jsonl.gz": "58237b64b77d550a41c96607e15bbb26b412226b22c82e2b4ee00ef654f8981d",
     "id300_uniform.json": "67a65c3654ce91c5a8998ed7975103918f01abd7c2660024cf7777e54dd45bb9",
-    "physical.zip": "831e58c1501916af31aa98f4d8925d6b7235adaf6df0de247e9c38541d4e1f30",
+    "physical.zip": "258db11b6cbcd901e8de125d19c73f4e801edc46617c346ec59e618e0595bf88",
     "test_id300.jsonl": "7e54dd24d84ca1a9f92aea412cc2bcf4f76c96a30c7a25ad31a3cc1df45cf1e4",
     "test_ood300.jsonl": "fff9db225ada0e190a064a595096ae8a7beb9fa5a9b4623e751c0d38618aa430",
-    "train1000.jsonl": "c35be4016eb36b779fd019bb81767e85d70a8ad4d5c4377e02e0924b6169cf41"
+    "train1000.jsonl": "c35be4016eb36b779fd019bb81767e85d70a8ad4d5c4377e02e0924b6169cf41",
+    "valid100.jsonl": "aeaf3e6a90bf31f509f2686df639bd241064cfe9d8664c3f5c673dba746cdde9"
   }
 }

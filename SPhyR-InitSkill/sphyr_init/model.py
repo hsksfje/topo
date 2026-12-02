@@ -60,12 +60,14 @@ def validate_reply(reply, prompt):
     return decode_reply(reply['content'], 64)
 
 
-def request(prompt, settings, pacer):
+def request(prompt, settings, pacer, *, teacher=False, record=None):
     from openai import APIError, DefaultHttpxClient, OpenAI
 
+    validator = validate_teacher_reply if teacher else validate_reply
+    budgets = (16000, 32000) if teacher else (48000, 64000)
     with OpenAI(api_key=settings['MODEL_API_KEY'], base_url=settings['MODEL_API_BASE_URL'],
                 max_retries=0, timeout=600, http_client=DefaultHttpxClient(follow_redirects=False)) as client:
-        for budget in (48000,64000):
+        for budget in budgets:
             for attempt in range(3):
                 pacer.wait()
                 try:
@@ -76,6 +78,8 @@ def request(prompt, settings, pacer):
                     break
                 except APIError as exc:
                     code = getattr(exc,'status_code',None)
+                    if record:
+                        record(dict(http_status=code, error_type=type(exc).__name__, max_tokens=budget))
                     if attempt == 2 or code not in (429,500,502,503,504):
                         raise
                     if code == 429:
@@ -88,9 +92,27 @@ def request(prompt, settings, pacer):
                          finish_reason=choice.finish_reason, max_tokens=budget,
                          response_id=response.id,
                          usage=response.usage.model_dump() if response.usage is not None else None)
+            if record:
+                record({key: value for key, value in reply.items() if key != 'content'})
             try:
-                validate_reply(reply,prompt)
-            except ValueError:
+                validator(reply,prompt)
+            except (ValueError, KeyError):
                 continue
             return reply
+    if teacher:
+        raise ValueError('No valid teacher JSON after the 16k and 32k attempts')
     raise ValueError('No valid 64 × 64 grid after the 48k and 64k attempts')
+
+
+def validate_teacher_reply(reply, prompt):
+    import json
+
+    if reply['model'] != MODEL or reply['prompt_sha256'] != prompt_sha(prompt):
+        raise ValueError('Stored teacher reply belongs to a different model or prompt')
+    content = reply['content'].strip()
+    if content.startswith('```') and content.endswith('```'):
+        content = content.split('\n', 1)[-1][:-3].strip()
+    value = json.loads(content)
+    if not isinstance(value, dict):
+        raise ValueError('Expected a JSON object from the teacher')
+    return value

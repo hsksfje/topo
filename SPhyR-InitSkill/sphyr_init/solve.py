@@ -12,6 +12,10 @@ from .numerics import SIMP, converged
 from .physics import SolverConfig, mesh
 
 
+class ProjectionError(ValueError):
+    """The decoded reply could not yield a feasible initial field."""
+
+
 def archive_state(folder, name, design, density):
     path = folder / f'{name}.npz'
     temp = folder / f'{name}.tmp.npz'
@@ -28,7 +32,13 @@ def optimize(folder, p, force, fixed, steps, raw=None):
         np.savez(tmp/'domain.npz', **dict(zip(('nodes','cells','centers'), mesh(nx,ny))))
         np.savez(tmp/'boundary_conditions.npz', force=force, fixed_dofs=fixed)
         model = SIMP(tmp, SolverConfig())
-        design = model.initial() if raw is None else initialize(model, raw)
+        if raw is None:
+            design = model.initial()
+        else:
+            try:
+                design = initialize(model, raw)
+            except (ValueError, RuntimeError, np.linalg.LinAlgError) as error:
+                raise ProjectionError(str(error)) from error
         archive_state(folder, 'initial', design, np.clip(model.physical(design), model.config.xmin, 1))
         history = []
         failure = None
