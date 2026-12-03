@@ -14,9 +14,9 @@ for variable in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS'):
 
 from sphyr_init.data import DATA, ROOT, SPLITS, cases, dump, identity, physical, read
 from sphyr_init.locking import flock, LOCK_EX, LOCK_NB
-from sphyr_init.method import build_prompt
-from sphyr_init.model import MODEL, Pacer, credentials, request, validate_reply
-from sphyr_init.report import report
+from sphyr_init.method import COARSE_GRID_SIZE, build_prompt
+from sphyr_init.model import MODEL, Pacer, credentials, prompt_sha, request, validate_reply
+from sphyr_init.report import compare, report
 
 
 def load_cache():
@@ -24,11 +24,11 @@ def load_cache():
         return {row['case']:row['reply'] for row in map(json.loads, stream)}
 
 
-def propose(row, folder, bundled, settings, pacer):
+def propose(row, folder, bundled, settings, pacer, grid, guidance):
     from openai import APIError
 
     p, _, _ = physical(row)
-    prompt = build_prompt(p, 64)
+    prompt = build_prompt(p, grid, guidance=guidance)
     folder.mkdir(parents=True, exist_ok=True)
     (folder/'prompt.txt').write_text(prompt, encoding='utf-8')
     response = folder/'reply.json'
@@ -38,10 +38,10 @@ def propose(row, folder, bundled, settings, pacer):
         elif bundled is not None:
             reply = bundled
         elif settings is not None:
-            reply = request(prompt, settings, pacer)
+            reply = request(prompt, settings, pacer, grid_size=grid)
         else:
             return None
-        validate_reply(reply,prompt)
+        validate_reply(reply, prompt, grid)
         dump(response,reply)
         return reply
     except APIError as error:
@@ -52,21 +52,21 @@ def propose(row, folder, bundled, settings, pacer):
     return None
 
 
-def run_case(row, folder, reply, cap, reference):
+def run_case(row, folder, reply, cap, reference, grid, guidance):
     from sphyr_init.plots import draw
     from sphyr_init.solve import optimize
     import numpy as np
 
     p, force, fixed = physical(row)
-    raw = validate_reply(reply,build_prompt(p,64))
+    raw = validate_reply(reply, build_prompt(p, grid, guidance=guidance), grid)
     try:
         result = optimize(folder,p,force,fixed,cap,raw)
     except (ValueError, RuntimeError, np.linalg.LinAlgError) as error:
         result = dict(status='physics_failed', detail=str(error))
-    if reference is not None and reference['stop_step'] <= cap:
+    if reference is not None and reference['status'] == 'converged' and reference['stop_step'] <= cap:
         if reference['physical_sha256'] != identity(row):
             raise ValueError('Uniform reference identity changed')
-        result['uniform'] = reference
+        result['uniform'] = {**reference, 'C500': reference['Cfinal'] if cap >= 500 else None}
     else:
         uniform_dir = folder/'uniform'
         if (uniform_dir/'result.json').exists():
@@ -156,17 +156,26 @@ def start_split(split, args):
     split_dir = args.output / split
     split_dir.mkdir(parents=True,exist_ok=True)
     config = split_dir/'CONFIG.json'
-    spec = dict(split=split, cap=args.cap, grid=64, model=MODEL, reasoning_effort='low')
+    guidance = args.skill.read_text(encoding='utf-8').strip() if args.skill else None
+    if guidance and guidance.startswith('---\n'):
+        _, _, guidance = guidance.split('---', 2)
+        guidance = guidance.strip()
+    if args.skill and not guidance:
+        raise ValueError('The Skill has no layout instructions')
+    spec = dict(split=split, cap=args.cap, grid=args.grid, model=MODEL, reasoning_effort='low')
+    if guidance:
+        spec['skill_sha256'] = prompt_sha(guidance)
     if config.exists() and read(config)!=spec:
         raise ValueError('Output already contains a different numerical configuration')
     dump(config,spec)
-    bundled = load_cache() if split == 'test_id300' else {}
+    use_bundled = split == 'test_id300' and args.grid == 64 and not guidance
+    bundled = load_cache() if use_bundled else {}
     refs = read(DATA/'id300_uniform.json') if split == 'test_id300' else {}
-    if split == 'test_id300':
+    if use_bundled:
         hydrate_completed(selected,split_dir,bundled,refs,args.cap)
     settings = None if args.replay_only else credentials(args.env_file)
     pacer = Pacer(args.request_interval)
-    report(split_dir,manifest,args.cap)
+    report(split_dir, manifest, args.cap, args.grid, bool(guidance))
     with ThreadPoolExecutor(max_workers=args.api_workers) as api, ProcessPoolExecutor(max_workers=args.workers) as cpu:
         waiting_api = {}
         waiting_oc = {}
@@ -178,7 +187,8 @@ def start_split(split, args):
                 continue
             if args.replay_only and case not in bundled and not (folder/'reply.json').exists():
                 continue
-            waiting_api[api.submit(propose,row,folder,bundled.get(case),settings,pacer)] = row,folder
+            waiting_api[api.submit(propose, row, folder, bundled.get(case), settings, pacer,
+                                   args.grid, guidance)] = row, folder
         since_report = 0
         while waiting_api or waiting_oc:
             done, _ = wait((*waiting_api,*waiting_oc),return_when=FIRST_COMPLETED)
@@ -187,7 +197,8 @@ def start_split(split, args):
                     row,folder = waiting_api.pop(f)
                     reply = f.result()
                     if reply is not None:
-                        new = cpu.submit(run_case,row,folder,reply,args.cap,refs.get(row['source_task_id']))
+                        new = cpu.submit(run_case, row, folder, reply, args.cap, refs.get(row['source_task_id']),
+                                         args.grid, guidance)
                         waiting_oc[new] = row['source_task_id']
                     else:
                         since_report += 1
@@ -196,9 +207,9 @@ def start_split(split, args):
                     print(case,f.result(),flush=True)
                     since_report += 1
             if since_report >= 5:
-                report(split_dir,manifest,args.cap)
+                report(split_dir, manifest, args.cap, args.grid, bool(guidance))
                 since_report = 0
-    report(split_dir,manifest,args.cap)
+    report(split_dir, manifest, args.cap, args.grid, bool(guidance))
     return all((split_dir/'cases'/r['source_task_id']/'result.json').exists() for r in selected)
 
 
@@ -209,6 +220,9 @@ def main():
     status = cmds.add_parser('status')
     status.add_argument('--split',choices=SPLITS,default='test_id300')
     status.add_argument('--output',type=Path,default=ROOT/'results')
+    paired = cmds.add_parser('compare', help='Compare the completed ID300 Skill and no-Skill runs')
+    paired.add_argument('--skill-run', type=Path, required=True, help='Skill run --output directory')
+    paired.add_argument('--bare-run', type=Path, required=True, help='No-Skill run --output directory')
     start = cmds.add_parser('start')
     start.add_argument('--split',choices=SPLITS,help='Default order: test_id300, then train1000')
     start.add_argument('--output',type=Path,default=ROOT/'results')
@@ -217,18 +231,30 @@ def main():
     start.add_argument('--workers',type=int,default=max(1,min(5,(os.cpu_count() or 2)-1)))
     start.add_argument('--api-workers',type=int,default=8)
     start.add_argument('--request-interval',type=float,default=5)
-    start.add_argument('--cap',type=int,default=2000)
+    start.add_argument('--grid', type=int, choices=[COARSE_GRID_SIZE, 64], default=64)
+    start.add_argument('--skill', type=Path, help='Inject an English 16×16 layout Skill into the prompt')
+    start.add_argument('--cap', type=int, help='OC limit. Default is 500 for grid 16 and 2000 for grid 64.')
     start.add_argument('--env-file',type=Path,default=ROOT/'.env')
     start.add_argument('--replay-only',action='store_true')
     start.add_argument('--retry-failed',action='store_true')
     args = parser.parse_args()
     if args.command == 'verify':
         verify()
+    elif args.command == 'compare':
+        try:
+            result = compare(args.skill_run/'test_id300', args.bare_run/'test_id300')
+        except (ValueError, FileNotFoundError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     elif args.command == 'status':
         folder = args.output/args.split
         config = read(folder/'CONFIG.json')
-        report(folder,cases(args.split),config['cap'])
+        report(folder, cases(args.split), config['cap'], config['grid'], bool(config.get('skill_sha256')))
     else:
+        if args.skill and args.grid != COARSE_GRID_SIZE:
+            parser.error('--skill requires --grid 16')
+        if args.cap is None:
+            args.cap = 500 if args.grid == COARSE_GRID_SIZE else 2000
         if (not 0<=args.cap<=2000 or args.workers<1 or args.api_workers<1
                 or args.request_interval<0 or (args.limit is not None and args.limit<1)):
             parser.error('Invalid cap, workers, request interval or limit')

@@ -24,6 +24,28 @@ python -m pip install -r requirements.txt
 python benchmark.py verify
 ```
 
+### ID300 · 16×16 布局 Skill
+
+把 `.env.example` 复制为 `.env`，在本机填入方舟 `MODEL_API_KEY`。沿用示例中的 `MODEL_API_BASE_URL`。已有配置文件也可通过 `--env-file 路径` 指定。
+
+DeepSeek 4.1 Flash low 读取当前工况与[英文布局 Skill](skills/sphyr-warm-start/SKILL.md)，直接输出 `R01:` 到 `R16:` 的 256 个密度值。程序在单元中心做双线性插值，超出粗网格中心范围时沿用最近边缘值，再将 64×64 密度投影到目标体积分数，运行最多 500 步 SIMP/OC。[中文译文](skills/sphyr-warm-start/SKILL_zh.md)
+
+先跑 ID300 的前 3 题检查 API、解析和求解。再运行下一条命令，程序会在同一目录续跑全部 300 题。
+
+```powershell
+python benchmark.py start --split test_id300 --grid 16 --skill skills/sphyr-warm-start/SKILL.md --output results/id300-grid16-skill --limit 3
+python benchmark.py start --split test_id300 --grid 16 --skill skills/sphyr-warm-start/SKILL.md --output results/id300-grid16-skill
+```
+
+要衡量 Skill 本身的作用，运行同样的 16×16 生成和 OC 设置，省略 `--skill`，输出到独立目录，再配对汇总。
+
+```powershell
+python benchmark.py start --split test_id300 --grid 16 --output results/id300-grid16-bare
+python benchmark.py compare --skill-run results/id300-grid16-skill --bare-run results/id300-grid16-bare
+```
+
+每组的 `test_id300/REPORT_zh.md` 和 `results.csv` 含相对 Uniform 的双赢、近等柔度加速、真收敛、截尾、失败数及 C500。双赢要求两组真收敛、少步且柔度更低。近等柔度加速要求两组真收敛、少步且收敛柔度相对差的绝对值小于 1%。逐题目录保存原始提示、模型答复、密度和 OC 曲线。对 500 步内真收敛且物理哈希一致的 Uniform 参照复用归档，其余同题按 500 步预算重新计算。因 API 或格式故障失败的工况可在原命令加 `--retry-failed` 重试。并发可用 `--workers` 和 `--api-workers` 调整。
+
 ### 运行固定 20 方法轨迹蒸馏（第 29 版，500 步）
 
 先在设备本地复制 `.env.example` 为 `.env` 并填入原实验 Ark API 密钥，然后运行：

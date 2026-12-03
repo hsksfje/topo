@@ -6,7 +6,7 @@ from threading import Lock
 import time
 from urllib.parse import urlparse
 
-from .method import decode_reply
+from .method import COARSE_GRID_SIZE, decode_reply
 
 MODEL = 'deepseek-v4-1-flash-261017'
 
@@ -54,17 +54,21 @@ class Pacer:
             self.next_start = max(self.next_start,time.monotonic()+65)
 
 
-def validate_reply(reply, prompt):
+def validate_reply(reply, prompt, grid_size=64):
     if reply['model'] != MODEL or reply['prompt_sha256'] != prompt_sha(prompt):
         raise ValueError('Stored model reply belongs to a different model or prompt')
-    return decode_reply(reply['content'], 64)
+    return decode_reply(reply['content'], grid_size)
 
 
-def request(prompt, settings, pacer, *, teacher=False, record=None):
+def request(prompt, settings, pacer, *, teacher=False, record=None, grid_size=64):
     from openai import APIError, DefaultHttpxClient, OpenAI
 
-    validator = validate_teacher_reply if teacher else validate_reply
-    budgets = (16000, 32000) if teacher else (48000, 64000)
+    if teacher:
+        budgets = (16000, 32000)
+    elif grid_size == COARSE_GRID_SIZE:
+        budgets = (8000, 16000)
+    else:
+        budgets = (48000, 64000)
     with OpenAI(api_key=settings['MODEL_API_KEY'], base_url=settings['MODEL_API_BASE_URL'],
                 max_retries=0, timeout=600, http_client=DefaultHttpxClient(follow_redirects=False)) as client:
         for budget in budgets:
@@ -95,13 +99,16 @@ def request(prompt, settings, pacer, *, teacher=False, record=None):
             if record:
                 record({key: value for key, value in reply.items() if key != 'content'})
             try:
-                validator(reply,prompt)
+                if teacher:
+                    validate_teacher_reply(reply, prompt)
+                else:
+                    validate_reply(reply, prompt, grid_size)
             except (ValueError, KeyError):
                 continue
             return reply
     if teacher:
         raise ValueError('No valid teacher JSON after the 16k and 32k attempts')
-    raise ValueError('No valid 64 × 64 grid after the 48k and 64k attempts')
+    raise ValueError(f'No valid {grid_size} × {grid_size} grid after attempts with token limits {budgets}')
 
 
 def validate_teacher_reply(reply, prompt):
