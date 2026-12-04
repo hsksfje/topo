@@ -1,0 +1,11 @@
+{
+  "source_manifest_sha256": "9cf560978c9b095d38e951031d5fca75af9cc83dadc545bdfd48f289c91c271a",
+  "source": "META64 v3 ID300 fixed20_selector_evolution_v2",
+  "cases": 300,
+  "start_fields": 600,
+  "hashes": {
+    "starts.npz": "fc3da792f1c35be0131b7ac810f2ffc6e79748e2df8681c9daba312ff224fbdb",
+    "cases.json.gz": "223599828a26b293fe9013deba5d37393bf4955faefbc9b94d1d499c5a7f19d6",
+    "profiles.csv": "8c0d5ed87b193707a92b5060b349dd2f54f148d8f569aa2457977f94e74e8af9"
+  }
+}

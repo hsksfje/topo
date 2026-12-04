@@ -1,0 +1,3 @@
+data/profiles.csv -text whitespace=cr-at-eol
+*.npz binary
+*.gz binary
