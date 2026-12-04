@@ -1,0 +1,4 @@
+data/manifests/*.jsonl -text
+data/PARTITION.json -text
+*.zip binary
+*.tar.gz binary

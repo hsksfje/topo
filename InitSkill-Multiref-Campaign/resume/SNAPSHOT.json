@@ -1,0 +1,9 @@
+{
+  "archive": "checkpoint.tar.gz",
+  "sha256": "ec8448c16ab77a51a139b5673fb5f085f6ee16303cdfa0ea6f91cdcadba3432f",
+  "train_count": 270,
+  "paused_at": "2026-12-04T11:37:37+08:00",
+  "files": 15383,
+  "completed_numeric_paths": 2816,
+  "unfinished_numeric_paths": 0
+}

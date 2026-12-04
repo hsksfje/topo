@@ -1,0 +1,17 @@
+{
+  "sha256": {
+    "manifests/train1000.jsonl": "72aa34a62b85a78a6f6f602275288fd58d3726a213606a5357ab70e4cca55e18",
+    "manifests/valid100.jsonl": "aeaf3e6a90bf31f509f2686df639bd241064cfe9d8664c3f5c673dba746cdde9",
+    "manifests/test_id300.jsonl": "9cf560978c9b095d38e951031d5fca75af9cc83dadc545bdfd48f289c91c271a",
+    "manifests/test_ood300.jsonl": "80c8fe338e650e3216fb8d5be61bf8e2e1ded9d024afd1e23611192e15865f0b",
+    "manifests/test_cr300.jsonl": "a31b8b26d4c57698e1a9c3b1afee30d6ef1b6ce619206bd2a702ab5e854ed80a",
+    "PARTITION.json": "f47187c73834beca20dda6e708557814f876f4dd11dd61e66fa0642c88e3f4e2",
+    "physical.zip": "5fa124b40defbe781de8975e75ef92d77f2e0a1b374a1ba3a3d767f45d1d99c9"
+  },
+  "cases": {
+    "train1000": 1000,
+    "valid100": 100,
+    "test_id300": 300
+  },
+  "assets": 4200
+}
