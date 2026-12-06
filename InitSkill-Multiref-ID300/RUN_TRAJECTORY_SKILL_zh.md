@@ -1,6 +1,6 @@
 # 原训练轨迹蒸馏 Skill · ID300 三条运行线
 
-使用原 Train1000 的 Evidence800 提炼、Dev200 复核的 `data/trajectory_distilled_skill.json`，在原 ID300 各跑 300 题。模型为 DeepSeek Flash `deepseek-v4-1-flash-261017`，思考档 low。新 Skill 文件与三种无 Skill 策略各 300 条的逐题数据由本地附件提供。
+使用原 Train1000 的 Evidence800 提炼、Dev200 复核的 `data/trajectory_distilled_skill.json`，在原 ID300 各跑 300 题。模型为 DeepSeek Flash `deepseek-v4-1-flash-261017`，思考档 low。新 Skill 文件和三种无 Skill 策略各 300 条的逐题对照随分支中的 ID300_trajectory_skill_local_inputs.zip 提供。
 
 | 参数 | 运行流程 |
 | --- | --- |
@@ -12,14 +12,14 @@
 
 ## 在另一台 Windows 设备运行
 
-在 PowerShell 中执行，使用 64 位 Python 3.11。进入运行目录后，将单独取得的本地数据包解压到当前目录。确认 data/trajectory_distilled_skill.json 和 data/historical_no_skill_three_arms.json 已存在，再运行验证和正式命令。示例中凭据及本地数据包路径按实际位置替换。
+在 PowerShell 中执行，使用 64 位 Python 3.11。进入运行目录后，解压同目录的输入包。确认 data/trajectory_distilled_skill.json 和 data/historical_no_skill_three_arms.json 已存在，再运行验证和正式命令。示例中的凭据路径按实际位置替换。
 
 ```powershell
 git clone --filter=blob:none --sparse --branch multiref-id300-trajectory-skill https://github.com/hsksfje/topo.git topo-trajectory-skill
 cd topo-trajectory-skill
 git sparse-checkout set InitSkill-Multiref-ID300
 cd InitSkill-Multiref-ID300
-Expand-Archive "D:\your-path\ID300_trajectory_skill_local_inputs.zip" -DestinationPath .
+Expand-Archive .\ID300_trajectory_skill_local_inputs.zip -DestinationPath . -Force
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe run_id300.py verify --frozen-skill --skill-file data/trajectory_distilled_skill.json --historical-baseline data/historical_no_skill_three_arms.json
@@ -27,7 +27,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe run_id300.py run --frozen-skill --skill-file data/trajectory_distilled_skill.json --historical-baseline data/historical_no_skill_three_arms.json --env-file "D:\your-path\.env.zj" --output results_id300_trajectory_skill_three_arms
 ```
 
-Linux 使用同样的 Git 命令，以 `python3.11 -m venv .venv` 创建环境，运行时将 Python 路径替换为 `.venv/bin/python`。
+Linux 使用同样的 Git 命令，以 `python3.11 -m venv .venv` 创建环境，运行时将 Python 路径替换为 `.venv/bin/python`，用 `unzip -o ID300_trajectory_skill_local_inputs.zip` 解压输入包。
 
 - `verify` 和 `smoke` 均无 API 调用。正式命令默认同时安排三条分支及多个工况，按设备可见逻辑 CPU 启动数值进程。Windows 单池最多 61 个进程，FE 进程的 BLAS 固定单线程。28 个逻辑 CPU 可加 `--workers 28`。
 - API 调用独立限流，默认 `--api-workers 4 --api-interval 8`。同一题的反馈轮必须按顺序执行，多题可以并行。
