@@ -1,4 +1,4 @@
-"""Portable, CPU-parallel META64 ID300 comparison without Skill."""
+"""Portable, CPU-parallel META64 ID300 multireference comparison."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 import csv
@@ -22,6 +22,7 @@ from initskill.methods.report07_complete_v1.common import MODEL, dump, read, row
 from locking import LOCK_EX, LOCK_NB, atomic_replace, flock
 from numerics import CAP, COARSE_WEIGHT, NUMERICAL_ERRORS, PREFIX, build_fields, path, prepare
 from provider import Ark
+from skill_experiment import SCREEN_ARMS, compare, load_baseline, load_rules, match_rules
 
 PHASES = ('single','blind','feedback')
 KEYS = ('forces','normals','target_vf')
@@ -94,11 +95,13 @@ class DryProposals:
                                 regions=[dict(source=references[0],box=[0.,.12,.5,.85],weight=.6)],
                                 links=[dict(a=payload['loads'][0]['xy'],b=end,width=.08,delta=.15)],
                                 patches=[],reason='numerical smoke'))
-        dump(case/'requests'/label/'smoke_input.json',dict(count=count,previous_trials=previous))
+        dump(case/'requests'/label/'smoke_input.json',
+             dict(count=count,previous_trials=previous,
+                  matched_skill_rules=payload.get('matched_skill_rules', [])))
         return dict(status='fixture',recipes=options,seconds=0.,attempts=0,input_tokens=0,output_tokens=0)
 
 
-def compare_arms(row, data, out, phases, cpu, api, api_slots, cap):
+def compare_arms(row, data, out, phases, cpu, api, api_slots, cap, skill_rules=None):
     case = out/'cases'/row['source_task_id']
     active = [arm for arm in phases if not (case/arm/'result.json').is_file()]
     if not active:
@@ -110,6 +113,10 @@ def compare_arms(row, data, out, phases, cpu, api, api_slots, cap):
             dump(case/arm/'result.json',dict(case=row['task_key'],arm=arm,status='reference_failed',error=str(exc)))
         return
     payload = reference['payload']
+    if skill_rules is not None:
+        features, matched = match_rules(payload, skill_rules)
+        payload = {**payload, 'matched_skill_rules': [rule['advice'] for rule in matched]}
+        dump(case/'SKILL_MATCH.json', dict(features=features, matched_rules=matched))
     reference_fe = reference['total_FE']
     coarse = reference['FE_by_kind'].get('coarse_initialization',0)
     ref_eq = reference_fe-(1-COARSE_WEIGHT)*coarse
@@ -200,7 +207,7 @@ def compare_arms(row, data, out, phases, cpu, api, api_slots, cap):
         dump(case/arm/'result.json',result)
 
 
-def summary(out, selected):
+def summary(out, selected, historical=None):
     records = {(r['source_task_id'],phase):read(out/'cases'/r['source_task_id']/phase/'result.json')
                for r in selected for phase in PHASES
                if (out/'cases'/r['source_task_id']/phase/'result.json').is_file()}
@@ -234,6 +241,9 @@ def summary(out, selected):
         writer.writerows(records.values())
     atomic_replace(file.with_suffix('.tmp'),file)
     dump(out/'SUMMARY.json',dict(arms=arms,paired=comparisons))
+    if historical is not None:
+        source, baseline = historical
+        compare(out, records.values(), baseline, source)
 
 
 def main():
@@ -241,6 +251,8 @@ def main():
     cli.add_argument('command',choices=('verify','smoke','run'))
     cli.add_argument('--output',type=Path)
     cli.add_argument('--env-file',type=Path,default=ROOT/'.env.zj')
+    cli.add_argument('--frozen-skill',action='store_true',
+                     help='Run the two screening arms with the returned Train1000 Skill')
     cli.add_argument('--arm',choices=(*PHASES,'all'),default='all')
     cli.add_argument('--workers',type=int,default=workers_available())
     cli.add_argument('--api-workers',type=int,default=4)
@@ -250,41 +262,59 @@ def main():
     if (args.workers<1 or args.api_workers<1 or args.api_interval<0 or args.limit is not None
             and not 1<=args.limit<=300 or os.name=='nt' and args.workers>61):
         cli.error('Invalid worker, interval or case limit')
-    out = (args.output or ROOT/('smoke_results' if args.command=='smoke' else 'results')).resolve()
+    if args.frozen_skill and args.arm == 'single':
+        cli.error('--frozen-skill supports blind and feedback')
+    output_name = 'smoke_results' if args.command=='smoke' else 'results'
+    if args.frozen_skill:
+        output_name += '_skill'
+    out = (args.output or ROOT/output_name).resolve()
     out.mkdir(parents=True,exist_ok=True)
     data = out/'dataset'
     with (out/'RUN.lock').open('a+') as lock:
         flock(lock,LOCK_EX|LOCK_NB)
         full, provenance = unpack(data)
         print(f'Dataset verified: {len(full)} cases (900 physical files)',flush=True)
+        protocol = dict(data=provenance,model=MODEL,reasoning='low',cap=CAP,prefix=PREFIX,
+                        selector='minimum_valid_C30_then_index')
+        skill_rules, historical = None, None
+        if args.frozen_skill:
+            skill_file = ROOT/'data'/'frozen_multiref_skill.json'
+            baseline_file = ROOT/'data'/'historical_no_skill.json'
+            skill_rules = load_rules(skill_file)
+            historical = load_baseline(baseline_file, protocol, full)
+            print('Frozen Skill and 600 historical comparison records verified',flush=True)
         if args.command=='verify':
             return
         smoke = args.command=='smoke'
         cap = 35 if smoke else CAP
         selected = full[:args.limit or (1 if smoke else len(full))]
-        identity=dict(data=provenance,model='fixture' if smoke else MODEL,reasoning='low',
-                      cap=cap,prefix=PREFIX,selector='minimum_valid_C30_then_index',
+        identity=dict(protocol,model='fixture' if smoke else MODEL,cap=cap,
                       code={name:sha(ROOT/name) for name in
                             ('run_id300.py','numerics.py','provider.py','fusion.py')})
+        if args.frozen_skill:
+            identity['frozen_skill_sha256'] = sha(skill_file)
+            identity['historical_no_skill_sha256'] = sha(baseline_file)
+            identity['code']['skill_experiment.py'] = sha(ROOT/'skill_experiment.py')
         config=out/'CONFIG.json'
         if config.is_file() and read(config)!=identity:
             cli.error('Output identity changed. Use a new output directory.')
         dump(config,identity)
-        phases=PHASES if args.arm=='all' else (args.arm,)
+        available = SCREEN_ARMS if args.frozen_skill else PHASES
+        phases=available if args.arm=='all' else (args.arm,)
         api=DryProposals() if smoke else Ark(args.env_file,args.api_interval)
         print(f'Starting {len(selected)} cases, arms={phases}, FE workers={args.workers}, API workers={args.api_workers}',flush=True)
         try:
             with ProcessPoolExecutor(max_workers=args.workers,mp_context=multiprocessing.get_context('spawn')) as pool:
                 job=partial(compare_arms,data=data,out=out,phases=phases,cpu=pool,api=api,
-                            api_slots=Semaphore(args.api_workers),cap=cap)
+                            api_slots=Semaphore(args.api_workers),cap=cap,skill_rules=skill_rules)
                 with ThreadPoolExecutor(max_workers=max(2*args.workers,2*args.api_workers)) as coordinator:
                     work={coordinator.submit(job,row):row['task_key'] for row in selected}
                     for index,task in enumerate(as_completed(work),1):
                         task.result()
                         print(f'{index}/{len(selected)} {work[task]} recorded',flush=True)
                         if index%5==0:
-                            summary(out,selected)
-            summary(out,selected)
+                            summary(out,selected,None if smoke else historical)
+            summary(out,selected,None if smoke else historical)
         finally:
             if not smoke:
                 api.close()

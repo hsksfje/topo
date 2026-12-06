@@ -1,0 +1,55 @@
+{
+  "rules": [
+    {
+      "feature": "load_count",
+      "op": ">=",
+      "threshold": 4,
+      "advice": "多载荷工况优先以COARSE30_MPC/COARSE80_MPC粗网格骨架初始化，保留载荷—支承短接与主传力带；不要默认以PG1均匀场为主体。仅对载荷入口、支承汇合和低应力区做小幅补丁/连接，材料迁移约0.12-0.20；若COARSE30未真收敛再换COARSE80。",
+      "evidence": [
+        "train/problem_020943",
+        "train/problem_020547",
+        "train/problem_010905",
+        "train/problem_011116"
+      ]
+    },
+    {
+      "feature": "volume_fraction",
+      "op": "<=",
+      "threshold": 0.15,
+      "advice": "低体积分数优先保留PG1或COARSE30_MPC稀疏骨架，只做weak/medium局部补强；不要大范围强重组。例外：support_count>=5且load_count=1可在支承附近局部引入COARSE30高密度带；若PG1未真收敛则回退COARSE30。",
+      "evidence": [
+        "train/problem_023707",
+        "train/problem_024699",
+        "train/problem_005232",
+        "train/problem_008728"
+      ]
+    },
+    {
+      "feature": "support_count",
+      "op": ">=",
+      "threshold": 4,
+      "advice": "多支承工况保留COARSE30/COARSE80或PG1已形成的多路径主骨架，用显式links把各支承接入主载路径；只做局部补强/负补丁，避免以PG1均匀场+medium patch作最终骨架或全局强重组。",
+      "evidence": [
+        "train/problem_003979",
+        "train/problem_004431",
+        "train/problem_020252",
+        "train/problem_021480"
+      ]
+    },
+    {
+      "feature": "reference_disagreement",
+      "op": ">=",
+      "threshold": 0.3,
+      "advice": "参考分歧高时以COARSE30_MPC/COARSE80_MPC粗骨架为主，保留载荷—支承主传力路径；PG1仅低权重局部平滑，避免bare/STRESS_TRAJ全局强重组。改动限于局部补丁和连接线，优先真收敛。",
+      "evidence": [
+        "train/problem_016223",
+        "train/problem_016849",
+        "train/problem_018197",
+        "train/problem_014604"
+      ]
+    }
+  ],
+  "evidence_cases": 1000,
+  "eligible_cases": 1000,
+  "development_passed": true
+}

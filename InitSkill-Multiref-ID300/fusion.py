@@ -11,7 +11,7 @@ C30 = 'COARSE30_MPC'
 STRESS = 'STRESS_TRAJ_B025'
 PROMPT = """你为同一工况设计 SIMP/OC 的密度初态。参考场均来自当前工况。
 观察各方法对主干、载荷接入、支承连接与汇合区的不同处理，再决定保留或重组。
-输出 {"candidates":[方案,...]}，数量由 count 指定。每个方案是
+输出单个 JSON 对象 {"candidates":[方案,...]}，数量由 count 指定。每个方案是
 {"base":"参考名","strength":"weak|medium|strong","regions":[{"source":"参考名","box":[x0,y0,x1,y1],"weight":1.0}],
 "links":[{"a":[x,y],"b":[x,y],"width":0.08,"delta":0.2}],
 "patches":[{"xy":[x,y],"radius":0.12,"delta":-0.15}],"reason":"简述各区域如何传力"}。
