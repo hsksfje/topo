@@ -7,3 +7,8 @@ results/
 smoke_results/
 results_skill/
 smoke_results_skill/
+results_skill_*/
+smoke_results_skill_*/
+results_id300_trajectory_skill_three_arms/
+/data/trajectory_distilled_skill.json
+/data/historical_no_skill_three_arms.json

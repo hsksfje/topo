@@ -22,7 +22,7 @@ from initskill.methods.report07_complete_v1.common import MODEL, dump, read, row
 from locking import LOCK_EX, LOCK_NB, atomic_replace, flock
 from numerics import CAP, COARSE_WEIGHT, NUMERICAL_ERRORS, PREFIX, build_fields, path, prepare
 from provider import Ark
-from skill_experiment import SCREEN_ARMS, compare, load_baseline, load_rules, match_rules
+from skill_experiment import SCREEN_ARMS, compare, load_baseline, load_skill, match_rules
 
 PHASES = ('single','blind','feedback')
 KEYS = ('forces','normals','target_vf')
@@ -87,7 +87,7 @@ class DryProposals:
             assert all('strain_energy_share30' in p['prefix'] for p in previous)
         options=[]
         for index in range(count):
-            variant=index+len(previous)+(1 if count==3 else 0)
+            variant=index+len(previous)+(1 if count==3 or label=='single' else 0)
             end=[.38+.11*(variant%4),.55]
             if payload['loads'][0]['xy']==end:
                 end[1]=.35
@@ -97,11 +97,12 @@ class DryProposals:
                                 patches=[],reason='numerical smoke'))
         dump(case/'requests'/label/'smoke_input.json',
              dict(count=count,previous_trials=previous,
-                  matched_skill_rules=payload.get('matched_skill_rules', [])))
+                  matched_skill_rules=payload.get('matched_skill_rules', []),
+                  skill_generation_guidance=payload.get('skill_generation_guidance')))
         return dict(status='fixture',recipes=options,seconds=0.,attempts=0,input_tokens=0,output_tokens=0)
 
 
-def compare_arms(row, data, out, phases, cpu, api, api_slots, cap, skill_rules=None):
+def compare_arms(row, data, out, phases, cpu, api, api_slots, cap, skill=None):
     case = out/'cases'/row['source_task_id']
     active = [arm for arm in phases if not (case/arm/'result.json').is_file()]
     if not active:
@@ -113,18 +114,21 @@ def compare_arms(row, data, out, phases, cpu, api, api_slots, cap, skill_rules=N
             dump(case/arm/'result.json',dict(case=row['task_key'],arm=arm,status='reference_failed',error=str(exc)))
         return
     payload = reference['payload']
-    if skill_rules is not None:
-        features, matched = match_rules(payload, skill_rules)
+    guidance = {}
+    if skill is not None:
+        features, matched = match_rules(payload, skill['rules'])
+        guidance = skill.get('guidance', {})
         payload = {**payload, 'matched_skill_rules': [rule['advice'] for rule in matched]}
-        dump(case/'SKILL_MATCH.json', dict(features=features, matched_rules=matched))
+        dump(case/'SKILL_MATCH.json', dict(features=features, matched_rules=matched, guidance=guidance))
     reference_fe = reference['total_FE']
     coarse = reference['FE_by_kind'].get('coarse_initialization',0)
     ref_eq = reference_fe-(1-COARSE_WEIGHT)*coarse
     ref_seconds = sum(m['seconds'] for m in reference['methods'].values())
 
     def request(label,count,previous=()):
+        inputs = {**payload, 'skill_generation_guidance': guidance[label]} if label in guidance else payload
         with api_slots:
-            return api.propose(case,label,payload,count,previous)
+            return api.propose(case,label,inputs,count,previous)
 
     def try_recipes(recipes, screen):
         designs = cpu.submit(build_fields,row,data,case,recipes).result()
@@ -147,7 +151,8 @@ def compare_arms(row, data, out, phases, cpu, api, api_slots, cap, skill_rules=N
     for arm in active:
         started = time.perf_counter()
         if arm=='single':
-            requests = [request('first',1)]
+            # The trajectory Skill gives single and the feedback anchor separate roles.
+            requests = [request('single' if 'single' in guidance else 'first',1)]
             candidates = try_recipes(requests[0]['recipes'],False)
         elif arm=='blind':
             requests = [request('blind',3)]
@@ -252,7 +257,11 @@ def main():
     cli.add_argument('--output',type=Path)
     cli.add_argument('--env-file',type=Path,default=ROOT/'.env.zj')
     cli.add_argument('--frozen-skill',action='store_true',
-                     help='Run the two screening arms with the returned Train1000 Skill')
+                     help='Run with the original or explicitly selected frozen Skill')
+    cli.add_argument('--skill-file',type=Path,
+                     help='Optional alternative Skill JSON for --frozen-skill')
+    cli.add_argument('--historical-baseline',type=Path,
+                     help='Optional locally supplied historical baseline for all enabled Skill arms')
     cli.add_argument('--arm',choices=(*PHASES,'all'),default='all')
     cli.add_argument('--workers',type=int,default=workers_available())
     cli.add_argument('--api-workers',type=int,default=4)
@@ -262,11 +271,13 @@ def main():
     if (args.workers<1 or args.api_workers<1 or args.api_interval<0 or args.limit is not None
             and not 1<=args.limit<=300 or os.name=='nt' and args.workers>61):
         cli.error('Invalid worker, interval or case limit')
-    if args.frozen_skill and args.arm == 'single':
-        cli.error('--frozen-skill supports blind and feedback')
+    if (args.skill_file is not None or args.historical_baseline is not None) and not args.frozen_skill:
+        cli.error('--skill-file and --historical-baseline require --frozen-skill')
     output_name = 'smoke_results' if args.command=='smoke' else 'results'
     if args.frozen_skill:
         output_name += '_skill'
+        if args.skill_file is not None:
+            output_name += '_'+args.skill_file.stem
     out = (args.output or ROOT/output_name).resolve()
     out.mkdir(parents=True,exist_ok=True)
     data = out/'dataset'
@@ -276,13 +287,20 @@ def main():
         print(f'Dataset verified: {len(full)} cases (900 physical files)',flush=True)
         protocol = dict(data=provenance,model=MODEL,reasoning='low',cap=CAP,prefix=PREFIX,
                         selector='minimum_valid_C30_then_index')
-        skill_rules, historical = None, None
+        skill, historical = None, None
+        available = PHASES
         if args.frozen_skill:
-            skill_file = ROOT/'data'/'frozen_multiref_skill.json'
-            baseline_file = ROOT/'data'/'historical_no_skill.json'
-            skill_rules = load_rules(skill_file)
-            historical = load_baseline(baseline_file, protocol, full)
-            print('Frozen Skill and 600 historical comparison records verified',flush=True)
+            skill_file = args.skill_file or ROOT/'data'/'frozen_multiref_skill.json'
+            baseline_file = args.historical_baseline or ROOT/'data'/'historical_no_skill.json'
+            skill = load_skill(skill_file)
+            if 'single' not in skill.get('guidance', {}):
+                available = SCREEN_ARMS
+            if args.arm != 'all' and args.arm not in available:
+                cli.error('This Skill has no single-generation guidance')
+            baseline_arms = available if args.historical_baseline is not None else SCREEN_ARMS
+            historical = load_baseline(baseline_file, protocol, full, baseline_arms)
+            print(f'Skill {skill_file.name} and {len(historical[1])} historical comparison records verified',
+                  flush=True)
         if args.command=='verify':
             return
         smoke = args.command=='smoke'
@@ -299,14 +317,13 @@ def main():
         if config.is_file() and read(config)!=identity:
             cli.error('Output identity changed. Use a new output directory.')
         dump(config,identity)
-        available = SCREEN_ARMS if args.frozen_skill else PHASES
         phases=available if args.arm=='all' else (args.arm,)
         api=DryProposals() if smoke else Ark(args.env_file,args.api_interval)
         print(f'Starting {len(selected)} cases, arms={phases}, FE workers={args.workers}, API workers={args.api_workers}',flush=True)
         try:
             with ProcessPoolExecutor(max_workers=args.workers,mp_context=multiprocessing.get_context('spawn')) as pool:
                 job=partial(compare_arms,data=data,out=out,phases=phases,cpu=pool,api=api,
-                            api_slots=Semaphore(args.api_workers),cap=cap,skill_rules=skill_rules)
+                            api_slots=Semaphore(args.api_workers),cap=cap,skill=skill)
                 with ThreadPoolExecutor(max_workers=max(2*args.workers,2*args.api_workers)) as coordinator:
                     work={coordinator.submit(job,row):row['task_key'] for row in selected}
                     for index,task in enumerate(as_completed(work),1):
