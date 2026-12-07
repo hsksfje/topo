@@ -4,3 +4,6 @@ __pycache__/
 results/
 smoke_results/
 .env*
+/data/hold_?.json.gz
+/results_hold_*/
+/smoke_hold_*/

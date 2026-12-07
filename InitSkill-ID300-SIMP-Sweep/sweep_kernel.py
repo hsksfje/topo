@@ -112,7 +112,7 @@ def budget_cost(history,step,common_from,budget,cold=0):
     return float(ok[-1]) if len(ok) else None
 
 
-def solve(index,arm,profile,cap,interval):
+def solve(index,arm,profile,cap,interval,expected_c50=None):
     case=CASES[index]
     frozen_x=STARTS[arm][index]
     identity=case['baseline'][arm]['source_x_sha256']
@@ -121,8 +121,9 @@ def solve(index,arm,profile,cap,interval):
     started=time.perf_counter()
     elapsed=0.
     launch=profile['launch_updates']
-    first_common_metric=0 if (profile['penal'],profile['rmin'])==(COMMON.penal,COMMON.rmin) else launch
-    common=(launch==0)
+    hold=profile.get('hold', False)
+    first_common_metric=0 if hold or (profile['penal'],profile['rmin'])==(COMMON.penal,COMMON.rmin) else launch
+    common=(launch==0 and not hold)
     model=model_for(index,profile,common)
     point=ROOT/'checkpoints'/profile['id']/f"{case['case_id']}_{arm}.npz"
     history=np.empty((cap+1,7),dtype=np.float64)
@@ -130,6 +131,10 @@ def solve(index,arm,profile,cap,interval):
     step=-1
     meta=dict(source_sha256=identity,model_switch_FE=0)
     error=None
+    setup=case['baseline'][arm]
+    cold=setup['setup_fine_FE']+COARSE_WEIGHT*setup['setup_coarse_FE']
+    budget_step=int(np.floor(BUDGET-cold+1e-9))-1
+    budget_x=None
 
     def clock():
         return elapsed+time.perf_counter()-started
@@ -148,8 +153,11 @@ def solve(index,arm,profile,cap,interval):
         return ev['gradient'],entry
 
     def save():
-        save_npz(point,x=x,gradient=g,history=history[:step+1],step=step,fe=fe,common=common,
-                 elapsed=clock(),meta=json.dumps(meta))
+        state=dict(x=x,gradient=g,history=history[:step+1],step=step,fe=fe,common=common,
+                   elapsed=clock(),meta=json.dumps(meta))
+        if budget_x is not None:
+            state['budget_x']=budget_x
+        save_npz(point,**state)
 
     try:
         if point.is_file():
@@ -159,6 +167,8 @@ def solve(index,arm,profile,cap,interval):
                 common=bool(saved['common'])
                 meta=json.loads(str(saved['meta']))
                 history[:step+1]=saved['history']
+                if 'budget_x' in saved:
+                    budget_x=saved['budget_x']
             if meta['source_sha256']!=identity:
                 raise ValueError('Checkpoint source identity differs')
             model=model_for(index,profile,common)
@@ -168,7 +178,15 @@ def solve(index,arm,profile,cap,interval):
             g,history[0]=evaluate(x)
             step=0
         while True:
-            if step==launch and not common:
+            if hold and step==launch and 'C50_launch' not in meta:
+                actual=float(history[step,C])
+                difference=abs(actual/expected_c50-1)
+                if difference>1e-7:
+                    raise ArithmeticError(f'Archived C50 mismatch for {profile["id"]}/{case["case_id"]}/{arm}: {actual} vs {expected_c50}')
+                meta.update(C50_launch=actual,C50_reference=expected_c50,
+                            C50_relative_error=difference,step50_source='replayed_verified')
+                save()
+            if step==launch and not common and not hold:
                 meta['C50_launch']=float(history[step,C])
                 model=model_for(index,profile,True)
                 x,meta['switch_repair']=repair_volume(model,x)
@@ -180,7 +198,9 @@ def solve(index,arm,profile,cap,interval):
                 meta['C50_common']=float(history[step,C])
                 common=True
                 save()
-            if common and certifies(history,step,launch,model.target):
+            if hold and step==budget_step:
+                budget_x=x.copy()
+            if (common or hold) and certifies(history,step,0 if hold else launch,model.target):
                 status='converged'
                 break
             if step>=cap:
@@ -198,13 +218,11 @@ def solve(index,arm,profile,cap,interval):
     except (ValueError,RuntimeError,np.linalg.LinAlgError) as exc:
         error=str(exc)
         status='failed'
-    setup=case['baseline'][arm]
-    cold=setup['setup_fine_FE']+COARSE_WEIGHT*setup['setup_coarse_FE']
     final=float(history[step,C]) if step>=0 and not error else None
     goal=1.01*case['baseline']['U']['C500']
     comparable=(common or first_common_metric==0) and not error
     eligible=history[first_common_metric:step+1] if comparable else np.empty((0,7))
-    hit=eligible[eligible[:,C]<=goal]
+    hit=eligible[eligible[:,C]<=goal] if not hold else np.empty((0,7))
     result=dict(status=status,stop_step=step,error=error,C500=final,C0=float(history[0,C]) if step>=0 else None,
                 common_metrics_from=first_common_metric,
                 C_FE501=budget_cost(history,step,first_common_metric,BUDGET) if comparable else None,
@@ -213,9 +231,35 @@ def solve(index,arm,profile,cap,interval):
                 goal_FE=int(hit[0,FE]) if len(hit) else None,
                 FE=fe,solver_seconds=clock(),setup_eqFE=cold,total_eqFE=fe+cold,
                 archived_policy_seconds=setup['policy_seconds'],actual_method=setup['method'],**meta)
+    if hold:
+        result.update(hold=True,launch_replay_FE=min(fe,51),comparison_FE=0,
+                      C500_common_eval=None,C_total_eqFE501_common_eval=None)
+        if not error:
+            common_model=model_for(index,profile,True)
+
+            def rescore(design):
+                repaired, correction=repair_volume(common_model,design)
+                result['comparison_FE']+=1
+                evaluation=common_model.evaluate(repaired)
+                score=float(evaluation['compliance'])
+                if (not np.isfinite(score) or score<=0
+                        or abs(evaluation['volume']-common_model.target)>TOLERANCE
+                        or not 0<=evaluation['residual']<COMMON.residual_tolerance):
+                    raise ValueError('Invalid common-parameter diagnostic FE')
+                return score, correction['max_abs_delta']
+
+            try:
+                score, delta=rescore(x)
+                result.update(C500_common_eval=score,common_final_volume_adjustment=delta)
+                if step<=budget_step:
+                    result['C_total_eqFE501_common_eval']=score
+                elif budget_x is not None:
+                    result['C_total_eqFE501_common_eval']=rescore(budget_x)[0]
+            except (ValueError,RuntimeError,np.linalg.LinAlgError) as exc:
+                result['comparison_error']=str(exc)
     return result,zlib.compress(history[:step+1].astype('<f8').tobytes(),3)
 
 
-def run_job(index,arm,profile,cap,interval):
-    result,curve=solve(index,arm,profile,cap,interval)
+def run_job(index,arm,profile,cap,interval,expected_c50=None):
+    result,curve=solve(index,arm,profile,cap,interval,expected_c50)
     return index,arm,profile['id'],result,curve

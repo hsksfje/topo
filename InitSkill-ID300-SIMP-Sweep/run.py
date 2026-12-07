@@ -17,6 +17,7 @@ for var in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS','BLIS_NUM
 
 import numpy as np
 
+from hold_report import load_reference, profile_ids, publish_hold
 from locking import LOCK_EX, LOCK_NB, flock
 from physics import mesh
 from report import BASELINE, publish
@@ -26,6 +27,10 @@ from sweep_kernel import BUDGET, C, COARSE_WEIGHT, FE, run_job, worker_init
 PACKAGE=Path(__file__).resolve().parent
 BUNDLE=PACKAGE/'data'
 PRIORITY={'single_parameter':0,'legacy_control':1,'full_grid':2,'reuse_baseline':3}
+LEGACY_KERNEL_HASHES={
+    '8f1703645684935df5b017d5b3793f045e258b1dd4370674b47c9140f2b88e97',
+    '9c91484344108527f6dfd80ef0d205292275eb958d1b104f82d59c2cd6cddb66',
+}
 
 
 def visible_workers():
@@ -98,12 +103,23 @@ def database(out):
     return db
 
 
-def configure(out,meta,cap):
+def configure(out,meta,cap,part=None,reference_file=None):
     config=dict(dataset=meta,cap=cap,prefix_rule='initial-50-update-launch-then-common',
                 budget_FE=BUDGET,coarse_weight=COARSE_WEIGHT,
                 kernel_sha256={name:sha(PACKAGE/name) for name in ('sweep_kernel.py','physics.py','solver.py')})
+    if part:
+        config.update(prefix_rule='replay-50-then-hold-launch-to-stop',part=part,
+                      historical_reference_sha256=sha(reference_file))
     file=out/'CONFIG.json'
-    if file.is_file() and read(file)!=config:
+    if file.is_file():
+        saved=read(file)
+        if saved==config:
+            return
+        if not part and saved.get('kernel_sha256',{}).get('sweep_kernel.py') in LEGACY_KERNEL_HASHES:
+            previous=dict(config['kernel_sha256'])
+            previous['sweep_kernel.py']=saved['kernel_sha256']['sweep_kernel.py']
+            if saved==dict(config,kernel_sha256=previous):
+                return
         raise ValueError('Existing output belongs to a different data/kernel/cap configuration')
     dump(file,config)
 
@@ -155,13 +171,27 @@ def select(profiles,ids,smoke):
                   key=lambda p:(PRIORITY[p['priority']],p['id']))
 
 
-def sweep(out,db,cases,profiles,args):
-    selected=select(profiles,args.profiles,args.command=='smoke')
+def sweep(out,db,cases,profiles,args,references=None):
+    hold=args.hold_part is not None
+    if hold:
+        ids=set(profile_ids(profiles,args.hold_part))
+        part_profiles=[dict(p,hold=True) for p in profiles if p['id'] in ids]
+        requested=args.profiles
+        if args.command=='smoke' and not requested:
+            same_radius=next(p['id'] for p in part_profiles if p['rmin']==2.5)
+            other_radius=next(p['id'] for p in part_profiles if p['rmin']!=2.5)
+            requested=f'{same_radius},{other_radius}'
+        selected=select(part_profiles,requested,False)
+    else:
+        selected=select(profiles,args.profiles,args.command=='smoke')
     cap=70 if args.command=='smoke' else 500
     limit=args.limit_cases or (2 if args.command=='smoke' else 300)
     workers=args.workers
     pending_limit=3*workers
-    same={i for i,c in enumerate(cases) if c['baseline']['U']['source_x_sha256']==c['baseline']['S']['source_x_sha256']}
+    same={i for i,c in enumerate(cases)
+          if c['baseline']['U']['source_x_sha256']==c['baseline']['S']['source_x_sha256']
+          and (not hold or all(c['baseline']['U'][key]==c['baseline']['S'][key]
+                               for key in ('setup_fine_FE','setup_coarse_FE')))}
     completed={(p,i,a) for p,i,a in db.execute('SELECT profile,idx,arm FROM outcomes')}
     remaining=[(i,a,p) for p in selected for i in range(limit) for a in ('U','S')
                if (p['id'],i,a) not in completed and (a!='S' or i not in same)]
@@ -186,13 +216,14 @@ def sweep(out,db,cases,profiles,args):
             job=next(jobs,None)
             if job is not None:
                 index,arm,profile=job
-                future=pool.submit(run_job,index,arm,profile,cap,args.checkpoint_every)
+                reference=references[profile['id']][cases[index]['case_id']][arm]['C50_launch'] if hold else None
+                future=pool.submit(run_job,index,arm,profile,cap,args.checkpoint_every,reference)
                 outstanding[future]=job
 
     def progress(state):
         total_saved=db.execute('SELECT count(*) FROM outcomes').fetchone()[0]
         dump(out/'STATUS.json',dict(state=state,scoped_settled=done,scoped_expected=goal,
-                                    all_saved=total_saved,all_expected=74400,workers=workers,
+                                    all_saved=total_saved,all_expected=len(part_profiles)*600 if hold else 74400,workers=workers,
                                     active_jobs=len(outstanding),elapsed_seconds=time.monotonic()-started,
                                     validation_only=cap!=500))
 
@@ -219,6 +250,12 @@ def sweep(out,db,cases,profiles,args):
                             done+=1
                             if arm=='U' and i in same and (profile,i,'S') not in completed:
                                 value=equivalent_skill(result,curve,cases[i])
+                                if hold and value.get('C50_launch') is not None:
+                                    archived=references[profile][cases[i]['case_id']]['S']['C50_launch']
+                                    delta=abs(value['C50_launch']/archived-1)
+                                    if delta>1e-7:
+                                        raise ArithmeticError(f'Archived C50 mismatch on reused Skill path {profile}/{i}')
+                                    value.update(C50_reference=archived,C50_relative_error=delta)
                                 db.execute('INSERT INTO outcomes VALUES(?,?,?,?,?)',
                                            (profile,i,'S',json.dumps(value,allow_nan=False),curve))
                                 done+=1
@@ -232,7 +269,10 @@ def sweep(out,db,cases,profiles,args):
                         print(f'{done}/{goal} settled',flush=True)
         status='paused' if request.is_file() else 'complete_for_scope'
         progress(status)
-        publish(out,db,cases,profiles,cap)
+        if hold:
+            publish_hold(out,db,cases,part_profiles,references)
+        else:
+            publish(out,db,cases,profiles,cap)
     except BaseException:
         progress('interrupted')
         raise
@@ -244,6 +284,8 @@ def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('command',choices=('run','verify','audit','smoke','status','pause','report'))
     cli.add_argument('--output',type=Path)
+    cli.add_argument('--hold-part',choices=('A','B'),help='Keep the launch parameters and run this half')
+    cli.add_argument('--hold-reference',type=Path,help='Local archive of C50 and old outcomes for this half')
     cli.add_argument('--workers',type=int,default=visible_workers())
     cli.add_argument('--profiles',help='Comma-separated profile IDs')
     cli.add_argument('--limit-cases',type=int)
@@ -252,7 +294,14 @@ def main():
     if (args.workers<1 or args.checkpoint_every<10 or os.name=='nt' and args.workers>61
             or args.limit_cases is not None and not 1<=args.limit_cases<=300):
         cli.error('Invalid worker count, checkpoint interval or case limit')
-    out=(args.output or PACKAGE/('smoke_results' if args.command=='smoke' else 'results')).resolve()
+    if args.hold_reference and not args.hold_part:
+        cli.error('--hold-reference requires --hold-part')
+    if args.hold_part:
+        mode='smoke_hold' if args.command=='smoke' else 'results_hold'
+        default_dir=f'{mode}_{args.hold_part}'
+    else:
+        default_dir='smoke_results' if args.command=='smoke' else 'results'
+    out=(args.output or PACKAGE/default_dir).resolve()
     if args.command=='status':
         file=out/'STATUS.json'
         print(read(file) if file.is_file() else {'state':'not_started'})
@@ -263,25 +312,42 @@ def main():
         (out/'PAUSE_REQUESTED').touch()
         return
     cases,profiles,meta=load_data()
+    references=None
+    reference_file=None
+    if args.hold_part:
+        if args.command=='audit':
+            cli.error('Use smoke to audit the replay for a hold part')
+        reference_file=args.hold_reference or BUNDLE/f'hold_{args.hold_part.lower()}.json.gz'
+        references=load_reference(reference_file,args.hold_part,cases,profiles,meta)
     if args.command=='verify':
         print(f'Verified {len(cases)} original cases, {meta["start_fields"]} frozen field records and {len(profiles)} profiles')
+        if references is not None:
+            print(f'Part {args.hold_part}: {len(references)} profiles, {2*len(cases)*len(references)} archived C50 values')
         return
     out.mkdir(parents=True,exist_ok=True)
     with (out/'RUN.lock').open('a+') as lock:
         flock(lock,LOCK_EX|LOCK_NB)
         if args.command=='report':
             cap=read(out/'CONFIG.json')['cap']
+            saved_part=read(out/'CONFIG.json').get('part')
+            if saved_part!=args.hold_part:
+                cli.error('Output belongs to a different sweep mode or part')
+            if args.hold_part and sha(reference_file)!=read(out/'CONFIG.json')['historical_reference_sha256']:
+                cli.error('Historical reference differs from the one used to run this output')
             with database(out) as db:
-                publish(out,db,cases,profiles,cap)
+                if args.hold_part:
+                    publish_hold(out,db,cases,[p for p in profiles if p['id'] in references],references)
+                else:
+                    publish(out,db,cases,profiles,cap)
             return
         cap=70 if args.command=='smoke' else 500
-        configure(out,meta,cap)
+        configure(out,meta,cap,args.hold_part,reference_file)
         setup_inputs(out,cases,meta)
         if args.command=='audit':
             audit_baselines(out,cases,profiles)
             return
         with database(out) as db:
-            sweep(out,db,cases,profiles,args)
+            sweep(out,db,cases,profiles,args,references)
 
 
 if __name__=='__main__':
