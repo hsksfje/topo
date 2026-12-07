@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 results/
 smoke_results/
+/data/fixed20_skill_screen_inputs.json
+/results_fixed20_skill/
+/smoke_fixed20_skill/

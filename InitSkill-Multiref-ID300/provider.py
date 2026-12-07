@@ -71,6 +71,13 @@ class Ark:
         inputs = {**payload,'count':count}
         if previous:
             inputs['previous_trials'] = list(previous)
+        return self.request_candidates(
+            case, label, inputs, count, guidance,
+            lambda item: validate(item, inputs['reference_fields']),
+            budget=9000 if count==3 else 7000)
+
+    def request_candidates(self, case, label, inputs, count, guidance, validate_item,
+                           *, budget, strict_distinct=False, retry_budget=18000):
         request = dict(model=MODEL,thinking={'type':'enabled'},reasoning_effort='low',
                        temperature=.2,response_format={'type':'json_object'},
                        messages=[dict(role='system',content=guidance),
@@ -88,7 +95,6 @@ class Ark:
         if first.is_file() and read(first)!=request:
             raise ValueError('Request payload changed during resume')
         dump(first,request)
-        budget = 9000 if count==3 else 7000
         reason = 'no_valid_reply'
         recipes = [None]*count
         parse_errors = []
@@ -132,7 +138,7 @@ class Ark:
                     break
                 if raw['choices'][0]['finish_reason']=='length':
                     reason='truncated'
-                    budget=18000
+                    budget=retry_budget
                     continue
                 try:
                     if raw['choices'][0]['finish_reason']!='stop':
@@ -143,13 +149,20 @@ class Ark:
                     candidates=obj.get('candidates')
                     if not isinstance(candidates,list) or len(candidates)!=count:
                         raise ValueError(f'Expected {count} candidate objects')
+                    if strict_distinct:
+                        items = [validate_item(item) for item in candidates]
+                        if len(set(items)) != count:
+                            raise ValueError('Expected distinct candidates')
                 except (ValueError,TypeError) as exc:
                     reason='invalid_envelope'
                     parse_errors=[str(exc)]
                     continue
+                if strict_distinct:
+                    recipes, reason, parse_errors = items, 'ok', []
+                    break
                 for idx,item in enumerate(candidates):
                     try:
-                        recipes[idx]=validate(item,inputs['reference_fields'])
+                        recipes[idx]=validate_item(item)
                     except (ValueError,TypeError) as exc:
                         parse_errors.append(f'Candidate {idx+1}: {exc}')
                 reason='ok' if all(r is not None for r in recipes) else 'invalid_candidate'
