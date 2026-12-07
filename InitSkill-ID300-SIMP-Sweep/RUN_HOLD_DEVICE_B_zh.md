@@ -1,5 +1,7 @@
 # 设备 B · ID300 SIMP 全程保留启动参数
 
+[下载设备 B 的完整运行包](downloads/ID300_SIMP_hold_device_B.zip?raw=true)
+
 设备 B 跑 **62 档 × 300 题 × Uniform／原固定20直选 Skill = 37,200 条轨迹记录**。分组规则先按编号排列 S001–S125，去掉沿用历史的 S063，再按顺序交替分给 A、B。设备 B 负责排在第 偶数 位的档（S002、S004、…、S062、S065、S067、…、S125）。两台设备分别输出，档位无重叠。
 
 冻结的旧初态 → 原档参数重放 0–50 步 → 每条核对历史切换前 C50 → 第 50 步保存密度、梯度和轨迹 → 保持同一 p、rmin、move 继续到真收敛或累计 500 步。
@@ -10,7 +12,7 @@
 
 **直接运行包。** 把 `ID300_SIMP_hold_device_B.zip` 下载到设备 B，解压并进入 `InitSkill-ID300-SIMP-Sweep`。包内已含该设备的历史核对输入。从下方「安装与运行」开始。
 
-**GitHub 安装。** 分支发布后，可在 PowerShell 执行以下命令。冻结初态与物理输入沿用旧分支数据，本次回传的历史参考从本地运行包拷入。
+**GitHub 安装。** 可在 PowerShell 执行以下命令。冻结初态与物理输入沿用旧分支数据，本次回传的历史参考从本地运行包拷入。
 
 ```powershell
 git clone --filter=blob:none --sparse --branch id300-simp-hold50 https://github.com/hsksfje/topo.git topo-simp-hold-B
