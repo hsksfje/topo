@@ -1,5 +1,7 @@
 # ID300 固定20＋Skill 三选一
 
+[下载输入包](downloads/ID300_fixed20_skill_screen_inputs.zip?raw=true) · [下载完整运行包](downloads/ID300_fixed20_skill_screen_portable.zip?raw=true)
+
 原 META64 ID300 → 每题工况＋原固定20方法卡＋v2 冻结 Skill 的适用规则 → DeepSeek Flash 4.1（low）一次提名三种不同的固定方法 → 三条候选分别用原 SIMP/OC 参数跑 30 步 → 选有效柔度最小者 → 从赢家的第 30 步检查点继续，直到真收敛或累计 500 步。
 
 粗网格 MPC 支承约束不独立时，提名前屏蔽两种粗网格方法。30 步柔度相同按提名顺序选。候选数值失败时，用其他有效候选筛选。API 限次重试后仍拿不到三个不同的合法方法，或三个候选都无有效柔度时，该题记为 `no_usable_candidate`。
@@ -8,9 +10,9 @@
 
 将 `ID300_fixed20_skill_screen_portable.zip` 解压，然后进入解压出的 `InitSkill-Multiref-ID300` 目录。这个包已包含物理输入、冻结规则、方法卡和历史对照。直接执行下文从 `py -3.11 -m venv .venv` 开始的命令。
 
-## 从 GitHub 分支安装（分支发布后）
+## 从 GitHub 分支安装
 
-GitHub 分支自带 ID300 的物理输入。另将发送给你的 `ID300_fixed20_skill_screen_inputs.zip` 下载到运行设备。ZIP 包含冻结规则、方法卡和同题历史对照。下面将 ZIP 路径和 `.env.zj` 路径替换成你的实际位置。
+GitHub 分支自带 ID300 的物理输入。将本页顶部的 `ID300_fixed20_skill_screen_inputs.zip` 下载到运行设备。ZIP 包含冻结规则、方法卡和同题历史对照。下面将 ZIP 路径和 `.env.zj` 路径替换成你的实际位置。
 
 ```powershell
 git clone --filter=blob:none --sparse --branch fixed20-skill-id300-screen30 https://github.com/hsksfje/topo.git topo-fixed20-skill
