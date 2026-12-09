@@ -1,0 +1,8 @@
+{
+  "historical_train.zip": "f7badfd4763b601137101bf254978aefeeb52e1f09e6c55a84422459e8985d09",
+  "physical.zip": "5fa124b40defbe781de8975e75ef92d77f2e0a1b374a1ba3a3d767f45d1d99c9",
+  "manifests/train1000.jsonl": "72aa34a62b85a78a6f6f602275288fd58d3726a213606a5357ab70e4cca55e18",
+  "manifests/valid100.jsonl": "aeaf3e6a90bf31f509f2686df639bd241064cfe9d8664c3f5c673dba746cdde9",
+  "manifests/test_id300.jsonl": "9cf560978c9b095d38e951031d5fca75af9cc83dadc545bdfd48f289c91c271a",
+  "reference_cache.zip": "97b42fb61a2f176708b741e835e532ababce6fcbe89548a7b6ab944f72643656"
+}

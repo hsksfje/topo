@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Train1000 history → fixed Train200 Skill iteration → independent evaluation."""
+from argparse import ArgumentParser
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from difflib import unified_diff
+from multiprocessing import get_context
+from pathlib import Path
+import os
+import sys
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT/'data'
+sys.path.insert(0, str(ROOT/'src'))
+for variable in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS',
+                 'BLIS_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+    os.environ[variable] = '1'
+
+from dataset import bundled, disjoint, install_reference_cache, manifest, materialize
+from distill import SLOTS, text_file
+from experiment import ALL_ARMS, evaluate_case
+from initskill.methods.report07_complete_v1.common import MODEL, digest, dump, read, sha
+from locking import LOCK_EX, LOCK_NB, flock
+from numerics import CAP, NUMERICAL_ERRORS, PROTOCOL, prepare
+from provider import Ark
+from results import paired, report
+from skill_updates import historical, live_evidence, propose, summaries, train_panel, write_version
+
+COMMANDS = ('verify', 'prepare', 'precompute', 'initial', 'evolve', 'test', 'all', 'smoke')
+
+
+def bind(file, value):
+    if file.is_file():
+        if read(file) != value:
+            raise ValueError(f'Inputs or settings changed: {file}. Use a new --out directory.')
+    else:
+        dump(file, value)
+    return value
+
+
+def worker_default():
+    count = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else (os.cpu_count() or 1)
+    limit = Path('/sys/fs/cgroup/cpu.max')
+    if limit.is_file():
+        quota, period = limit.read_text().strip().split()
+        if quota != 'max':
+            count = min(count, max(1, int(quota) // int(period)))
+    return min(count, 61) if sys.platform == 'win32' else count
+
+
+class Workflow:
+    def __init__(self, args, config, splits, out, api=None, cpu_pool=None):
+        self.args, self.config, self.out, self.api, self.cpu_pool = args, config, out, api, cpu_pool
+        self.smoke = config['fixture']
+        self.train = splits['train1000'][:2] if self.smoke else splits['train1000']
+        self.valid = splits['valid100'][:2] if self.smoke else splits['valid100']
+        self.panel, self.quotas = train_panel(self.train, 2 if self.smoke else 200, config['seed'])
+        self.bundled_data = out/'physical'/'bundled'
+        prompts = ROOT/'prompts'/config['language']
+        self.prompts = {key: (prompts/file).read_text(encoding='utf-8') for key, file in
+                        [('generate', 'generate.txt'), ('evidence', 'evidence.txt'),
+                         ('update', 'update.txt'), ('template', 'Skill.template.md')]}
+        self.history = {}
+
+    def prepare(self):
+        materialize(self.train + self.valid, DATA/'physical.zip', self.bundled_data)
+        bind(self.out/'train'/'PANEL.json', dict(seed=self.config['seed'], quotas=self.quotas,
+                                                cases=[r['group_id'] for r in self.panel]))
+        if not self.smoke:
+            restored = install_reference_cache({'train': self.panel, 'valid': self.valid},
+                                               DATA/'reference_cache.zip', self.out, PROTOCOL)
+            if restored:
+                print(f'Reused {restored} bundled reference fields.', flush=True)
+        file = self.out/'train'/'HISTORY.json'
+        if not file.is_file():
+            bind(file, historical(DATA/'historical_train.zip', self.train, self.bundled_data))
+        self.history = {r['case_id']: r for r in read(file)}
+        if list(self.history) != [r['task_key'] for r in self.train]:
+            raise ValueError('Prepared history does not match Train1000')
+        print(f'Prepared {len(self.history)} archived cases and locked {len(self.panel)} panel cases.',
+              flush=True)
+
+    def precompute(self):
+        self.prepare()
+        jobs = [('train', row) for row in self.panel] + [('valid', row) for row in self.valid]
+        pending = {
+            self.cpu_pool.submit(prepare, row, self.bundled_data,
+                                 self.out/stage/'cases'/row['source_task_id']): (stage, row['task_key'])
+            for stage, row in jobs
+        }
+        results = {}
+        for n, future in enumerate(as_completed(pending), 1):
+            stage, case = pending[future]
+            try:
+                reference = future.result()
+                results[case] = dict(split=stage, sha256=reference['sha256'])
+            except NUMERICAL_ERRORS as exc:
+                results[case] = dict(split=stage, error=str(exc))
+            if n % 25 == 0 or n == len(jobs):
+                print(f'Reference cache: {n}/{len(jobs)}', flush=True)
+        dump(self.out/'REFERENCES.json', dict(cases=results,
+                                             errors=sum('error' in v for v in results.values())))
+
+    def numerical(self, fn, *args):
+        return self.cpu_pool.submit(fn, *args).result()
+
+    def rollout(self, stage, rows, arms, version=None, *, data=None):
+        folder = self.out/stage
+        folder.mkdir(parents=True, exist_ok=True)
+        instruction = version['text'] if version else None
+        data = data or self.bundled_data
+        results = {}
+
+        def work(row):
+            return evaluate_case(row, data, folder, self.api, self.prompts, self.config['cap'],
+                                 arms, instruction,
+                                 variants={a: instruction for a in arms if version and a == version['name']},
+                                 numerical=self.numerical)
+
+        with ThreadPoolExecutor(max_workers=min(self.args.case_workers, len(rows))) as pool:
+            jobs = {pool.submit(work, row): row['task_key'] for row in rows}
+            for n, future in enumerate(as_completed(jobs), 1):
+                results[jobs[future]] = future.result()
+                if n % 10 == 0 or n == len(jobs):
+                    print(f'{stage} {",".join(arms)}: {n}/{len(jobs)}', flush=True)
+        return [result for row in rows for result in results[row['task_key']]]
+
+    def gate(self, phase, candidate, parent, reference):
+        result = self.rollout('valid', self.valid, (candidate['name'],), candidate)
+        pair = paired(result + reference, candidate['name'], parent['name'])
+        coverage = pair['valid_pairs'] / len(self.valid)
+        checks = dict(coverage=coverage >= self.config['min_coverage'],
+                      budget_convergence=pair['budget_converged_delta'] >= 0,
+                      improvement=(pair['mean_gain_pct'] is not None and
+                                   pair['mean_gain_pct'] >= self.config['min_gain_pct']))
+        decision = dict(phase=phase, candidate=candidate['name'], parent=parent['name'],
+                        comparison=pair, checks=checks, passed=all(checks.values()), fixture=self.smoke)
+        folder = self.out/'versions'/candidate['name']
+        bind(folder/'GATE.json', decision)
+        report(folder, result+reference, (candidate['name'], parent['name']), 'validation',
+               dict(skill_sha256=candidate['sha256'], phase=phase), self.config['min_coverage'],
+               comparisons=[(candidate['name'], parent['name'])])
+        print(f"{phase} {candidate['name']}: {'PASS' if decision['passed'] else 'FAIL'} "
+              f"(paired={pair['valid_pairs']}/{len(self.valid)}, C501 gain={pair['mean_gain_pct']})",
+              flush=True)
+        return decision, result
+
+    def version(self, name, rules):
+        return write_version(self.out/'versions'/name, name, self.prompts['template'], rules)
+
+    def try_round(self, phase, parent, reference, evidence, rejected):
+        folder = self.out/'evidence'/phase
+        bind(folder/'PAIRED.json', evidence)
+        lessons = summaries(self.api, folder, self.prompts['evidence'], self.config['teacher_model'],
+                            phase, evidence, self.args.teacher_workers)
+        for attempt in (1, 2):
+            name = f'{phase.lower()}_{attempt}'
+            folder = self.out/'versions'/name
+            rules = propose(self.api, folder, self.prompts['update'], self.config['teacher_model'],
+                            phase, name, parent, lessons, evidence, rejected)
+            candidate = self.version(name, rules)
+            if candidate['sha256'] == parent['sha256']:
+                bind(folder/'NO_CHANGE.json', dict(phase=phase, parent=parent['name']))
+                print(f'{phase}: teacher returned no distinct change.', flush=True)
+                break
+            patch_sha = sha(folder/'PATCH.json')
+            diff = unified_diff(parent['text'].splitlines(keepends=True),
+                                candidate['text'].splitlines(keepends=True),
+                                fromfile=parent['name'], tofile=name)
+            text_file(folder/'Skill.diff', ''.join(diff))
+            already_rejected = any(r['skill_sha256'] == candidate['sha256'] for r in rejected)
+            if already_rejected:
+                bind(folder/'DUPLICATE.json', dict(phase=phase, skill_sha256=candidate['sha256']))
+                break
+            decision, result = self.gate(phase, candidate, parent, reference)
+            if decision['passed'] or self.smoke:
+                return candidate, result
+            # Only aggregate validation information goes back to the teacher.
+            rejected.append(dict(skill_sha256=candidate['sha256'], patch_sha256=patch_sha,
+                                 operations=read(folder/'PATCH.json')['operations'], decision=decision))
+        return None, None
+
+    def initial(self):
+        self.prepare()
+        s0 = self.version('s0', {slot: [] for slot in SLOTS})
+        self.rollout('valid', self.valid, ('llm_fe',))
+        reference = self.rollout('valid', self.valid, ('s0',), s0)
+        rejected = []
+        candidate, valid = self.try_round('P0', s0, reference, list(self.history.values()), rejected)
+        bind(self.out/'INITIAL.json', dict(selected=candidate['name'] if candidate else None,
+                                          rejected=rejected, fixture=self.smoke))
+        return candidate, valid, rejected
+
+    def evolve(self):
+        current, valid, rejected = self.initial()
+        if current is None:
+            print('P0 did not pass. Retained S0 and stopped before Train200.', flush=True)
+            return False
+        bare = self.rollout('train', self.panel, ('llm_fe',))
+        bare = {r['case']: r for r in bare}
+        current_results = self.train_version(current, bare)
+        parent_results = None
+        for index in range(1, self.config['rounds'] + 1):
+            phase = f'R{index}'
+            evidence = list(live_evidence(self.panel, self.history, bare, current_results, parent_results))
+            candidate, candidate_valid = self.try_round(phase, current, valid, evidence, rejected)
+            if candidate is None:
+                break
+            parent_results = current_results
+            current, valid = candidate, candidate_valid
+            current_results = self.train_version(current, bare)
+        target = self.out/'skill'/'Skill.md'
+        if target.is_file() and sha(target) != current['sha256']:
+            raise ValueError('Previously frozen Skill differs from the final accepted version')
+        if not target.is_file():
+            text_file(target, current['text'])
+        gate = self.out/'versions'/current['name']/'GATE.json'
+        bind(target.parent/'FROZEN.json', dict(version=current['name'], skill_sha256=current['sha256'],
+                                             gate_sha256=sha(gate), fixture=self.smoke))
+        print(f"Frozen Skill: {current['name']} at {target}", flush=True)
+        return True
+
+    def train_version(self, version, bare):
+        results = self.rollout('train', self.panel, (version['name'],), version)
+        folder = self.out/'versions'/version['name']/'train'
+        folder.mkdir(exist_ok=True)
+        report(folder, results+list(bare.values()), (version['name'], 'llm_fe'), 'train',
+               dict(skill_sha256=version['sha256']), self.config['min_coverage'],
+               comparisons=[(version['name'], 'llm_fe')])
+        return {r['case']: r for r in results}
+
+    def test(self, rows, data, hashes):
+        file = self.out/'skill'/'Skill.md'
+        frozen = read(file.parent/'FROZEN.json')
+        gate = self.out/'versions'/frozen['version']/'GATE.json'
+        if (sha(file) != frozen['skill_sha256'] or sha(gate) != frozen['gate_sha256']
+                or frozen['fixture'] != self.smoke
+                or (not self.smoke and not read(gate)['passed'])):
+            raise ValueError('Frozen Skill or validation identity is invalid')
+        bind(self.out/'test'/'EVALUATION.json', dict(**hashes, skill_sha256=frozen['skill_sha256']))
+        version = dict(name=frozen['version'], text=file.read_text(encoding='utf-8'))
+        result = self.rollout('test', rows, ALL_ARMS, version, data=data)
+        report(self.out/'test', result, ALL_ARMS, 'test', frozen, self.config['min_coverage'])
+
+
+def args_parser():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=COMMANDS)
+    parser.add_argument('--out', type=Path)
+    parser.add_argument('--env-file', type=Path)
+    parser.add_argument('--language', choices=('en', 'zh'))
+    parser.add_argument('--teacher-model')
+    parser.add_argument('--seed', type=int)
+    parser.add_argument('--rounds', type=int, choices=range(5))
+    parser.add_argument('--min-gain-pct', type=float)
+    parser.add_argument('--min-coverage', type=float)
+    parser.add_argument('--cpu-workers', '--workers', type=int, default=worker_default())
+    parser.add_argument('--case-workers', type=int)
+    parser.add_argument('--teacher-workers', type=int, default=4)
+    parser.add_argument('--api-interval', type=float, default=3.)
+    parser.add_argument('--retry-teacher', action='store_true')
+    parser.add_argument('--test-manifest', type=Path)
+    test_inputs = parser.add_mutually_exclusive_group()
+    test_inputs.add_argument('--test-physical', type=Path)
+    test_inputs.add_argument('--test-root', type=Path)
+    args = parser.parse_args()
+    if args.case_workers is None:
+        args.case_workers = max(8, args.cpu_workers * 2)
+    if min(args.cpu_workers, args.case_workers, args.teacher_workers) < 1 or args.api_interval < 0:
+        parser.error('Worker counts must be positive and the API interval nonnegative')
+    if bool(args.test_manifest) != bool(args.test_physical or args.test_root):
+        parser.error('Provide --test-manifest along with --test-physical or --test-root')
+    if args.command == 'test' and not args.test_manifest:
+        parser.error('Formal evaluation requires an independent test manifest and physical inputs')
+    return args
+
+
+def configure(args, out, smoke):
+    file = out/'RUN.json'
+    prior = read(file) if file.is_file() else {}
+    defaults = dict(language='en', teacher_model=MODEL, seed=20261209, rounds=4,
+                    min_gain_pct=.05, min_coverage=.90)
+    values = {key: getattr(args, key) if getattr(args, key) is not None else prior.get(key, default)
+              for key, default in defaults.items()}
+    if not 0 < values['min_coverage'] <= 1 or not 0 <= values['min_gain_pct'] < 100:
+        raise ValueError('Invalid predeclared validation thresholds')
+    paths = [*ROOT.glob('*.py'), *(ROOT/'src').rglob('*.py'),
+             *(ROOT/'prompts'/values['language']).glob('*')]
+    return bind(file, dict(schema=3, fixture=smoke, cap=32 if smoke else CAP, model=MODEL,
+                           protocol=PROTOCOL.json(), bundle=sha(DATA/'SHA256.json'),
+                           code=digest({str(p.relative_to(ROOT)): sha(p) for p in paths if p.is_file()}),
+                           **values))
+
+
+def test_inputs(args, splits, out, smoke):
+    if smoke:
+        rows = splits['test_id300'][:2]
+        data = out/'physical'/'smoke_test'
+        materialize(rows, DATA/'physical.zip', data)
+        return rows, data, dict(fixture=True)
+    rows = manifest(args.test_manifest, 300)
+    disjoint(rows, sum(splits.values(), []), 'independent test')
+    data = args.test_root.resolve() if args.test_root else out/'physical'/'independent'
+    if args.test_physical:
+        materialize(rows, args.test_physical, data)
+    else:
+        verify_files(rows, data)
+    return rows, data, dict(manifest_sha256=sha(args.test_manifest),
+                            physical_identity=digest([row['assets'] for row in rows]))
+
+
+def verify_files(rows, data):
+    for row in rows:
+        for key in ('forces', 'normals', 'target_vf'):
+            asset = row['assets'][key]
+            path = (data/asset['path']).resolve()
+            if not path.is_relative_to(data) or not path.is_file() or sha(path) != asset['sha256']:
+                raise ValueError(f"Missing or mismatched test physical input: {asset['path']}")
+
+
+def main():
+    args = args_parser()
+    smoke = args.command == 'smoke'
+    out = (args.out or ROOT/'runs'/('smoke' if smoke else 'main')).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    splits = bundled(DATA)
+    with (out/'RUN.lock').open('a+') as lock:
+        flock(lock, LOCK_EX | LOCK_NB)
+        if args.command == 'verify':
+            materialize(sum(splits.values(), []), DATA/'physical.zip', out/'physical'/'bundled')
+            print('Verified bundled manifests and physical input hashes.')
+            return
+        config = configure(args, out, smoke)
+        if args.command == 'prepare':
+            Workflow(args, config, splits, out).prepare()
+            return
+        if args.command == 'precompute':
+            with ProcessPoolExecutor(max_workers=args.cpu_workers, mp_context=get_context('spawn')) as pool:
+                Workflow(args, config, splits, out, cpu_pool=pool).precompute()
+            return
+        test = test_inputs(args, splits, out, smoke) if smoke or args.test_manifest else None
+        if smoke:
+            from smoke_fixture import DryAPI
+            api = DryAPI()
+        else:
+            env = args.env_file or (ROOT/'.env' if (ROOT/'.env').is_file() else None)
+            if env is None and not (os.environ.get('MODEL_API_KEY') or os.environ.get('ARK_API_KEY')):
+                raise ValueError('Ark credentials unavailable. Set MODEL_API_KEY or supply --env-file.')
+            api = Ark(env, args.api_interval, retry_failed=args.retry_teacher)
+        try:
+            print(f'CPU workers={args.cpu_workers}, case workers={args.case_workers}, '
+                  f'teacher workers={args.teacher_workers}', flush=True)
+            with ProcessPoolExecutor(max_workers=args.cpu_workers,
+                                     mp_context=get_context('spawn')) as pool:
+                flow = Workflow(args, config, splits, out, api, pool)
+                if args.command == 'initial':
+                    flow.initial()
+                elif args.command == 'test':
+                    flow.test(*test)
+                elif flow.evolve():
+                    if test:
+                        flow.test(*test)
+                    elif args.command == 'all':
+                        print('Skill frozen. Run test with an independent manifest and physical inputs.')
+        finally:
+            api.close()
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError) as exc:
+        raise SystemExit(f'ERROR: {exc}') from exc

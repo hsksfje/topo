@@ -1,0 +1,41 @@
+Consolidate the local lessons from Train1000 into one Skill.md for topology
+optimization initialization. The online model will use this Skill to choose a
+base reference and edit the layout for a new case, and to propose another
+initialization when it receives real FE prefixes.
+
+Skill template to preserve verbatim
+{{skill_template}}
+
+Local lessons with sources and counterexamples
+{{train1000_lessons}}
+
+Return the complete Markdown document using the template. Replace only the
+reference_rules, layout_rules, and feedback_rules placeholders with rules
+written in English. Preserve all other text verbatim. If a section lacks
+sufficient evidence, delete its placeholder and leave the slot empty. Do not
+add example rules or editing notes.
+
+Merge similar actions and count support by distinct physical case. Multiple
+proposals from one case count as one source. Remove duplicate and isolated
+lessons. If the difference between supporting cases and counterexamples can
+be explained by an online-observable condition, narrow the rule's scope.
+If a conflict remains, describe the action as a conditional option to explore
+or omit the weakly supported rule. Include a threshold only when the input
+lessons provide clear evidence for that split.
+
+Write each rule in this form: "If ..., then .... When ..., limit the edit or
+preserve the existing load path." Check that the condition uses fields available
+in the current round, identifies the region or connection to edit, and maps
+the action to the existing recipe interface. Scalar feedback alone supports
+rules about trends. Use feedback-based revision rules only when valid FE
+feedback is available. Keep final outcomes that are unavailable online, training
+case IDs, training coordinates, and evidence statistics in the offline record. The
+program handles volume calibration, validity checks, candidate selection,
+budgeting, and continuation.
+
+Organize the rules around the decisions covered by the three sections. About
+8–12 rules is a length guideline. Merge rules with similar actions and
+applicability conditions, and record counterexamples as exceptions where
+appropriate. Keep a rule only if it can be triggered from online information,
+is supported by distinct training cases, and changes a concrete recipe
+decision. Let the evidence determine the final number of rules.
