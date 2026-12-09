@@ -64,6 +64,17 @@ py -3.11 -m venv .venv
 
 P0 的历史证据与新闭环分别落在 `evidence/P0/history/` 和 `evidence/P0/closed_loop/`，各自分批提炼、归并，再生成完整候选 Skill。每条规则按「可见条件 → 配方动作 → 例外」保存。程序拒绝常见的终局信号，以及首轮规则中出现的前缀依赖。运行中断后用同一输出目录重复原命令，保留已完成的工况、检查点与回执。
 
+### 从 lessons_000 失败的闭环版本续跑
+
+旧 `runs/formal_closed_loop` 的 schema 为 5 时，用修订版创建新的输出目录。请保留原运行目录，迁移成功后程序会读取原目录的教师请求和回执。下面使用同一份环境和模型凭据，设定 Flash 4.1 low 作为新教师。生成模型继续沿用旧运行，以复用已验证的轨迹。
+
+```powershell
+.\.venv\Scripts\python.exe run.py migrate --from-old "D:\旧实验\runs\formal_closed_loop" --out runs/formal_teacher_repair --teacher-model deepseek-v4-1-flash-261017
+.\.venv\Scripts\python.exe run.py all --out runs/formal_teacher_repair --env-file "D:\凭据\ark.env" --retry-teacher
+```
+
+验证通过的 Train200 裸组、S0 和 Valid100 的 Uniform、裸组、S0 可迁移。已有教师批次按输入指纹复用原模型回执。更换教师只影响后续调用。程序优先从旧失败回复中保留合格经验，再定向修复其余条目。查看 `MIGRATION.json` 的 Train、Valid 计数，及 `evidence/P0/closed_loop/batch_audit/lessons_000.json` 的逐条错误。只有诊断 ZIP 时可分析教师输出，完整 FE 续跑需要原运行目录。
+
 ## 本地运行
 
 在 Linux 或 macOS，用 `cp .env.example .env` 建立凭据文件。PowerShell 对应 `Copy-Item .env.example .env`。编辑 `.env` 中的 `MODEL_API_KEY` 后可执行正式阶段。只做验证、预计算或 smoke 时可跳过凭据配置。
@@ -118,6 +129,7 @@ Valid100 先检查与 Uniform 的有效配对覆盖率至少 90%、平均同题 
 | --- | --- |
 | `run.py` | 数据准备、CPU 与工况并行、Valid100 验收、训练循环、冻结和七组评估 |
 | `migration.py` | 旧输出核验、回执与数值缓存迁移 |
+| `teacher_rules.py` | 解析三段式结构、复用合格旧经验、定向修复并保存审计 |
 | `skill_updates.py` | 固定分层抽样、归档证据复用、新轨迹归纳、变更清单校验 |
 | `experiment.py` | 自主生成首个配方、按顺序传 FE、按 C30 选优、统计各臂 FE |
 | `numerics.py`、`fusion.py`、`src/` | 参考生成、配方渲染、密度校准、SIMP/OC、检查点 |

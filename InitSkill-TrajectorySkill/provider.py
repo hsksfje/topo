@@ -93,6 +93,14 @@ class Ark:
         recipes = [None]*count
         parse_errors = []
         receipts = []
+        attempt_diagnostics = []
+
+        def record(status, errors=()):
+            detail = dict(attempt=attempt + 1, status=status, errors=list(errors))
+            attempt_diagnostics.append(detail)
+            if retry_invalid:
+                dump(target/'validation.json', detail)
+
         for attempt in range(4):
             target = folder/f'attempt_{attempt+1}'
             receipt = target/'receipt.json'
@@ -125,15 +133,25 @@ class Ark:
                 except Exception as exc:
                     entry=dict(status='request_failed',http_status=getattr(exc,'status_code',None),
                                error_type=type(exc).__name__,usage=None)
+                    body = getattr(exc, 'body', None)
+                    if isinstance(body, dict):
+                        detail = body.get('error', body)
+                        if isinstance(detail, dict):
+                            for key in ('code', 'param', 'message'):
+                                value = detail.get(key)
+                                if isinstance(value, str):
+                                    entry['api_' + key] = value.replace(self.client.api_key, '[redacted]')[:400]
                 entry.update(seconds=time.monotonic()-started,max_tokens=budget)
                 dump(receipt,entry)
             receipts.append(entry)
             if raw is not None:
                 if raw.get('model') != model:
                     reason='model_mismatch'
+                    record(reason)
                     break
                 if raw['choices'][0]['finish_reason']=='length':
                     reason='truncated'
+                    record(reason)
                     budget=retry_budget
                     continue
                 try:
@@ -148,6 +166,7 @@ class Ark:
                 except (ValueError,TypeError) as exc:
                     reason='invalid_envelope'
                     parse_errors=[str(exc)]
+                    record(reason, parse_errors)
                     continue
                 parse_errors = []
                 for idx,item in enumerate(candidates):
@@ -156,12 +175,14 @@ class Ark:
                     except (KeyError,ValueError,TypeError) as exc:
                         parse_errors.append(f'Candidate {idx+1}: {exc}')
                 reason='ok' if all(r is not None for r in recipes) else 'invalid_candidate'
+                record(reason, parse_errors)
                 if parse_errors and retry_invalid:
                     recipes = [None]*count
                     continue
                 break
             status=entry.get('http_status')
             reason='api_failed'
+            record(reason, [str(status or entry.get('error_type') or entry['status'])])
             if status in (401, 403):
                 self.authorization_failed.set()
                 # Credential issues are infrastructure failures. Leave the logical
@@ -177,6 +198,7 @@ class Ark:
                 break
         result=dict(identity=identity,status=reason,recipes=recipes,errors=parse_errors,
                     attempts=len(receipts),
+                    **({'attempt_diagnostics': attempt_diagnostics} if retry_invalid else {}),
                     seconds=sum(r.get('seconds',0.) for r in receipts),
                     input_tokens=sum((r.get('usage') or {}).get('prompt_tokens') or 0 for r in receipts),
                     output_tokens=sum((r.get('usage') or {}).get('completion_tokens') or 0 for r in receipts),

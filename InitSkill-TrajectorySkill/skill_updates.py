@@ -8,8 +8,9 @@ import json
 import re
 
 from distill import SLOTS, render_skill, teacher_result, text_file
-from initskill.methods.report07_complete_v1.common import dump, sha
+from initskill.methods.report07_complete_v1.common import dump, read, sha
 from results import convergence_cost, has_compliance
+from teacher_rules import legacy_response, partition, render_text, repair_lessons
 
 SECTIONS = dict(zip(('reference_selection', 'layout_editing', 'feedback_revision'), SLOTS))
 ARCHIVED_ARMS = ('U', 'PG1', 'COARSE30_MPC', 'STRESS_TRAJ_B025', 'mean', 'bare', 'bare_alt')
@@ -146,47 +147,82 @@ def evidence_ids(evidence):
                   if key == 'feedback_revision' else ids) for key in SECTIONS}
 
 
-def validate_lessons(lessons, allowed):
-    if not isinstance(lessons, list):
-        raise ValueError('Expected a lessons list')
-    for item in lessons:
-        if set(item) != {'section', 'text', 'support_ids', 'counterexample_ids'}:
-            raise ValueError('Unexpected lesson fields')
-        section = item['section']
-        if section not in allowed or not isinstance(item['text'], str) or not item['text'].strip():
-            raise ValueError('Invalid lesson')
-        validate_online_rule(section, item['text'])
-        for key in ('support_ids', 'counterexample_ids'):
-            ids = item[key]
-            if not isinstance(ids, list) or not all(isinstance(i, str) and i in allowed[section] for i in ids):
-                raise ValueError('Lesson cites an unavailable case')
-        if not item['support_ids']:
-            raise ValueError('Lesson needs supporting cases')
-    return lessons
+def check_lesson(item, allowed, *, legacy=False, compact=False):
+    keys = {'section', 'support_ids', 'counterexample_ids'}
+    if not isinstance(item, dict) or set(item) != keys | ({'text'} if legacy else {'rule', 'evidence_note'}):
+        raise ValueError('Expected section, rule, evidence_note, and case IDs')
+    section = item['section']
+    if section not in allowed:
+        raise ValueError('Invalid rule section')
+    if legacy:
+        if not isinstance(item['text'], str):
+            raise ValueError('Legacy text is missing')
+        parts = [part.strip() for part in item['text'].split('→')]
+        if len(parts) != 3:
+            raise ValueError('Legacy text lacks three separate fields')
+        rule = dict(zip(('condition', 'action', 'exception'), parts))
+    else:
+        rule = item['rule']
+        if not isinstance(item['evidence_note'], str):
+            raise ValueError('Expected separate offline evidence_note')
+    text = render_text(rule)
+    validate_online_rule(section, text)
+    for key in ('support_ids', 'counterexample_ids'):
+        ids = item[key]
+        if not isinstance(ids, list) or not all(isinstance(i, str) and i in allowed[section] for i in ids):
+            raise ValueError('Lesson cites an unavailable case')
+        if compact and len(ids) > 5:
+            raise ValueError('Choose at most five representative case IDs per list')
+    if not item['support_ids']:
+        raise ValueError('Lesson needs supporting cases')
+    if compact and len(text) > 550:
+        raise ValueError('Keep compact rule text within 550 characters')
+    return {**{k: item[k] for k in ('section', 'support_ids', 'counterexample_ids')},
+            'rule': rule, 'evidence_note': item.get('evidence_note', '')}
 
 
-def summaries(api, folder, prompt, model, phase, evidence, workers):
+def process_lessons(api, folder, label, prompt, repair_prompt, model, payload, allowed,
+                    budget, *, legacy_folder=None, legacy_model=None, compact=False):
+    def check(item, *, legacy=False):
+        return check_lesson(item, allowed, legacy=legacy, compact=compact)
+
+    initial = None
+    if legacy_folder is not None:
+        initial = legacy_response(legacy_folder/'requests'/label, payload, legacy_model or model, check)
+    if initial is None:
+        def validate(item):
+            items = item['lessons']
+            if compact and isinstance(items, list) and len(items) > 5:
+                raise ValueError('Consolidate into at most five lessons')
+            return partition(items, check)
+
+        initial = (teacher_result(api, folder, label, prompt, payload, validate, model, budget),
+                   'new_teacher_response')
+    return repair_lessons(api, folder, label, repair_prompt, model, payload, allowed, check, initial)
+
+
+def summaries(api, folder, prompt, repair_prompt, model, phase, evidence, workers, *, legacy_folder=None, legacy_model=None):
     batch_size = 20 if phase == 'P0_HISTORY' else 10
 
     def work(start):
         batch = evidence[start:start + batch_size]
         allowed = evidence_ids(batch)
-
-        def validate(item):
-            return validate_lessons(item['lessons'], allowed)
-
-        return teacher_result(api, folder, f'lessons_{start // batch_size:03d}',
-                              prompt, dict(phase=phase, paired_rollouts=batch,
-                                           eligible_case_ids={k: sorted(v) for k, v in allowed.items()}),
-                              validate, model, 7000)
+        payload = dict(phase=phase, paired_rollouts=batch,
+                       eligible_case_ids={k: sorted(v) for k, v in allowed.items()})
+        return process_lessons(api, folder, f'lessons_{start // batch_size:03d}', prompt, repair_prompt,
+                               model, payload, allowed, 7000, legacy_folder=legacy_folder,
+                               legacy_model=legacy_model)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         output = [lesson for batch in pool.map(work, range(0, len(evidence), batch_size)) for lesson in batch]
     dump(folder/'LESSONS.json', output)
+    if not output and any(read(f).get('remaining_errors')
+                          for f in (folder/'batch_audit').glob('lessons_*.json')):
+        raise RuntimeError(f'{phase} has no usable rules after repair; see {folder/"batch_audit"}')
     return output
 
 
-def condense(api, folder, prompt, model, phase, lessons, evidence, workers):
+def condense(api, folder, prompt, repair_prompt, model, phase, lessons, evidence, workers):
     """Reduce batch-level hypotheses without turning every lesson into a Skill rule."""
     index = {item['case_id']: item for item in evidence}
     by_section = {section: [] for section in SECTIONS}
@@ -207,19 +243,12 @@ def condense(api, folder, prompt, model, phase, lessons, evidence, workers):
                     chunk = entries[start:start + 16]
                     ids = {i for lesson in chunk for k in ('support_ids', 'counterexample_ids') for i in lesson[k]}
 
-                    def validate(item):
-                        rules = validate_lessons(item['lessons'], {section: ids})
-                        if (len(rules) > 5 or any(len(rule['text']) > 550 or
-                                len(rule['support_ids']) > 5 or len(rule['counterexample_ids']) > 5
-                                for rule in rules)):
-                            raise ValueError('Consolidate into at most five compact evidence summaries')
-                        return rules
-
                     payload = dict(phase=phase, section=section, lessons=chunk,
                                    columns=['C_at_501', 'budget_converged', 'total_eqfe'],
                                    paired_outcomes={i: outcomes(index[i]) for i in sorted(ids)})
-                    return teacher_result(api, folder, f'condense_{section}_{level}_{start // 16:03d}',
-                                          prompt, payload, validate, model, 4000)
+                    return process_lessons(api, folder, f'condense_{section}_{level}_{start // 16:03d}',
+                                           prompt, repair_prompt, model, payload, {section: ids},
+                                           4000, compact=True)
 
                 entries = [lesson for batch in pool.map(merge, range(0, len(entries), 16)) for lesson in batch]
                 level += 1
@@ -244,7 +273,7 @@ def apply_patch(parent, patch, metadata, allowed, prefix):
         action, section, rule_id = op['op'], op['section'], op['rule_id']
         keys = {'op', 'section', 'rule_id', 'reason', 'expected_behavior', 'support_ids', 'counterexample_ids'}
         if action != 'delete':
-            keys.add('text')
+            keys.add('rule')
         if action == 'insert_after':
             keys.add('anchor_id')
         if set(op) != keys or rule_id in touched:
@@ -270,11 +299,11 @@ def apply_patch(parent, patch, metadata, allowed, prefix):
         if action == 'delete':
             del target[indexes[rule_id]]
             continue
-        text = op['text']
-        if (not isinstance(text, str) or not text.strip()
-                or any(mark in text for mark in ('\n', '\r', '{{', '```'))):
-            raise ValueError('Expected one plain-text rule')
-        validate_online_rule(section, text)
+        try:
+            text = render_text(op['rule'])
+            validate_online_rule(section, text)
+        except ValueError as exc:
+            raise ValueError(f'{rule_id}: {exc}') from exc
         rule = dict(id=rule_id, text=text.strip())
         if action == 'replace':
             target[indexes[rule_id]] = rule
@@ -290,13 +319,13 @@ def apply_patch(parent, patch, metadata, allowed, prefix):
     return rules
 
 
-def propose(api, folder, prompt, model, phase, name, parent, lessons, evidence, rejections):
+def propose(api, folder, prompt, repair_prompt, model, phase, name, parent, lessons, evidence, rejections):
     allowed = evidence_ids(evidence)
     meta = dict(round=phase, parent_version=parent['name'], parent_sha256=parent['sha256'])
     prefix = name + '-'
     compact_rejections = [
         dict(decision=r['decision'], changes=[dict(section=o['section'], op=o['op'],
-                                                  rule_id=o['rule_id'], text=o.get('text'))
+                                                  rule_id=o['rule_id'], rule=o.get('rule'))
                                               for o in r.get('operations', [])])
         for r in rejections[-2:]
     ]
@@ -310,8 +339,20 @@ def propose(api, folder, prompt, model, phase, name, parent, lessons, evidence, 
         apply_patch(parent['rules'], patch, meta, allowed, prefix)
         return patch
 
+    def draft(patch):
+        try:
+            return dict(patch=validate(patch), error=None)
+        except (ValueError, KeyError, TypeError) as exc:
+            return dict(patch=patch, error=str(exc))
+
     if lessons:
-        patch = teacher_result(api, folder, 'version_patch', prompt, payload, validate, model, 12000)
+        result = teacher_result(api, folder, 'version_patch', prompt, payload, draft, model, 12000)
+        patch = result['patch']
+        if result['error']:
+            payload = dict(payload, task='repair_patch', invalid_patch=patch,
+                           validation_error=result['error'])
+            patch = teacher_result(api, folder, 'version_patch_repair', repair_prompt,
+                                   payload, validate, model, 12000)
     else:
         patch = dict(**meta, operations=[])
     dump(folder/'PATCH.json', patch)

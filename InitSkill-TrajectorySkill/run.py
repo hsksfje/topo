@@ -60,7 +60,8 @@ class Workflow:
         prompts = ROOT/'prompts'/config['language']
         self.prompts = {key: (prompts/file).read_text(encoding='utf-8') for key, file in
                         [('generate', 'generate.txt'), ('evidence', 'evidence.txt'),
-                         ('update', 'update.txt'), ('condense', 'condense.txt'), ('template', 'Skill.template.md')]}
+                         ('update', 'update.txt'), ('condense', 'condense.txt'), ('template', 'Skill.template.md'),
+                         ('repair_lessons', 'repair_lessons.txt'), ('repair_patch', 'repair_patch.txt')]}
         self.history = {}
 
     def prepare(self):
@@ -147,9 +148,18 @@ class Workflow:
 
     def distill_evidence(self, folder, phase, evidence):
         bind(folder/'PAIRED.json', evidence)
-        raw = summaries(self.api, folder, self.prompts['evidence'], self.config['teacher_model'],
-                        phase, evidence, self.args.teacher_workers)
-        return condense(self.api, folder, self.prompts['condense'], self.config['teacher_model'],
+        migration = self.out/'MIGRATION.json'
+        legacy_folder = legacy_model = None
+        if migration.is_file():
+            info = read(migration)
+            if info.get('source_schema') == 5:
+                legacy_folder = Path(info['source'])/folder.relative_to(self.out)
+                legacy_model = info.get('source_teacher_model')
+        repair = self.prompts['repair_lessons']
+        raw = summaries(self.api, folder, self.prompts['evidence'], repair,
+                        self.config['teacher_model'], phase, evidence, self.args.teacher_workers,
+                        legacy_folder=legacy_folder, legacy_model=legacy_model)
+        return condense(self.api, folder, self.prompts['condense'], repair, self.config['teacher_model'],
                         phase, raw, evidence, self.args.teacher_workers)
 
     def try_round(self, phase, parent, reference, evidence, rejected, *, history=None):
@@ -166,7 +176,7 @@ class Workflow:
         for attempt in (1, 2):
             name = f'{phase.lower()}_{attempt}'
             folder = self.out/'versions'/name
-            rules = propose(self.api, folder, self.prompts['update'], self.config['teacher_model'],
+            rules = propose(self.api, folder, self.prompts['update'], self.prompts['repair_patch'], self.config['teacher_model'],
                             phase, name, parent, lessons, evidence, rejected)
             candidate = self.version(name, rules)
             if candidate['sha256'] == parent['sha256']:
@@ -305,7 +315,7 @@ def args_parser():
     parser.add_argument('--teacher-model')
     parser.add_argument('--seed', type=int)
     parser.add_argument('--rounds', type=int, choices=range(5))
-    parser.add_argument('--from-old', type=Path, help='Schema-3 run directory for migrate')
+    parser.add_argument('--from-old', type=Path, help='Schema-3 to schema-5 source directory for migrate')
     parser.add_argument('--min-coverage', type=float)
     parser.add_argument('--cpu-workers', '--workers', type=int, default=worker_default())
     parser.add_argument('--case-workers', type=int)
@@ -344,7 +354,7 @@ def configure(args, out, smoke):
         raise ValueError('Invalid predeclared validation thresholds')
     paths = [*ROOT.glob('*.py'), *(ROOT/'src').rglob('*.py'),
              *(ROOT/'prompts'/values['language']).glob('*')]
-    return bind(file, dict(schema=5, gate='uniform-compliance-and-faster-convergence', fixture=smoke, cap=32 if smoke else CAP, model=model,
+    return bind(file, dict(schema=6, gate='uniform-compliance-and-faster-convergence', fixture=smoke, cap=32 if smoke else CAP, model=model,
                            protocol=PROTOCOL.json(), bundle=sha(DATA/'SHA256.json'),
                            code=digest({str(p.relative_to(ROOT)): sha(p) for p in paths if p.is_file()}),
                            **values))
@@ -401,8 +411,9 @@ def main():
                 config = configure(args, out, smoke)
                 flow = Workflow(args, config, splits, out)
                 flow.prepare()
-                imported = import_previous(source, out, flow.valid, config, flow.prompts)
-                print(f'Migration complete: {imported["valid_rollouts"]}. See {out/"MIGRATION.json"}.', flush=True)
+                imported = import_previous(source, out, flow.valid, config, flow.prompts, panel=flow.panel)
+                print(f'Migration complete: Valid {imported["valid_rollouts"]}, '
+                      f'Train {imported["train_rollouts"]}. See {out/"MIGRATION.json"}.', flush=True)
             return
         config = configure(args, out, smoke)
         if args.command == 'prepare':

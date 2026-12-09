@@ -12,7 +12,9 @@ class DryAPI:
         dump(first, request)
         if label.startswith('lessons_'):
             value = {'lessons': [
-                dict(section=section, text=f'Visible support for {section} → retain the local path → skip if unsupported.',
+                dict(section=section, rule=dict(condition=f'Visible support for {section}',
+                                                action='retain the local path', exception='skip if unsupported'),
+                     evidence_note='Offline convergence and C501 are recorded here.',
                      support_ids=inputs['eligible_case_ids'][section], counterexample_ids=[])
                 for section, ids in inputs['eligible_case_ids'].items() if ids
             ]}
@@ -26,9 +28,10 @@ class DryAPI:
                 ops.append(dict(op='replace' if existing else 'append', section=section,
                                 rule_id=(existing[0]['id'] if existing else
                                          inputs['new_rule_id_prefix'] + str(index)),
-                                text=(f'FE feedback at {metadata["round"]}' if section == 'feedback_revision'
-                                      else f'Visible support for {section} at {metadata["round"]}') +
-                                     ' → retain the local path → skip if unsupported.',
+                                rule=dict(condition=(f'FE feedback at {metadata["round"]}'
+                                                     if section == 'feedback_revision'
+                                                     else f'Visible support for {section} at {metadata["round"]}'),
+                                          action='retain the local path', exception='skip if unsupported'),
                                 reason='Exercise atomic multi-rule updates.',
                                 expected_behavior='Fixture only', support_ids=ids, counterexample_ids=[]))
             value = dict(**metadata, operations=ops)

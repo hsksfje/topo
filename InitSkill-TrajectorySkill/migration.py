@@ -6,6 +6,7 @@ import re
 import numpy as np
 
 from dataset import KEYS
+from distill import SLOTS, render_skill
 from experiment import measured, observation
 from initskill.methods.report07_complete_v1.common import digest, dump, read, sha
 from initskill.physics import SolverConfig
@@ -98,7 +99,7 @@ def validate_uniform(source, row, identity, cap):
     return [candidate]
 
 
-def import_previous(source, out, rows, config, prompts):
+def import_previous(source, out, rows, config, prompts, panel=()):
     file = out/'MIGRATION.json'
     if file.is_file():
         saved = read(file)
@@ -106,18 +107,31 @@ def import_previous(source, out, rows, config, prompts):
             raise ValueError('Destination is already linked to another legacy run')
         return saved
     old = read(source/'RUN.json')
-    if old.get('schema') not in (3, 4) or old.get('fixture') or any(old.get(k) != config[k] for k in
+    if old.get('schema') not in (3, 4, 5) or old.get('fixture') or any(old.get(k) != config[k] for k in
             ('bundle', 'cap', 'protocol')):
         raise ValueError('Legacy run is not compatible with this data or numerical protocol')
-    counts = {'uniform': 0, 'llm_fe': 0}
+    old_s0 = source/'versions/s0/Skill.md'
+    skill = render_skill(prompts['template'], {key: [] for key in SLOTS})
+    reuse_s0 = (old.get('schema') == 5 and old_s0.is_file()
+                and old_s0.read_text(encoding='utf-8') == skill)
+    counts = {'valid': {'uniform': 0, 'llm_fe': 0}}
+    if reuse_s0:
+        counts['valid']['s0'] = 0
+    if old.get('schema') == 5:
+        counts['train'] = {'llm_fe': 0}
+        if reuse_s0:
+            counts['train']['s0'] = 0
+    cases = [('valid', row) for row in rows]
+    if 'train' in counts:
+        cases.extend(('train', row) for row in panel)
     numerical_paths = 0
     skipped = {}
-    for row in rows:
+    for split, row in cases:
         case = row['source_task_id']
-        src = source/'valid/cases'/case
-        dst = out/'valid/cases'/case
+        src = source/split/'cases'/case
+        dst = out/split/'cases'/case
         identity = case_identity(row, config['protocol'])
-        for arm in counts:
+        for arm in counts[split]:
             try:
                 if arm == 'uniform':
                     candidates = validate_uniform(src, row, identity, config['cap'])
@@ -130,15 +144,21 @@ def import_previous(source, out, rows, config, prompts):
                             sha(dst/'references/fields.npz') != reference['sha256'] or
                             read(dst/'references/reference.json')['payload'] != reference['payload']):
                         raise ValueError('Reference identity or payload differs')
-                    candidates = validate_rollout(src, arm, row, config, prompts['generate'], None, reference)
+                    candidates = validate_rollout(src, arm, row, config, prompts['generate'], skill if arm == 's0' else None, reference)
                 numerical_paths += paths_for(src, dst, candidates, identity)
-                if arm == 'llm_fe':
+                if arm != 'uniform':
                     copytree(src/'requests'/arm, dst/'requests'/arm, dirs_exist_ok=True)
                 copy_artifact(src/arm/'result.json', dst/arm/'result.json')
-                counts[arm] += 1
+                counts[split][arm] += 1
             except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
-                skipped[f'{case}/{arm}'] = str(exc)
-    result = dict(source=str(source), valid_rollouts=counts, numerical_paths=numerical_paths,
-                  skipped=skipped, new_template_rerun=['s0', 'p0_1', 'p0_2'])
+                skipped[f'{split}/{case}/{arm}'] = str(exc)
+    old_audit = source/'train/baselines/LOSER_AUDIT.json'
+    if (panel and old_audit.is_file()
+            and all(counts.get('train', {}).get(arm) == len(panel) for arm in ('llm_fe', 's0'))):
+        copy_artifact(old_audit, out/'train/baselines/LOSER_AUDIT.json')
+    result = dict(source=str(source), source_schema=old['schema'], source_teacher_model=old['teacher_model'],
+                  valid_rollouts=counts['valid'],
+                  train_rollouts=counts.get('train', {}), numerical_paths=numerical_paths,
+                  skipped=skipped)
     dump(file, result)
     return result
