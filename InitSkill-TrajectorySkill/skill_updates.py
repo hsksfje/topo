@@ -9,9 +9,28 @@ import re
 
 from distill import SLOTS, render_skill, teacher_result, text_file
 from initskill.methods.report07_complete_v1.common import dump, sha
+from results import convergence_cost, has_compliance
 
 SECTIONS = dict(zip(('reference_selection', 'layout_editing', 'feedback_revision'), SLOTS))
 ARCHIVED_ARMS = ('U', 'PG1', 'COARSE30_MPC', 'STRESS_TRAJ_B025', 'mean', 'bare', 'bare_alt')
+OFFLINE_SIGNALS = re.compile(
+    r'\b(?:converg(?:ed|ence|ing)|censor(?:ed|ing)?|c[_ -]?(?:501|500|cap|final)|'
+    r'co[- ]?best|stop(?:ping)? step|total (?:equivalent )?fe|uniform(?: baseline)?)\b'
+    r'|真收敛|已收敛|收敛步|收敛时|截尾|终点柔度|最终柔度|等效\s*FE|均匀基线', re.I)
+PREFIX_SIGNALS = re.compile(
+    r'\b(?:c[_ -]?(?:0|5|10|20|30)|(?:previous|earlier|prior) candidate|'
+    r'(?:fe|short.run) (?:prefix|feedback)|density30)\b|前缀|试算反馈|上一候选|前一候选', re.I)
+
+
+def validate_online_rule(section, text):
+    parts = [part.strip() for part in text.split('→')]
+    if len(parts) != 3 or not all(parts):
+        raise ValueError('Rule text must have condition → action → exception')
+    if OFFLINE_SIGNALS.search(text):
+        raise ValueError('A deployed rule refers to an offline outcome')
+    if section != 'feedback_revision' and PREFIX_SIGNALS.search(text):
+        raise ValueError('A rule used in candidate 1 cannot require an FE prefix')
+
 
 
 def train_panel(rows, size=200, seed=20261209):
@@ -80,6 +99,14 @@ def compact_result(record):
                 request_status=[r['status'] for r in record.get('requests', [])])
 
 
+def objective_row(record, uniform):
+    relative = None
+    if has_compliance(record) and uniform and has_compliance(uniform):
+        relative = 100 * (record['C_at_501'] / uniform['C_at_501'] - 1)
+    return dict(convergence_cost=convergence_cost(record), relative_C501_vs_uniform_pct=relative,
+                budget_converged=record['budget_converged'])
+
+
 def live_evidence(rows, history, bare, current, previous=None):
     for row in rows:
         case_id = row['task_key']
@@ -91,6 +118,17 @@ def live_evidence(rows, history, bare, current, previous=None):
                     current=compact_result(record))
         if previous:
             pair['parent'] = compact_result(previous[case_id])
+        uniform = pair['uniform']
+        comparison = previous[case_id] if previous else bare[case_id]
+        pair['objective'] = dict(
+            current=objective_row(record, uniform),
+            baseline=objective_row(bare[case_id], uniform),
+            comparison='parent' if previous else 'bare',
+            convergence_cost_delta=convergence_cost(record) - convergence_cost(comparison),
+            lost_budget_convergence=comparison['budget_converged'] and not record['budget_converged'],
+        )
+        if previous:
+            pair['objective']['parent'] = objective_row(comparison, uniform)
         rollout = pair['current']
         valid_prefix_slots = {c['index'] for c in rollout['candidates'] if 'C30' in c['C']}
         pair['observed_feedback'] = (
@@ -117,6 +155,7 @@ def validate_lessons(lessons, allowed):
         section = item['section']
         if section not in allowed or not isinstance(item['text'], str) or not item['text'].strip():
             raise ValueError('Invalid lesson')
+        validate_online_rule(section, item['text'])
         for key in ('support_ids', 'counterexample_ids'):
             ids = item[key]
             if not isinstance(ids, list) or not all(isinstance(i, str) and i in allowed[section] for i in ids):
@@ -127,7 +166,7 @@ def validate_lessons(lessons, allowed):
 
 
 def summaries(api, folder, prompt, model, phase, evidence, workers):
-    batch_size = 20 if phase == 'P0' else 10
+    batch_size = 20 if phase == 'P0_HISTORY' else 10
 
     def work(start):
         batch = evidence[start:start + batch_size]
@@ -235,6 +274,7 @@ def apply_patch(parent, patch, metadata, allowed, prefix):
         if (not isinstance(text, str) or not text.strip()
                 or any(mark in text for mark in ('\n', '\r', '{{', '```'))):
             raise ValueError('Expected one plain-text rule')
+        validate_online_rule(section, text)
         rule = dict(id=rule_id, text=text.strip())
         if action == 'replace':
             target[indexes[rule_id]] = rule
@@ -261,6 +301,7 @@ def propose(api, folder, prompt, model, phase, name, parent, lessons, evidence, 
         for r in rejections[-2:]
     ]
     payload = dict(**meta, new_rule_id_prefix=prefix, current_skill=parent['text'],
+                   objective='Minimize full-budget true-convergence FE; respect Uniform C501 and convergence.',
                    current_rules={k: parent['rules'][v] for k, v in SECTIONS.items()},
                    candidate_rules=lessons, rejected_changes=compact_rejections,
                    eligible_case_ids={k: sorted(v) for k, v in allowed.items()})

@@ -12,13 +12,13 @@ class DryAPI:
         dump(first, request)
         if label.startswith('lessons_'):
             value = {'lessons': [
-                dict(section=section, text=f'Fixture training rule for {section}.',
+                dict(section=section, text=f'Visible support for {section} → retain the local path → skip if unsupported.',
                      support_ids=inputs['eligible_case_ids'][section], counterexample_ids=[])
-                for section in ('layout_editing', 'reference_selection')
+                for section, ids in inputs['eligible_case_ids'].items() if ids
             ]}
         elif label == 'version_patch':
             metadata = {k: inputs[k] for k in ('round', 'parent_version', 'parent_sha256')}
-            sections = ('layout_editing', 'reference_selection')
+            sections = sorted({rule['section'] for rule in inputs['candidate_rules']})
             ops = []
             for index, section in enumerate(sections, 1):
                 existing = inputs['current_rules'][section]
@@ -26,7 +26,9 @@ class DryAPI:
                 ops.append(dict(op='replace' if existing else 'append', section=section,
                                 rule_id=(existing[0]['id'] if existing else
                                          inputs['new_rule_id_prefix'] + str(index)),
-                                text=f'Fixture training rule for {section} at {metadata["round"]}.',
+                                text=(f'FE feedback at {metadata["round"]}' if section == 'feedback_revision'
+                                      else f'Visible support for {section} at {metadata["round"]}') +
+                                     ' → retain the local path → skip if unsupported.',
                                 reason='Exercise atomic multi-rule updates.',
                                 expected_behavior='Fixture only', support_ids=ids, counterexample_ids=[]))
             value = dict(**metadata, operations=ops)

@@ -1,6 +1,6 @@
 # 拓扑优化初始化 Skill 蒸馏
 
-在本地用 Train1000 的已有轨迹蒸馏初版，再用固定 Train200 的新三选一轨迹更新 Skill，最多四轮。每版先过 Valid100。冻结后用独立 Test300 跑原六组实验和 Uniform 对照。
+先在固定 Train200 跑同协议裸 LLM＋FE 和 S0＋LLM＋FE，再结合 Train1000 的历史轨迹蒸馏 P0。P0 可从新闭环中学习反馈修正。通过验收后在同一面板回跑并更新 Skill，最多四轮。每版先过 Valid100。冻结后用独立 Test300 跑原六组实验和 Uniform 对照。
 
 ## 从 GitHub 下载
 
@@ -33,37 +33,36 @@ Windows PowerShell 用 `py -3.11 -m venv .venv` 创建环境，后续把 `python
 
 ## 从旧实验续跑
 
-已经在旧发布版跑出 `runs/formal` 时，从 **该设备** 的实验目录执行下列命令。先停止旧进程，让它保存现有结果。迁移只读取旧输出，使用新的 `runs/formal_uniform` 目录。
+已完成两版 P0 的旧设备可以保留 `runs/formal_uniform`，用新目录跑修正版。请先停止旧实验。因为 S0 模板和 P0 的证据来源已变，建议从新版分支重新克隆到另一个目录。
 
 ```bash
-# 在 topo 仓库中更新之前下载的发布分支
-git pull --ff-only origin trajectory-skill-train200
-
-# 进入实验目录后执行，迁移本身不调用 API
-python run.py migrate --from-old runs/formal --out runs/formal_uniform
-
-# 从 P0 重新判定开始，合格后接着跑 Train200 和后续轮次
-python run.py all --out runs/formal_uniform --cpu-workers 16 --case-workers 32
+git clone --depth 1 --single-branch --branch trajectory-skill-train200 --filter=blob:none --sparse https://github.com/hsksfje/topo.git topo-closed-loop
+cd topo-closed-loop
+git sparse-checkout set InitSkill-TrajectorySkill
+cd InitSkill-TrajectorySkill
 ```
 
-旧工作区若曾手动改过超时，建议用下载小节的克隆命令，并在仓库 URL 后加新目录名（例如 `topo-uniform`）。进入新克隆的实验目录，再用旧运行目录的绝对路径作为 `--from-old`。
+下面是已有 Python 3.11 的 Windows PowerShell 示例。在 Linux 或 macOS 用 `python3.11` 和 `./.venv/bin/python`。
 
-在 Windows PowerShell，分别用 `./.venv/Scripts/python.exe` 替换 `python`。按设备规格调整进程数，省略时自动选择。若旧目录有不同名字，用实际路径替换 `--from-old`。已有 Ark 凭据文件时，在 `all` 命令加 `--env-file /path/to/ark.env`。密钥文件不参与迁移。
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py migrate --from-old "D:\旧实验\runs\formal_uniform" --out runs/formal_closed_loop
+.\.venv\Scripts\python.exe run.py all --out runs/formal_closed_loop --env-file "D:\凭据\ark.env" --cpu-workers 16 --case-workers 32
+```
 
-迁移完成后先看 `runs/formal_uniform/MIGRATION.json` 中的 `valid_rollouts`、`legacy_lessons` 和 `skipped`。实际复用了多少，以该报告为准。
+迁移无 API 请求。源目录可用旧 `runs/formal_uniform` 或解压后包含 `RUN.json` 和 `valid/cases` 的回传目录。迁移继承源模型、教师模型、语言和种子。若无旧目录，可直接用 `all` 创建新运行。选择其他生成模型时在首次配置用 `--model`，此时不复用不同模型的裸组。
 
-| 旧产物 | 新流程怎样使用 |
+| 数据 | 处理 |
 | --- | --- |
-| Train1000 历史、Train200 分层和预计算参考场 | 按随包数据和旧种子恢复，历史记录补读 Uniform |
-| Valid100 的裸组、S0、已评估的 `p0_1` | 逐题核对物理身份、三轮提示、配方、回执和初态指纹。兼容的结果直接复用，缺项按题补跑 |
-| `p0_1` 的既有文本与 Patch | 检验模板、版本与 Patch 后原样送新版验收。旧 PASS/FAIL 记录留在旧目录 |
-| P0 分批经验和教师回执 | 匹配历史证据后复用。需要新候选时分组归并，并结合历史 Uniform、预算内真收敛和实际 FE 重新筛选 |
-| 旧 `p0_2` 的截断请求 | 旧回执留在原目录。仅当 `p0_1` 在新门槛下仍不过时，才用归并后的经验重新提案 |
-| Uniform 实验臂 | Valid100 新做一次纯 FE 求解。它是新版门槛，零模型请求 |
+| 旧 Valid100 Uniform 和裸 LLM＋FE | 同题物理、数值与请求契约匹配时复用，兼容性和数量见新目录 `MIGRATION.json` |
+| Train1000、固定 Train200、预计算参考场 | 由随包数据恢复，保留原面板种子 |
+| 旧 S0、两版 P0 和决策 | 保留在源目录。新模板的 S0 必须重跑，新 P0 使用新的历史及闭环证据 |
+| 旧 165 条经验 | 保留为旧实验记录，新版按修订后的可观测约束和闭环速度目标重新提炼 |
 
-按当前计划，若 `p0_1` 重新验收通过，直接进入固定 Train200，不再产生 `p0_2`。若不通过，归并后的训练经验用于下一次 P0 提案。若该候选也失败，流程停在 P0，留下新版报告。
+`all` 先补 Train200 裸组和新版 S0 两臂。若想先做这一段，将 `all` 换为 `train-baselines`，完成后检查 `train/baselines/REPORT.md`。随后同一 `--out` 运行 `all`。第一次训练闭环完成后，程序选最多 6 个 S0 的 C30 与收敛成本表现不一致的训练题，离线续跑其余可比较候选。诊断不写回原臂分数，不调用 API。
 
-旧版使用 150 秒超时时，个别设备可能手动改成 600 秒。新版默认 600 秒。公开分支中既有 `generate.txt` 与模板保持相同，使已付费的三轮轨迹可以按请求输入匹配。更新手工修改的工作区之前，请保留旧工作目录与旧运行结果。可以使用新克隆来避免工作区冲突，并将旧 `runs/formal` 的绝对路径传给 `--from-old`。
+P0 的历史证据与新闭环分别落在 `evidence/P0/history/` 和 `evidence/P0/closed_loop/`，各自分批提炼、归并，再生成完整候选 Skill。每条规则按「可见条件 → 配方动作 → 例外」保存。程序拒绝常见的终局信号，以及首轮规则中出现的前缀依赖。运行中断后用同一输出目录重复原命令，保留已完成的工况、检查点与回执。
 
 ## 本地运行
 
@@ -83,7 +82,7 @@ python run.py prepare --out runs/local --language en
 # 可提前并行生成固定 Train200 和 Valid100 的参考场，零 API
 python run.py precompute --out runs/local --cpu-workers 6
 
-# 只蒸馏 P0 和验证 S0、裸组、P0
+# 跑 Train200 双基线、蒸馏 P0 和完成 Valid100 首版验证
 python run.py initial --out runs/local --cpu-workers 6 --case-workers 12
 
 # 复用已生成的初版和验收结果，执行通过版本的回跑与后续更新

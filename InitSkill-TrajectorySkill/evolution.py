@@ -134,7 +134,8 @@ def audit_alternatives(row, data, case, result, cap):
         losing += sum(x['prefix'].get('total_FE',0) for x in failed.values())
         score = measured(path(row,data,case,key,cap),result['reference_eqfe'],losing)
         alternatives.append(dict(index=c['index'],C30=c['prefix']['C30'],C_at_501=score['C_at_501'],
-                                 budget_converged=score['budget_converged']))
+                                 budget_converged=score['budget_converged'],
+                                 total_eqfe=score['total_eqfe']))
     return alternatives
 
 

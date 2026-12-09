@@ -18,15 +18,16 @@ for variable in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS',
 from dataset import bundled, disjoint, install_reference_cache, manifest, materialize
 from distill import SLOTS, text_file
 from experiment import ALL_ARMS, evaluate_case
+from evolution import audit_alternatives
 from initskill.methods.report07_complete_v1.common import MODEL, digest, dump, read, sha
 from locking import LOCK_EX, LOCK_NB, flock
 from numerics import CAP, NUMERICAL_ERRORS, PROTOCOL, prepare
 from provider import Ark
-from results import report, uniform_gate
+from results import convergence_cost, report, uniform_gate
 from migration import import_previous
 from skill_updates import condense, historical, live_evidence, propose, summaries, train_panel, write_version
 
-COMMANDS = ('verify', 'prepare', 'precompute', 'migrate', 'initial', 'evolve', 'test', 'all', 'smoke')
+COMMANDS = ('verify', 'prepare', 'precompute', 'migrate', 'train-baselines', 'initial', 'evolve', 'test', 'all', 'smoke')
 
 
 def bind(file, value):
@@ -115,7 +116,7 @@ class Workflow:
             return evaluate_case(row, data, folder, self.api, self.prompts, self.config['cap'],
                                  arms, instruction,
                                  variants={a: instruction for a in arms if version and a == version['name']},
-                                 numerical=self.numerical)
+                                 numerical=self.numerical, model_id=self.config['model'])
 
         with ThreadPoolExecutor(max_workers=min(self.args.case_workers, len(rows))) as pool:
             jobs = {pool.submit(work, row): row['task_key'] for row in rows}
@@ -144,33 +145,29 @@ class Workflow:
     def version(self, name, rules):
         return write_version(self.out/'versions'/name, name, self.prompts['template'], rules)
 
-    def try_round(self, phase, parent, reference, evidence, rejected):
+    def distill_evidence(self, folder, phase, evidence):
+        bind(folder/'PAIRED.json', evidence)
+        raw = summaries(self.api, folder, self.prompts['evidence'], self.config['teacher_model'],
+                        phase, evidence, self.args.teacher_workers)
+        return condense(self.api, folder, self.prompts['condense'], self.config['teacher_model'],
+                        phase, raw, evidence, self.args.teacher_workers)
+
+    def try_round(self, phase, parent, reference, evidence, rejected, *, history=None):
         evidence_folder = self.out/'evidence'/phase
-        bind(evidence_folder/'PAIRED.json', evidence)
-        migration = self.out/'MIGRATION.json'
-        reused = read(migration) if phase == 'P0' and migration.is_file() else {}
-        lessons = None
+        if history is not None:
+            # Keep the two streams separate so overlapping case IDs cannot hide live outcomes.
+            live = self.distill_evidence(evidence_folder/'closed_loop', 'P0_CLOSED_LOOP', evidence)
+            archival = self.distill_evidence(evidence_folder/'history', 'P0_HISTORY', history)
+            lessons = ([dict(item, evidence_source='train200_closed_loop') for item in live]
+                       + [dict(item, evidence_source='train1000_history') for item in archival])
+            evidence = evidence + history
+        else:
+            lessons = self.distill_evidence(evidence_folder, phase, evidence)
         for attempt in (1, 2):
             name = f'{phase.lower()}_{attempt}'
             folder = self.out/'versions'/name
-            if phase == 'P0' and attempt == 1 and reused.get('p0_first_candidate'):
-                rules = read(folder/'VERSION.json')['rules']
-                print('Re-evaluating the previously generated P0 candidate under the Uniform gate.', flush=True)
-            else:
-                if lessons is None:
-                    legacy = self.out/'legacy/P0/LESSONS.json'
-                    if reused.get('legacy_lessons'):
-                        raw = read(legacy)
-                        print(f'Reusing {len(raw)} legacy evidence lessons for consolidation.', flush=True)
-                    else:
-                        raw = summaries(self.api, evidence_folder, self.prompts['evidence'],
-                                        self.config['teacher_model'], phase, evidence,
-                                        self.args.teacher_workers)
-                    lessons = condense(self.api, evidence_folder, self.prompts['condense'],
-                                       self.config['teacher_model'], phase, raw, evidence,
-                                       self.args.teacher_workers)
-                rules = propose(self.api, folder, self.prompts['update'], self.config['teacher_model'],
-                                phase, name, parent, lessons, evidence, rejected)
+            rules = propose(self.api, folder, self.prompts['update'], self.config['teacher_model'],
+                            phase, name, parent, lessons, evidence, rejected)
             candidate = self.version(name, rules)
             if candidate['sha256'] == parent['sha256']:
                 bind(folder/'NO_CHANGE.json', dict(phase=phase, parent=parent['name']))
@@ -193,27 +190,68 @@ class Workflow:
                                  operations=read(folder/'PATCH.json')['operations'], decision=decision))
         return None, None
 
-    def initial(self):
+    def audit_train_candidates(self, bare, s0):
+        file = self.out/'train'/'baselines'/'LOSER_AUDIT.json'
+        if file.is_file():
+            return read(file)
+
+        def winning_c30(result):
+            return next((c['prefix'].get('C30') for c in result.get('candidates', [])
+                         if c['index'] == result.get('winner')), None)
+
+        selected = []
+        for row in self.panel:
+            key = row['task_key']
+            current, baseline = s0[key], bare[key]
+            short, control = winning_c30(current), winning_c30(baseline)
+            delta = convergence_cost(current) - convergence_cost(baseline)
+            if short is not None and control is not None and short < control and delta > 0:
+                selected.append((delta, key, row))
+        selected.sort(key=lambda item: (-item[0], item[1]))
+        jobs = {}
+        for _, key, row in selected[:6]:
+            case = self.out/'train'/'cases'/row['source_task_id']
+            jobs[key] = self.cpu_pool.submit(audit_alternatives, row, self.bundled_data, case,
+                                             s0[key], self.config['cap'])
+        output = {key: future.result() for key, future in jobs.items()}
+        bind(file, output)
+        return output
+
+    def train_baselines(self):
         self.prepare()
         s0 = self.version('s0', {slot: [] for slot in SLOTS})
+        bare = self.rollout('train', self.panel, ('llm_fe',))
+        fixed = self.rollout('train', self.panel, ('s0',), s0)
+        folder = self.out/'train'/'baselines'
+        folder.mkdir(exist_ok=True)
+        report(folder, bare+fixed, ('llm_fe', 's0'), 'train', dict(skill_sha256=s0['sha256']),
+               self.config['min_coverage'], comparisons=[('s0', 'llm_fe')])
+        return s0, {r['case']: r for r in bare}, {r['case']: r for r in fixed}
+
+    def initial(self):
+        s0, bare, train_s0 = self.train_baselines()
+        evidence = list(live_evidence(self.panel, self.history, bare, train_s0))
+        audits = self.audit_train_candidates(bare, train_s0)
+        for item in evidence:
+            if item['case_id'] in audits:
+                item['offline_s0_candidate_audit'] = audits[item['case_id']]
         self.uniform = self.rollout('valid', self.valid, ('uniform',))
         self.rollout('valid', self.valid, ('llm_fe',))
         reference = self.rollout('valid', self.valid, ('s0',), s0)
         rejected = []
-        candidate, valid = self.try_round('P0', s0, reference, list(self.history.values()), rejected)
+        candidate, valid = self.try_round('P0', s0, reference, evidence, rejected,
+                                          history=list(self.history.values()))
         bind(self.out/'INITIAL.json', dict(selected=candidate['name'] if candidate else None,
                                           rejected=rejected, fixture=self.smoke))
-        return candidate, valid, rejected
+        return candidate, valid, rejected, bare, train_s0
 
     def evolve(self):
-        current, valid, rejected = self.initial()
+        current, valid, rejected, bare, train_s0 = self.initial()
         if current is None:
-            print('P0 did not pass. Retained S0 and stopped before Train200.', flush=True)
+            print('P0 did not pass. Retained S0 and the Train200 baseline evidence.', flush=True)
             return False
-        bare = self.rollout('train', self.panel, ('llm_fe',))
-        bare = {r['case']: r for r in bare}
         current_results = self.train_version(current, bare)
-        parent_results = None
+        parent_results = train_s0
         for index in range(1, self.config['rounds'] + 1):
             phase = f'R{index}'
             evidence = list(live_evidence(self.panel, self.history, bare, current_results, parent_results))
@@ -263,6 +301,7 @@ def args_parser():
     parser.add_argument('--out', type=Path)
     parser.add_argument('--env-file', type=Path)
     parser.add_argument('--language', choices=('en', 'zh'))
+    parser.add_argument('--model', help='Generation model; migration defaults to the source model')
     parser.add_argument('--teacher-model')
     parser.add_argument('--seed', type=int)
     parser.add_argument('--rounds', type=int, choices=range(5))
@@ -296,7 +335,8 @@ def args_parser():
 def configure(args, out, smoke):
     file = out/'RUN.json'
     prior = read(file) if file.is_file() else {}
-    defaults = dict(language='en', teacher_model=MODEL, seed=20261209, rounds=4,
+    model = args.model or prior.get('model', MODEL)
+    defaults = dict(language='en', teacher_model=model, seed=20261209, rounds=4,
                     min_coverage=.90)
     values = {key: getattr(args, key) if getattr(args, key) is not None else prior.get(key, default)
               for key, default in defaults.items()}
@@ -304,7 +344,7 @@ def configure(args, out, smoke):
         raise ValueError('Invalid predeclared validation thresholds')
     paths = [*ROOT.glob('*.py'), *(ROOT/'src').rglob('*.py'),
              *(ROOT/'prompts'/values['language']).glob('*')]
-    return bind(file, dict(schema=4, gate='uniform-compliance-and-faster-convergence', fixture=smoke, cap=32 if smoke else CAP, model=MODEL,
+    return bind(file, dict(schema=5, gate='uniform-compliance-and-faster-convergence', fixture=smoke, cap=32 if smoke else CAP, model=model,
                            protocol=PROTOCOL.json(), bundle=sha(DATA/'SHA256.json'),
                            code=digest({str(p.relative_to(ROOT)): sha(p) for p in paths if p.is_file()}),
                            **values))
@@ -355,15 +395,14 @@ def main():
             with (source/'RUN.lock').open('r+b') as old_lock:
                 flock(old_lock, LOCK_EX | LOCK_NB)
                 previous = read(source/'RUN.json')
-                for key in ('language', 'teacher_model', 'seed', 'rounds', 'min_coverage'):
+                for key in ('model', 'language', 'teacher_model', 'seed', 'rounds', 'min_coverage'):
                     if getattr(args, key) is None:
                         setattr(args, key, previous[key])
                 config = configure(args, out, smoke)
                 flow = Workflow(args, config, splits, out)
                 flow.prepare()
-                imported = import_previous(source, out, flow.valid, config, flow.history, flow.prompts)
-                print(f'Migration complete: {imported["valid_rollouts"]}, '
-                      f'{imported["legacy_lessons"]} reusable lessons. See {out/"MIGRATION.json"}.', flush=True)
+                imported = import_previous(source, out, flow.valid, config, flow.prompts)
+                print(f'Migration complete: {imported["valid_rollouts"]}. See {out/"MIGRATION.json"}.', flush=True)
             return
         config = configure(args, out, smoke)
         if args.command == 'prepare':
@@ -388,7 +427,9 @@ def main():
             with ProcessPoolExecutor(max_workers=args.cpu_workers,
                                      mp_context=get_context('spawn')) as pool:
                 flow = Workflow(args, config, splits, out, api, pool)
-                if args.command == 'initial':
+                if args.command == 'train-baselines':
+                    flow.train_baselines()
+                elif args.command == 'initial':
                     flow.initial()
                 elif args.command == 'test':
                     flow.test(*test)

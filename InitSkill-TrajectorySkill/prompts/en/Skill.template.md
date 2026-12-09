@@ -13,13 +13,13 @@ First align the boundary conditions and all field summaries in a common coordina
 
 ## Reference selection
 
-**Use for candidates 2 and 3.** Choose one available reference for the current case as `base`. Check which load-entry and support connections it already provides, then identify any missing segment that another reference can supply. If multiple rules apply, prioritize the actual loads, supports, and existing continuous load paths. Prefer the recommendation whose conditions fit the current case more closely and whose edit is more localized.
+**Use for candidates 1, 2, and 3.** Choose one available reference for the current case as `base`. Check which load-entry and support connections it already provides, then identify any missing segment that another reference can supply. If multiple rules apply, prioritize the actual loads, supports, and existing continuous load paths. Prefer the recommendation whose conditions fit the current case more closely and whose edit is more localized.
 
 {{reference_rules}}
 
 ## Layout editing
 
-**Use for candidates 2 and 3.** State one local observation and where it occurs, then choose one primary edit objective, such as improving a load-entry connection, a junction near a support, or a specific alternative branch. Use `regions` to inherit a local layout from another reference when it provides useful material. Use `links` to connect two identifiable endpoints. Use `patches` to increase or decrease density locally. Preserve regions with an established load-bearing role that are outside the current edit objective.
+**Use for candidates 1, 2, and 3.** State one local observation and where it occurs, then choose one primary edit objective, such as improving a load-entry connection, a junction near a support, or a specific alternative branch. Use `regions` to inherit a local layout from another reference when it provides useful material. Use `links` to connect two identifiable endpoints. Use `patches` to increase or decrease density locally. Preserve regions with an established load-bearing role that are outside the current edit objective.
 
 Select the smallest reasonable `strength` that can express the edit. This value sets the upper limit on material relocation. If no edit location is well supported, retain an available reference and leave the three edit lists empty.
 
@@ -27,7 +27,7 @@ Select the smallest reasonable `strength` that can express the edit. This value 
 
 ## Feedback-based revision
 
-**Use the diagnostics and rules in this section only when valid FE prefixes are available for candidate 3.** If all prefixes are invalid or unavailable, use the preceding two sections and the previously visible recipes to look for a reasonable alternative layout.
+**Use on candidate 2 with its available prior prefix and on candidate 3 with its available prior prefixes.** If all prefixes are invalid or unavailable, or when producing candidate 1, use the preceding two sections and the previously visible recipes to look for a reasonable alternative layout.
 
 1. Match each prefix to the candidate recipe that produced it. If two prefixes are valid, first compare their C30 values for the same case. If both provide C20, also compare their relative compliance decreases over the last 10 iterations, `(C20−C30)/C20`. If only one prefix is valid, use its own trend. If only scalar compliance is available, use it to assess progress and use the reference layouts and boundary conditions to justify any edit location.
 2. Compare the energy or sensitivity summary with `density30` at the same location. Check whether the hotspot lies on an existing main load path or near a potentially weak load-entry connection or junction. State the observation before proposing an edit. When the summary is too coarse, describe the location only as precisely as the identifiable region permits.

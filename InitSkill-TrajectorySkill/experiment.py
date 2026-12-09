@@ -6,7 +6,7 @@ import numpy as np
 
 from fusion import C30, STRESS, material_change, physical_density, render, summarize_fields, validate
 from initskill.methods.report07_complete_v1.actions import project
-from initskill.methods.report07_complete_v1.common import digest, dump, npz, read, sha
+from initskill.methods.report07_complete_v1.common import MODEL, digest, dump, npz, read, sha
 from initskill.methods.report07_complete_v1.engine import context
 from numerics import CAP, COARSE_WEIGHT, NUMERICAL_ERRORS, PREFIX, PROTOCOL, path, prepare
 
@@ -91,13 +91,13 @@ def observation(candidate, include_fe):
     return result
 
 
-def propose(api, case, label, generation, payload, slot, previous=(), skill=None):
+def propose(api, case, label, generation, payload, slot, previous=(), skill=None, model=MODEL):
     inputs = dict(payload, candidate_slot=slot, previous_trials=list(previous))
     if skill is not None:
         inputs['initialization_skill'] = skill
     request = api.request_candidates(case, label, inputs, 1, generation,
                                      lambda item: validate(item, payload['reference_fields']),
-                                     budget=7000)
+                                     budget=7000, model=model)
     return request['recipes'][0], request
 
 
@@ -217,7 +217,7 @@ def evaluate_uniform(row, data, case, cap):
 
 
 def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
-                  variants=None, case=None, numerical=None):
+                  variants=None, case=None, numerical=None, model_id=MODEL):
     case = case or out/'cases'/row['source_task_id']
     variants = variants or {}
     results = [case/arm/'result.json' for arm in arms]
@@ -265,7 +265,7 @@ def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
                 label = f'{arm}/candidate{slot}'
                 previous = [observation(c, include_fe) for c in candidates]
                 recipe, request = propose(api, case, label, prompts['generate'],
-                                          reference['payload'], slot, previous, instruction)
+                                          reference['payload'], slot, previous, instruction, model_id)
                 candidate = register_recipe(model, case, fields, recipe)
                 candidates.append(trial(row, data, case, candidate, slot, solve))
                 requests.append({k: v for k, v in request.items() if k != 'recipes'})
