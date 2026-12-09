@@ -57,7 +57,7 @@ class Ark:
     def __init__(self, env_file, interval, *, retry_failed=False):
         from openai import DefaultHttpxClient,OpenAI
         key,url = load_credentials(env_file)
-        self.client = OpenAI(api_key=key,base_url=url,max_retries=0,timeout=150,
+        self.client = OpenAI(api_key=key,base_url=url,max_retries=0,timeout=600,
                              http_client=DefaultHttpxClient(follow_redirects=False))
         self.pacer = Pacer(interval)
         self.retry_failed = retry_failed

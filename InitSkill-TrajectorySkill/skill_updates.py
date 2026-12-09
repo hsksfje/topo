@@ -11,7 +11,7 @@ from distill import SLOTS, render_skill, teacher_result, text_file
 from initskill.methods.report07_complete_v1.common import dump, sha
 
 SECTIONS = dict(zip(('reference_selection', 'layout_editing', 'feedback_revision'), SLOTS))
-ARCHIVED_ARMS = ('PG1', 'COARSE30_MPC', 'STRESS_TRAJ_B025', 'mean', 'bare', 'bare_alt')
+ARCHIVED_ARMS = ('U', 'PG1', 'COARSE30_MPC', 'STRESS_TRAJ_B025', 'mean', 'bare', 'bare_alt')
 
 
 def train_panel(rows, size=200, seed=20261209):
@@ -86,7 +86,8 @@ def live_evidence(rows, history, bare, current, previous=None):
         seed = history[case_id]
         record = current[case_id]
         pair = dict(case_id=case_id, features=seed['features'], loads=seed['loads'],
-                    supports=seed['supports'], baseline=compact_result(bare[case_id]),
+                    supports=seed['supports'], uniform=seed['trajectories'].get('U'),
+                    baseline=compact_result(bare[case_id]),
                     current=compact_result(record))
         if previous:
             pair['parent'] = compact_result(previous[case_id])
@@ -107,6 +108,24 @@ def evidence_ids(evidence):
                   if key == 'feedback_revision' else ids) for key in SECTIONS}
 
 
+def validate_lessons(lessons, allowed):
+    if not isinstance(lessons, list):
+        raise ValueError('Expected a lessons list')
+    for item in lessons:
+        if set(item) != {'section', 'text', 'support_ids', 'counterexample_ids'}:
+            raise ValueError('Unexpected lesson fields')
+        section = item['section']
+        if section not in allowed or not isinstance(item['text'], str) or not item['text'].strip():
+            raise ValueError('Invalid lesson')
+        for key in ('support_ids', 'counterexample_ids'):
+            ids = item[key]
+            if not isinstance(ids, list) or not all(isinstance(i, str) and i in allowed[section] for i in ids):
+                raise ValueError('Lesson cites an unavailable case')
+        if not item['support_ids']:
+            raise ValueError('Lesson needs supporting cases')
+    return lessons
+
+
 def summaries(api, folder, prompt, model, phase, evidence, workers):
     batch_size = 20 if phase == 'P0' else 10
 
@@ -115,22 +134,7 @@ def summaries(api, folder, prompt, model, phase, evidence, workers):
         allowed = evidence_ids(batch)
 
         def validate(item):
-            lessons = item['lessons']
-            if not isinstance(lessons, list):
-                raise ValueError('Expected a lessons list')
-            for lesson in lessons:
-                if set(lesson) != {'section', 'text', 'support_ids', 'counterexample_ids'}:
-                    raise ValueError('Unexpected lesson fields')
-                section = lesson['section']
-                if section not in allowed or not isinstance(lesson['text'], str) or not lesson['text'].strip():
-                    raise ValueError('Invalid lesson')
-                for key in ('support_ids', 'counterexample_ids'):
-                    ids = lesson[key]
-                    if not isinstance(ids, list) or any(i not in allowed[section] for i in ids):
-                        raise ValueError('Lesson cites an unavailable case')
-                if not lesson['support_ids']:
-                    raise ValueError('Lesson needs supporting cases')
-            return lessons
+            return validate_lessons(item['lessons'], allowed)
 
         return teacher_result(api, folder, f'lessons_{start // batch_size:03d}',
                               prompt, dict(phase=phase, paired_rollouts=batch,
@@ -140,6 +144,49 @@ def summaries(api, folder, prompt, model, phase, evidence, workers):
     with ThreadPoolExecutor(max_workers=workers) as pool:
         output = [lesson for batch in pool.map(work, range(0, len(evidence), batch_size)) for lesson in batch]
     dump(folder/'LESSONS.json', output)
+    return output
+
+
+def condense(api, folder, prompt, model, phase, lessons, evidence, workers):
+    """Reduce batch-level hypotheses without turning every lesson into a Skill rule."""
+    index = {item['case_id']: item for item in evidence}
+    by_section = {section: [] for section in SECTIONS}
+    for lesson in lessons:
+        by_section[lesson['section']].append(lesson)
+
+    def outcomes(item):
+        names = ('uniform', 'baseline', 'current', 'parent')
+        arms = item.get('trajectories') or {name: item[name] for name in names if name in item}
+        return {name: [arm.get(k) for k in ('C_at_501', 'budget_converged', 'total_eqfe')]
+                for name, arm in arms.items() if arm}
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for section, entries in by_section.items():
+            level = 0
+            while len(entries) > 5:
+                def merge(start):
+                    chunk = entries[start:start + 16]
+                    ids = {i for lesson in chunk for k in ('support_ids', 'counterexample_ids') for i in lesson[k]}
+
+                    def validate(item):
+                        rules = validate_lessons(item['lessons'], {section: ids})
+                        if (len(rules) > 5 or any(len(rule['text']) > 550 or
+                                len(rule['support_ids']) > 5 or len(rule['counterexample_ids']) > 5
+                                for rule in rules)):
+                            raise ValueError('Consolidate into at most five compact evidence summaries')
+                        return rules
+
+                    payload = dict(phase=phase, section=section, lessons=chunk,
+                                   columns=['C_at_501', 'budget_converged', 'total_eqfe'],
+                                   paired_outcomes={i: outcomes(index[i]) for i in sorted(ids)})
+                    return teacher_result(api, folder, f'condense_{section}_{level}_{start // 16:03d}',
+                                          prompt, payload, validate, model, 4000)
+
+                entries = [lesson for batch in pool.map(merge, range(0, len(entries), 16)) for lesson in batch]
+                level += 1
+            by_section[section] = entries
+    output = [lesson for entries in by_section.values() for lesson in entries]
+    dump(folder/'CONDENSED.json', output)
     return output
 
 
@@ -207,9 +254,15 @@ def propose(api, folder, prompt, model, phase, name, parent, lessons, evidence, 
     allowed = evidence_ids(evidence)
     meta = dict(round=phase, parent_version=parent['name'], parent_sha256=parent['sha256'])
     prefix = name + '-'
+    compact_rejections = [
+        dict(decision=r['decision'], changes=[dict(section=o['section'], op=o['op'],
+                                                  rule_id=o['rule_id'], text=o.get('text'))
+                                              for o in r.get('operations', [])])
+        for r in rejections[-2:]
+    ]
     payload = dict(**meta, new_rule_id_prefix=prefix, current_skill=parent['text'],
                    current_rules={k: parent['rules'][v] for k, v in SECTIONS.items()},
-                   candidate_rules=lessons, rejected_changes=rejections,
+                   candidate_rules=lessons, rejected_changes=compact_rejections,
                    eligible_case_ids={k: sorted(v) for k, v in allowed.items()})
 
     def validate(patch):

@@ -22,10 +22,11 @@ from initskill.methods.report07_complete_v1.common import MODEL, digest, dump, r
 from locking import LOCK_EX, LOCK_NB, flock
 from numerics import CAP, NUMERICAL_ERRORS, PROTOCOL, prepare
 from provider import Ark
-from results import paired, report
-from skill_updates import historical, live_evidence, propose, summaries, train_panel, write_version
+from results import report, uniform_gate
+from migration import import_previous
+from skill_updates import condense, historical, live_evidence, propose, summaries, train_panel, write_version
 
-COMMANDS = ('verify', 'prepare', 'precompute', 'initial', 'evolve', 'test', 'all', 'smoke')
+COMMANDS = ('verify', 'prepare', 'precompute', 'migrate', 'initial', 'evolve', 'test', 'all', 'smoke')
 
 
 def bind(file, value):
@@ -58,7 +59,7 @@ class Workflow:
         prompts = ROOT/'prompts'/config['language']
         self.prompts = {key: (prompts/file).read_text(encoding='utf-8') for key, file in
                         [('generate', 'generate.txt'), ('evidence', 'evidence.txt'),
-                         ('update', 'update.txt'), ('template', 'Skill.template.md')]}
+                         ('update', 'update.txt'), ('condense', 'condense.txt'), ('template', 'Skill.template.md')]}
         self.history = {}
 
     def prepare(self):
@@ -126,37 +127,50 @@ class Workflow:
 
     def gate(self, phase, candidate, parent, reference):
         result = self.rollout('valid', self.valid, (candidate['name'],), candidate)
-        pair = paired(result + reference, candidate['name'], parent['name'])
-        coverage = pair['valid_pairs'] / len(self.valid)
-        checks = dict(coverage=coverage >= self.config['min_coverage'],
-                      budget_convergence=pair['budget_converged_delta'] >= 0,
-                      improvement=(pair['mean_gain_pct'] is not None and
-                                   pair['mean_gain_pct'] >= self.config['min_gain_pct']))
-        decision = dict(phase=phase, candidate=candidate['name'], parent=parent['name'],
-                        comparison=pair, checks=checks, passed=all(checks.values()), fixture=self.smoke)
+        decision = uniform_gate(result, self.uniform, reference, [r['task_key'] for r in self.valid],
+                                self.config['min_coverage'])
+        decision.update(phase=phase, candidate=candidate['name'], parent=parent['name'], fixture=self.smoke)
         folder = self.out/'versions'/candidate['name']
         bind(folder/'GATE.json', decision)
-        report(folder, result+reference, (candidate['name'], parent['name']), 'validation',
-               dict(skill_sha256=candidate['sha256'], phase=phase), self.config['min_coverage'],
-               comparisons=[(candidate['name'], parent['name'])])
+        comparisons = [(candidate['name'], 'uniform'), (candidate['name'], parent['name'])]
+        report(folder, result+reference+self.uniform, (candidate['name'], parent['name'], 'uniform'),
+               'validation', dict(skill_sha256=candidate['sha256'], phase=phase),
+               self.config['min_coverage'], comparisons=comparisons)
         print(f"{phase} {candidate['name']}: {'PASS' if decision['passed'] else 'FAIL'} "
-              f"(paired={pair['valid_pairs']}/{len(self.valid)}, C501 gain={pair['mean_gain_pct']})",
-              flush=True)
+              f"(Uniform C501 change={decision['vs_uniform']['mean_relative_compliance_change_pct']}, "
+              f"parent cost delta={decision['vs_parent']['mean_convergence_cost_delta']})", flush=True)
         return decision, result
 
     def version(self, name, rules):
         return write_version(self.out/'versions'/name, name, self.prompts['template'], rules)
 
     def try_round(self, phase, parent, reference, evidence, rejected):
-        folder = self.out/'evidence'/phase
-        bind(folder/'PAIRED.json', evidence)
-        lessons = summaries(self.api, folder, self.prompts['evidence'], self.config['teacher_model'],
-                            phase, evidence, self.args.teacher_workers)
+        evidence_folder = self.out/'evidence'/phase
+        bind(evidence_folder/'PAIRED.json', evidence)
+        migration = self.out/'MIGRATION.json'
+        reused = read(migration) if phase == 'P0' and migration.is_file() else {}
+        lessons = None
         for attempt in (1, 2):
             name = f'{phase.lower()}_{attempt}'
             folder = self.out/'versions'/name
-            rules = propose(self.api, folder, self.prompts['update'], self.config['teacher_model'],
-                            phase, name, parent, lessons, evidence, rejected)
+            if phase == 'P0' and attempt == 1 and reused.get('p0_first_candidate'):
+                rules = read(folder/'VERSION.json')['rules']
+                print('Re-evaluating the previously generated P0 candidate under the Uniform gate.', flush=True)
+            else:
+                if lessons is None:
+                    legacy = self.out/'legacy/P0/LESSONS.json'
+                    if reused.get('legacy_lessons'):
+                        raw = read(legacy)
+                        print(f'Reusing {len(raw)} legacy evidence lessons for consolidation.', flush=True)
+                    else:
+                        raw = summaries(self.api, evidence_folder, self.prompts['evidence'],
+                                        self.config['teacher_model'], phase, evidence,
+                                        self.args.teacher_workers)
+                    lessons = condense(self.api, evidence_folder, self.prompts['condense'],
+                                       self.config['teacher_model'], phase, raw, evidence,
+                                       self.args.teacher_workers)
+                rules = propose(self.api, folder, self.prompts['update'], self.config['teacher_model'],
+                                phase, name, parent, lessons, evidence, rejected)
             candidate = self.version(name, rules)
             if candidate['sha256'] == parent['sha256']:
                 bind(folder/'NO_CHANGE.json', dict(phase=phase, parent=parent['name']))
@@ -182,6 +196,7 @@ class Workflow:
     def initial(self):
         self.prepare()
         s0 = self.version('s0', {slot: [] for slot in SLOTS})
+        self.uniform = self.rollout('valid', self.valid, ('uniform',))
         self.rollout('valid', self.valid, ('llm_fe',))
         reference = self.rollout('valid', self.valid, ('s0',), s0)
         rejected = []
@@ -251,7 +266,7 @@ def args_parser():
     parser.add_argument('--teacher-model')
     parser.add_argument('--seed', type=int)
     parser.add_argument('--rounds', type=int, choices=range(5))
-    parser.add_argument('--min-gain-pct', type=float)
+    parser.add_argument('--from-old', type=Path, help='Schema-3 run directory for migrate')
     parser.add_argument('--min-coverage', type=float)
     parser.add_argument('--cpu-workers', '--workers', type=int, default=worker_default())
     parser.add_argument('--case-workers', type=int)
@@ -271,6 +286,10 @@ def args_parser():
         parser.error('Provide --test-manifest along with --test-physical or --test-root')
     if args.command == 'test' and not args.test_manifest:
         parser.error('Formal evaluation requires an independent test manifest and physical inputs')
+    if (args.command == 'migrate') != bool(args.from_old):
+        parser.error('migrate requires --from-old and a new --out directory')
+    if args.command == 'migrate' and args.out is None:
+        parser.error('migrate requires --out')
     return args
 
 
@@ -278,14 +297,14 @@ def configure(args, out, smoke):
     file = out/'RUN.json'
     prior = read(file) if file.is_file() else {}
     defaults = dict(language='en', teacher_model=MODEL, seed=20261209, rounds=4,
-                    min_gain_pct=.05, min_coverage=.90)
+                    min_coverage=.90)
     values = {key: getattr(args, key) if getattr(args, key) is not None else prior.get(key, default)
               for key, default in defaults.items()}
-    if not 0 < values['min_coverage'] <= 1 or not 0 <= values['min_gain_pct'] < 100:
+    if not 0 < values['min_coverage'] <= 1:
         raise ValueError('Invalid predeclared validation thresholds')
     paths = [*ROOT.glob('*.py'), *(ROOT/'src').rglob('*.py'),
              *(ROOT/'prompts'/values['language']).glob('*')]
-    return bind(file, dict(schema=3, fixture=smoke, cap=32 if smoke else CAP, model=MODEL,
+    return bind(file, dict(schema=4, gate='uniform-compliance-and-faster-convergence', fixture=smoke, cap=32 if smoke else CAP, model=MODEL,
                            protocol=PROTOCOL.json(), bundle=sha(DATA/'SHA256.json'),
                            code=digest({str(p.relative_to(ROOT)): sha(p) for p in paths if p.is_file()}),
                            **values))
@@ -328,6 +347,23 @@ def main():
         if args.command == 'verify':
             materialize(sum(splits.values(), []), DATA/'physical.zip', out/'physical'/'bundled')
             print('Verified bundled manifests and physical input hashes.')
+            return
+        if args.command == 'migrate':
+            source = args.from_old.resolve()
+            if (source == out or source.is_relative_to(out) or out.is_relative_to(source)):
+                raise ValueError('Use separate legacy and destination run directories')
+            with (source/'RUN.lock').open('r+b') as old_lock:
+                flock(old_lock, LOCK_EX | LOCK_NB)
+                previous = read(source/'RUN.json')
+                for key in ('language', 'teacher_model', 'seed', 'rounds', 'min_coverage'):
+                    if getattr(args, key) is None:
+                        setattr(args, key, previous[key])
+                config = configure(args, out, smoke)
+                flow = Workflow(args, config, splits, out)
+                flow.prepare()
+                imported = import_previous(source, out, flow.valid, config, flow.history, flow.prompts)
+                print(f'Migration complete: {imported["valid_rollouts"]}, '
+                      f'{imported["legacy_lessons"]} reusable lessons. See {out/"MIGRATION.json"}.', flush=True)
             return
         config = configure(args, out, smoke)
         if args.command == 'prepare':

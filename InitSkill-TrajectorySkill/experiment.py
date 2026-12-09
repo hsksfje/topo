@@ -13,7 +13,7 @@ from numerics import CAP, COARSE_WEIGHT, NUMERICAL_ERRORS, PREFIX, PROTOCOL, pat
 FIXED_ARMS = ('coarse30', 'equal_mean')
 LLM_ARMS = {'llm': (False, False), 'llm_skill': (True, False),
             'llm_fe': (False, True), 'llm_skill_fe': (True, True)}
-ALL_ARMS = (*FIXED_ARMS, *LLM_ARMS)
+ALL_ARMS = ('uniform', *FIXED_ARMS, *LLM_ARMS)
 TRAIN_ARMS = ('coarse30', 'pg1', 'stress', 'equal_mean', 'llm', 'llm_fe')
 KEYS = dict(coarse30=C30, pg1='PG1', stress=STRESS, equal_mean='mean', llm='bare')
 
@@ -209,6 +209,13 @@ def train_case(row, data, out, api, prompts, cap, history):
     return result
 
 
+def evaluate_uniform(row, data, case, cap):
+    model, _, _, _ = context(row, case/'uniform_setup', PROTOCOL, dataset_root=data)
+    candidate = register(model, case, model.initial(), recipe=empty_recipe('uniform'))
+    outcome = measured(path(row, data, case, candidate['design'], cap), 0.)
+    return dict(outcome, case=row['task_key'], arm='uniform', cap=cap, candidates=[candidate])
+
+
 def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
                   variants=None, case=None, numerical=None):
     case = case or out/'cases'/row['source_task_id']
@@ -219,6 +226,17 @@ def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
     def solve(*args):
         return numerical(path, *args) if numerical else path(*args)
 
+    if 'uniform' in arms:
+        file = case/'uniform'/'result.json'
+        if not file.is_file():
+            try:
+                args = (row, data, case, cap)
+                result = numerical(evaluate_uniform, *args) if numerical else evaluate_uniform(*args)
+            except NUMERICAL_ERRORS as exc:
+                result = dict(missing(0., str(exc)), case=row['task_key'], arm='uniform', cap=cap)
+            dump(file, result)
+        if all(f.is_file() for f in results):
+            return [read(f) for f in results]
     try:
         reference, model, fields = choices(row,data,case,numerical)
     except NUMERICAL_ERRORS as exc:

@@ -1,3 +1,5 @@
 根据本轮训练证据形成下一版完整 Skill。修改范围由证据决定，可以同时调整多个区块的多条规则。保留固定模板和物理先验。保留有支持的决策，处理冲突，按需增加、删除、改写、拆分或合并规则。重新提出被拒修改时须有不同的证据和理由。规则正文用一行写清在线可观测条件、配方动作与例外。反馈证据不足时，保留相关现有规则。
 
 输出 {"candidates":[{"round":...,"parent_version":...,"parent_sha256":...,"operations":[...]}]}。父版信息逐字复制。每项操作含 op、section、rule_id、reason、expected_behavior、support_ids、counterexample_ids。区块为 reference_selection、layout_editing、feedback_revision。操作为 append、insert_after、replace、delete。前三者须含 text；insert_after 另填同区块的 anchor_id。新增规则用 new_rule_id_prefix 加唯一的正整数作为 ID，改写和删除沿用现有 ID。证据编号限目标区块允许的工况。如果没有需要修改的规则，返回空 operations。把本轮所有必要变更一起提交。
+
+聚焦守住 Uniform 柔度与真收敛的前提下减少收敛 FE。归并相关摘要，保留父版仍适用的规则，只输出实际发生的变更。理由、预期行为与证据编号从简，每项选少量代表性编号即可。候选经验是证据，无需逐条生成操作。
