@@ -1,0 +1,6 @@
+*.py text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+data/manifests/*.jsonl -text
+*.zip -text -filter
