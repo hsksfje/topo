@@ -2,6 +2,7 @@
 
 先按 **P1 → P2 → P3 → P4 → P5**，每个协议先 F1 再 F2。每个设置独立蒸馏 P0，使用 Valid100 选版，在固定 Train200 回跑，最多更新四轮。冻结后本次只跑 **ID300**。开发侧消融使用 F1-P1，与 ID300 赢家筛选独立。程序按全部 300 题的平均封顶 OC 步数选出一个赢家，再按赢家的原生协议运行 ID300 消融。相同分数按编号排序。最终柔度、收敛率及 FE 开销随报告列出。
 
+- F0：用原多参考 Train1000 归档和当前协议的 Train200 闭环单独蒸馏。在线使用 PG1、COARSE30 与应力轨迹。
 - F1：Fixed20 用于离线证据；在线菜单是 PG1、COARSE30 与应力轨迹。
 - F2：共享离线历史证据，线上额外提供由当前工况计算的 COARSE80。
 - 步数口径：真收敛取实际细网格 OC 步数，截尾、数值失败或无合法候选记 500。赢家的 30 步只计一次。最终柔度在同题双方真收敛的有效配对上比较。C501 与总等效 FE 单独报告。
@@ -90,7 +91,26 @@ python matrix.py ablate-id300-second --out runs/formal --env-file .env.zj
 
 P2 赢家执行 Skill 和参考菜单对照。P3、P4 的方案在任何 FE 反馈前生成，因此显示／隐藏 FE 只适用于 P1、P5。隐藏组复用对应显示组的第一份配方和前缀，后续请求只看前序配方。重排固定真实候选池与历史请求，补算缺失的 FE 和终局。筛选的模拟部署成本与实际补算 FE 分开列出。共同 ID300 承担筛选与诊断两种用途，汇报时标明。
 
-中断后重复同一命令和输出目录。已完成的候选、参考场、检查点和 API 回执可复用。上一发布版 `d58189a` 和 `bc37691` 的运行目录在模型、轮数和数据一致时可直接续跑。更早的 `107cf00` 的 `screen` 缓存也可复用。已经克隆分支的设备，在仓库中执行 `git pull --ff-only`，再按上面的新版命令从原 `--out` 继续。命令中的 `--rounds` 若曾显式设置，续跑时使用同一个值。切换模型或实验参数时使用新正式目录。失败教师请求需要重开时可加 `--retry-teacher`。
+中断后重复同一命令和输出目录。已完成的候选、参考场、检查点和 API 回执可复用。上一发布版 `38172c7` 的运行目录及兼容的历史运行目录在模型、轮数和数据一致时可直接续跑。更早的 `107cf00` 的 `screen` 缓存也可复用。已经克隆分支的设备，在仓库中执行 `git pull --ff-only`，再按上面的新版命令从原 `--out` 继续。命令中的 `--rounds` 若曾显式设置，续跑时使用同一个值。切换模型或实验参数时使用新正式目录。失败教师请求需要重开时可加 `--retry-teacher`。
+
+### 补跑 F0 · 无 Fixed20 专项归档
+
+在与 F1/F2 相同的 `--out` 上执行以下命令。可以先跑 F0，也可以在原有十组之后补跑。原有十组的筛选和赢家继续通过 `screen` 和 `selection.json` 管理。
+
+~~~powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe matrix.py screen-no-fixed20 --out D:\tf --env-file .env.zj --setting-workers 2
+~~~
+
+Linux 或 macOS 使用激活环境后的 `python`，并传入本机原有的输出目录。Windows 示例用 `D:\tf` 缩短路径。若原输出在长路径下，先将旧目录整份复制过去，再用短路径续跑。
+
+F0-P1 至 F0-P5 各自从 S0 重新提取经验、蒸馏 P0、在 Valid100 验收并更新最多四轮，最后冻结并测 ID300。保留原有多参考归档和当前协议的 Train200 闭环，只移除 Fixed20 专项归档。原多参考归档本来含有的 COARSE80 历史轨迹继续保留，在线菜单仍只有三参考。同一协议可复用 F1 的裸 LLM、S0、固定基线和参考场。若已有 F1 使用旧输出预算，按历史结果解释该组对照。
+
+- `F0/P1` 至 `F0/P5` 保存各自的 Skill、验收和逐题结果。
+- `screen_no_fixed20/results.csv` 汇总五组 F0，`screen_no_fixed20/selection.json` 只在 F0 内排序。
+- `fixed20_comparison/results.csv` 合并当前已完成的 F0/F1/F2 成绩。F1 可用时，F0 行的 `f0_minus_f1_mean_T` 为同协议 F0 减 F1 的平均封顶 OC 步数。
+
+可用 `python matrix.py smoke-no-fixed20 --out runs/smoke_f0 --setting-workers 2` 做两题离线预检。正式 `all` 仍执行原 F1/F2 流程，F0 用独立命令补跑。
 
 ### ID300 数值缓存
 
@@ -126,7 +146,7 @@ python matrix.py screen --out runs/formal --env-file .env.zj --setting-workers 2
 | matrix.py、protocols.py、ablations.py | 矩阵排程、五种生成／反馈协议、两阶段消融与成对报表 |
 | experiment.py、numerics.py | 候选渲染、C0／C30 试算与筛选、OC 检查点和续跑计账 |
 | capped.py、skill_updates.py、prompts/en/ | 全量封顶步数、约束验收、配对证据、教师提示与规范化 Patch |
-| runs/formal/F1、F2/ | 每套方案的 Train200、Valid100、版本和 ID300 输出 |
+| runs/formal/F0、F1、F2/ | 每套方案的 Train200、Valid100、版本和 ID300 输出 |
 | runs/formal/screen/、selection.json | 十套 ID300 汇总与最小平均迭代数赢家 |
 | runs/formal/ablation/development/distillation/ | T1–T4。含每次教师提案的验收与逐轮开销、证据量、聚合指标和成对对照 |
 | runs/formal/ablation/development/skill_placement/ | T5 的四组注入位置对照 |

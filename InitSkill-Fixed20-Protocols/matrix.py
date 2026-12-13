@@ -25,11 +25,13 @@ from provider import Ark
 from skill_updates import historical
 
 EVIDENCE = ROOT/'experiment_outputs'/'train1000'
+SMOKE_COMMANDS = ('smoke','smoke-no-fixed20')
 # These releases share the same experimental protocol and request prompts.
 COMPATIBLE_ABLATION_CODES = {
     '4489f87e1f505bb60cd200f9e6ed192ea2e87279631d4363379e76107911c9bd',
     'c9a6ff9b1d7efdf5bb314be69033e10b00f3eb2bd23f252f7c4b3a27f1ecede9',
     'c948c39c947915caf80d1d6c18b249fd8aec0b034b01ca896c6ff8b5ad82211d',
+    'd73e4ae059172bb854a7f179724ba4f059cf510fa48812103901728799b09f2e',
 }
 COMPATIBLE_SCREEN_CODES = {
     '22808f8d7f5fd046773a786c269d1821e9d2b1ce265b013f11ab591bcfb58b84',
@@ -50,10 +52,15 @@ def package_identity():
     return sha(EVIDENCE/'PACKAGE_SHA256.json')
 
 
-def prepare_shared(root, splits, dry):
+def prepare_shared(root, splits, dry, *, fixed20=True):
     subsets = {name: (rows[:2] if dry else rows) for name,rows in splits.items()}
     physical = root/'physical'
     materialize(sum(subsets.values(),[]), DATA/'physical.zip', physical)
+    if not fixed20:
+        original = root/'train1000_original_index.json'
+        if not original.is_file():
+            bind(original,historical(EVIDENCE/'multiref_history.zip',subsets['train1000'],physical))
+        return physical,read(original)
     index = root/'train1000_index.json'
     if not index.exists():
         rows = historical(EVIDENCE/'multiref_history.zip',subsets['train1000'],physical)
@@ -111,7 +118,7 @@ class MatrixWorkflow(Workflow):
                                               cases=[r['group_id'] for r in self.panel]))
         index = self.out/'train'/'HISTORY.json'
         if not index.exists():
-            rows = self.source_history if self.fixed20 else historical(
+            rows = self.source_history if self.fixed20 or self.config['menu']=='F0' else historical(
                 EVIDENCE/'multiref_history.zip', self.train, self.bundled_data)
             bind(index, rows)
         self.history = {r['case_id']:r for r in read(index)}
@@ -124,7 +131,9 @@ class MatrixWorkflow(Workflow):
                     dump(stamp,dict(cases=restored))
 
     def baseline_root(self, arm, skill=None):
-        token = digest(dict(policy=self.config['policy'], menu=self.config['menu'],
+        # F0 and F1 have identical online baselines under the same protocol.
+        menu = 'F2' if self.extended else 'F1'
+        token = digest(dict(policy=self.config['policy'], menu=menu,
                             role=arm, skill=skill, model=self.config['model']))
         return self.shared/'generated_baselines'/token
 
@@ -212,9 +221,8 @@ class MatrixWorkflow(Workflow):
         file = self.out/'train'/'baselines'/'LOSER_AUDIT.json'
         if file.exists():
             return read(file)
-        token = digest(dict(policy=self.config['policy'],menu=self.config['menu'],role='s0',
-                            skill=self.version('s0',{k:[] for k in SLOTS})['text'],model=self.config['model']))
-        stage = self.shared/'generated_baselines'/token/'train'/'cases'
+        s0_text = self.version('s0',{k:[] for k in SLOTS})['text']
+        stage = self.baseline_root('s0',s0_text)/'train'/'cases'
         important = []
         def c30(record):
             return next((c['prefix'].get('C30') for c in record.get('candidates',[])
@@ -283,11 +291,13 @@ class MatrixWorkflow(Workflow):
 
 
 def work_plan(args, root, shared, splits, api, pool, history, menu, protocol, *,
-              fixed20=True, closed_loop=True, rounds=None, suffix=None):
+              fixed20=None, closed_loop=True, rounds=None, suffix=None):
     out=root/menu/protocol if not suffix else root/'ablation'/'development'/suffix
+    if fixed20 is None:
+        fixed20 = menu != 'F0'
     out.mkdir(parents=True,exist_ok=True)
     config=bind(out/'RUN.json',dict(
-        fixture=args.command=='smoke', cap=32 if args.command=='smoke' else CAP,
+        fixture=args.command in SMOKE_COMMANDS, cap=32 if args.command in SMOKE_COMMANDS else CAP,
         seed=20261209, language='en', model=args.model, teacher_model=args.teacher_model or args.model,
         rounds=args.rounds if rounds is None else rounds, selection_step=POLICIES[protocol].probe or 0,
         closed_loop=closed_loop, fixed20=fixed20, policy=protocol, menu=menu,
@@ -298,14 +308,38 @@ def work_plan(args, root, shared, splits, api, pool, history, menu, protocol, *,
     return MatrixWorkflow(args,config,splits,out,api,pool,shared,history,POLICIES[protocol],menu=='F2')
 
 
-def run_screen(args, root, shared, splits, api, pool, history, test):
-    probe = work_plan(args,root,shared,splits,api,pool,history,'F1','P1')
+def compare_fixed20_screens(root):
+    f0 = root/'screen_no_fixed20'/'SUMMARY.json'
+    if not f0.is_file():
+        return
+    original = root/'screen'/'SUMMARY.json'
+    arms = read(original)['arms'] if original.is_file() else {}
+    arms.update(read(f0)['arms'])
+    table = {}
+    deltas = {}
+    for protocol in POLICIES:
+        f1 = arms.get(f'F1-{protocol}')
+        for menu in ('F0','F1','F2'):
+            label = f'{menu}-{protocol}'
+            if label not in arms:
+                continue
+            delta = (arms[label]['mean_T']-f1['mean_T'] if menu=='F0' and f1 else None)
+            if delta is not None:
+                deltas[protocol] = delta
+            table[label] = dict(arms[label], f0_minus_f1_mean_T=delta)
+    save_table(root/'fixed20_comparison',table,dict(f0_minus_f1_mean_T=deltas))
+
+
+def run_screen(args, root, shared, splits, api, pool, history, test, *, no_fixed20=False):
+    menus = ('F0',) if no_fixed20 else ('F1','F2')
+    screen_folder = root/('screen_no_fixed20' if no_fixed20 else 'screen')
+    probe = work_plan(args,root,shared,splits,api,pool,history,menus[0],'P1')
     references = probe.rollout('id300',test,('uniform','coarse30','equal_mean'))
     u = [row for row in references if row['arm']=='uniform']
     table = {arm:score([row for row in references if row['arm']==arm],u,probe.config['cap'])
              for arm in ('uniform','coarse30','equal_mean')}
     save_table(root/'fixed_id300',table)
-    settings = [(menu,protocol) for protocol in POLICIES for menu in ('F1','F2')]
+    settings = [(menu,protocol) for protocol in POLICIES for menu in menus]
     slots = min(args.setting_workers,len(settings))
     scoped = copy(args)
     scoped.case_workers = max(1,args.case_workers//slots)
@@ -323,7 +357,7 @@ def run_screen(args, root, shared, splits, api, pool, history, test):
     scoreboard = {}
     def record(label, metrics):
         scoreboard[label] = metrics
-        save_table(root/'screen',{name:scoreboard[name] for name in labels if name in scoreboard})
+        save_table(screen_folder,{name:scoreboard[name] for name in labels if name in scoreboard})
 
     if slots == 1:
         for label,(menu,protocol) in zip(labels,settings):
@@ -343,8 +377,10 @@ def run_screen(args, root, shared, splits, api, pool, history, test):
     ranked=sorted(scoreboard,key=lambda key:(scoreboard[key]['mean_T'],key))
     winner=ranked[0]
     result=dict(winner=winner,ranking=ranked,selection='lowest full-denominator capped mean iterations; stable identifier breaks ties')
-    bind(root/'selection.json',result)
-    print(f"ID300 winner: {winner} ({scoreboard[winner]['mean_T']:.2f} capped OC steps)",flush=True)
+    target = screen_folder/'selection.json' if no_fixed20 else root/'selection.json'
+    bind(target,result)
+    compare_fixed20_screens(root)
+    print(f"ID300 {'F0' if no_fixed20 else 'F1/F2'} winner: {winner} ({scoreboard[winner]['mean_T']:.2f} capped OC steps)",flush=True)
     return result
 
 
@@ -388,7 +424,8 @@ class FixtureAPI:
 
 def main():
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=('verify','prepare','smoke','screen','ablate-train','ablate-id300',
+    parser.add_argument('command',choices=('verify','prepare','smoke','smoke-no-fixed20','screen','screen-no-fixed20',
+                                         'ablate-train','ablate-id300',
                                          'ablate-id300-first','ablate-id300-second','all'))
     parser.add_argument('--out',type=Path)
     parser.add_argument('--env-file',type=Path)
@@ -397,7 +434,7 @@ def main():
     parser.add_argument('--cpu-workers',type=int,default=worker_default())
     parser.add_argument('--case-workers',type=int)
     parser.add_argument('--setting-workers',type=int,choices=range(1,5),default=1,
-                        help='concurrent F1/F2 × P1–P5 screen settings')
+                        help='concurrent P1–P5 screen settings')
     parser.add_argument('--teacher-workers',type=int,default=8)
     parser.add_argument('--api-interval',type=float,default=1.)
     parser.add_argument('--rounds',type=int,choices=range(5),default=4)
@@ -409,7 +446,8 @@ def main():
         parser.error('Positive worker counts and a nonnegative API interval are required')
     if min(args.case_workers,args.teacher_workers)<args.setting_workers:
         parser.error('Set case and teacher worker counts at least as high as setting workers')
-    dry=args.command=='smoke'
+    dry=args.command in SMOKE_COMMANDS
+    no_fixed20=args.command in ('screen-no-fixed20','smoke-no-fixed20')
     if dry:
         args.rounds=1
     root=(args.out or ROOT/'runs'/('smoke' if dry else 'formal')).resolve()
@@ -431,7 +469,7 @@ def main():
         bind(manifest,dict(
             fixture=dry, model=args.model,teacher_model=args.teacher_model or args.model,
             rounds=args.rounds, package=args.training_package, code=args.screen_code, test='ID300 only'))
-        physical,history=prepare_shared(shared,splits,dry)
+        _,history=prepare_shared(shared,splits,dry,fixed20=not no_fixed20)
         if not dry and args.command != 'ablate-train':
             cached = restore_id300_cache(splits['test_id300'],DATA,shared)
             print(f'ID300 numerical cache restored (new files): {cached}',flush=True)
@@ -448,8 +486,8 @@ def main():
 
                 if args.command in ('ablate-train','all','smoke'):
                     development(root, factory, args.development_code)
-                if args.command in ('screen','all','smoke'):
-                    run_screen(args,root,shared,splits,api,pool,history,test)
+                if args.command in ('screen','all','smoke') or no_fixed20:
+                    run_screen(args,root,shared,splits,api,pool,history,test,no_fixed20=no_fixed20)
                 if args.command in ('ablate-id300','ablate-id300-first','ablate-id300-second','all','smoke'):
                     if not (root/'selection.json').is_file():
                         raise ValueError('Run screen to completion before ID300 ablations')
