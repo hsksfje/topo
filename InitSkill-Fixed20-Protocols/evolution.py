@@ -217,7 +217,7 @@ def propose_patch(api,out,version,parent,evidence,prompts,teacher):
         apply_edits(parent,edits,eligible,sections)
         return edits
 
-    edits=teacher_result(api,out,'patch_'+version,prompts['revise'],payload,check,teacher,6500)
+    edits=teacher_result(api,out,'patch_'+version,prompts['revise'],payload,check,teacher)
     return edits,apply_edits(parent,edits,eligible,sections)
 
 

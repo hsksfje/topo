@@ -25,10 +25,11 @@ from provider import Ark
 from skill_updates import historical
 
 EVIDENCE = ROOT/'experiment_outputs'/'train1000'
-# Adding the numerical cache leaves the rollout, gates and ablations intact.
+# These releases share the same experimental protocol and request prompts.
 COMPATIBLE_ABLATION_CODES = {
     '4489f87e1f505bb60cd200f9e6ed192ea2e87279631d4363379e76107911c9bd',
     'c9a6ff9b1d7efdf5bb314be69033e10b00f3eb2bd23f252f7c4b3a27f1ecede9',
+    'c948c39c947915caf80d1d6c18b249fd8aec0b034b01ca896c6ff8b5ad82211d',
 }
 COMPATIBLE_SCREEN_CODES = {
     '22808f8d7f5fd046773a786c269d1821e9d2b1ce265b013f11ab591bcfb58b84',

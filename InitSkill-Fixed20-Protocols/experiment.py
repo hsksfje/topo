@@ -147,7 +147,7 @@ def propose(api, case, label, generation, payload, slot, previous=(), skill=None
         inputs['initialization_skill'] = skill
     request = api.request_candidates(case, label, inputs, 1, generation,
                                      lambda item: validate(item, payload['reference_fields']),
-                                     budget=7000, model=model)
+                                     model=model)
     return request['recipes'][0], request
 
 
@@ -325,7 +325,7 @@ def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
                 if instruction and (skill_slots is None or slot in skill_slots):
                     inputs['initialization_skill'] = instruction
                 response = api.request_candidates(case, label, inputs, count, prompt,
-                    lambda item: validate(item, inputs['reference_fields']), budget=7000, model=model_id)
+                    lambda item: validate(item, inputs['reference_fields']), model=model_id)
                 requests.append({k:v for k,v in response.items() if k != 'recipes'})
                 return response['recipes']
 

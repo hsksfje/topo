@@ -37,9 +37,9 @@ def json_text(value):
     return json.dumps(value,ensure_ascii=False,separators=(',',':'),allow_nan=False)
 
 
-def teacher_result(api, out, label, system, payload, validate, model, budget):
-    decision = api.request_candidates(out,label,payload,1,system,validate,budget=budget,
-                                      model=model,retry_invalid=True,retry_budget=max(18000,budget))
+def teacher_result(api, out, label, system, payload, validate, model):
+    decision = api.request_candidates(out,label,payload,1,system,validate,
+                                      model=model,retry_invalid=True)
     if decision['status'] != 'ok':
         raise RuntimeError(f'Teacher request {label} failed ({decision["status"]}); see request audit')
     return decision['recipes'][0]
@@ -88,7 +88,7 @@ def extraction(case, out, api, prompts, teacher):
         system = prompts['extract'].replace('{{fixed_priors}}',prompts['priors'])
         system = system.replace('{{case_record}}','[The case record is in the user JSON.]')
         lesson = teacher_result(api,out,'extract_'+filename.stem,system+'\n'+JSON_A,inputs,
-                                check,teacher,4500)
+                                check,teacher)
         result = dict(case_id=case['case_id'],source_sha256=fingerprint,status='ok',lessons=lesson)
     dump(filename,result)
     return result
@@ -127,7 +127,7 @@ def merge_cards(cards, out, api, prompts, teacher, *, final=False, label='final'
     contract = JSON_B if final else JSON_B.replace('at least two distinct','one or more distinct')
     if prompts['language'] == 'zh':
         contract += '\n规则正文和中间经验请用中文，JSON 字段名保持原样。'
-    return teacher_result(api,out,'merge_'+label,system+'\n'+contract,inputs,check,teacher,9000)
+    return teacher_result(api,out,'merge_'+label,system+'\n'+contract,inputs,check,teacher)
 
 
 def render_skill(template, rules):

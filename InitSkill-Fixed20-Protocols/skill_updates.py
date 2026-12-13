@@ -181,7 +181,7 @@ def check_lesson(item, allowed, *, legacy=False, compact=False):
 
 
 def process_lessons(api, folder, label, prompt, repair_prompt, model, payload, allowed,
-                    budget, *, legacy_folder=None, legacy_model=None, compact=False):
+                    *, legacy_folder=None, legacy_model=None, compact=False):
     def check(item, *, legacy=False):
         return check_lesson(item, allowed, legacy=legacy, compact=compact)
 
@@ -195,7 +195,7 @@ def process_lessons(api, folder, label, prompt, repair_prompt, model, payload, a
                 raise ValueError('Consolidate into at most five lessons')
             return partition(items, check)
 
-        initial = (teacher_result(api, folder, label, prompt, payload, validate, model, budget),
+        initial = (teacher_result(api, folder, label, prompt, payload, validate, model),
                    'new_teacher_response')
     return repair_lessons(api, folder, label, repair_prompt, model, payload, allowed, check, initial)
 
@@ -209,7 +209,7 @@ def summaries(api, folder, prompt, repair_prompt, model, phase, evidence, worker
         payload = dict(phase=phase, paired_rollouts=batch,
                        eligible_case_ids={k: sorted(v) for k, v in allowed.items()})
         return process_lessons(api, folder, f'lessons_{start // batch_size:03d}', prompt, repair_prompt,
-                               model, payload, allowed, 7000, legacy_folder=legacy_folder,
+                               model, payload, allowed, legacy_folder=legacy_folder,
                                legacy_model=legacy_model)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -247,7 +247,7 @@ def condense(api, folder, prompt, repair_prompt, model, phase, lessons, evidence
                                    paired_outcomes={i: outcomes(index[i]) for i in sorted(ids)})
                     return process_lessons(api, folder, f'condense_{section}_{level}_{start // 16:03d}',
                                            prompt, repair_prompt, model, payload, {section: ids},
-                                           4000, compact=True)
+                                           compact=True)
 
                 entries = [lesson for batch in pool.map(merge, range(0, len(entries), 16)) for lesson in batch]
                 level += 1
@@ -345,13 +345,13 @@ def propose(api, folder, prompt, repair_prompt, model, phase, name, parent, less
             return dict(patch=patch, error=str(exc))
 
     if lessons:
-        result = teacher_result(api, folder, 'version_patch', prompt, payload, draft, model, 12000)
+        result = teacher_result(api, folder, 'version_patch', prompt, payload, draft, model)
         patch = result['patch']
         if result['error']:
             payload = dict(payload, task='repair_patch', invalid_patch=patch,
                            validation_error=result['error'])
             patch = teacher_result(api, folder, 'version_patch_repair', repair_prompt,
-                                   payload, validate, model, 12000)
+                                   payload, validate, model)
     else:
         patch = dict(**meta, operations=[])
     dump(folder/'PATCH.json', patch)

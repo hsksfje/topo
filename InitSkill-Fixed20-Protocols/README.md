@@ -45,7 +45,7 @@ py -3.11 -m venv .venv
 
 在另一台设备上私下复制你已有的 **.env.zj**，例如存为实验目录中的 .env.zj，或存在目录外并通过 --env-file 传绝对路径。仓库只提供 .env.example 占位文件。后续 PowerShell 命令把 python 换成 .\.venv\Scripts\python.exe。
 
-生成与教师默认同为 **DeepSeek Flash 4.1（deepseek-v4-1-flash-261017）**，请求启用思考且 reasoning_effort 为 **low**。正式命令显式传入 --env-file .env.zj 即可。若另有同型号的方舟端点标识，先核对它对应同一模型；常规使用保持默认标识。
+生成与教师默认同为 **DeepSeek Flash 4.1（deepseek-v4-1-flash-261017）**，请求启用思考且 reasoning_effort 为 **low**。在线生成和教师请求的单次输出上限统一为 **16,384 tokens**，截断后的重试也使用同一上限。正式命令显式传入 --env-file .env.zj 即可。若另有同型号的方舟端点标识，先核对它对应同一模型；常规使用保持默认标识。
 
 ## 3. 准备与可选试跑
 

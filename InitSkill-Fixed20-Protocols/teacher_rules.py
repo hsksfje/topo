@@ -108,7 +108,7 @@ def repair_lessons(api, folder, label, prompt, model, payload, allowed, check, i
 
         repair_label = f'{label}_repair'
         decision = api.request_candidates(folder, repair_label, repair_payload, 1, prompt, validate,
-                                          model=model, budget=6000, retry_invalid=True)
+                                          model=model, retry_invalid=True)
         if decision['status'] == 'ok':
             result, = decision['recipes']
             accepted.update({int(index): rule for index, rule in result['accepted'].items()})

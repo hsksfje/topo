@@ -10,6 +10,7 @@ import time
 from initskill.methods.report07_complete_v1.common import MODEL, digest, dump, read
 
 BASE = 'https://ark.cn-beijing.volces.com/api/v3'
+MAX_OUTPUT_TOKENS = 16_384
 
 
 def load_credentials(path):
@@ -67,7 +68,7 @@ class Ark:
         self.client.close()
 
     def request_candidates(self, case, label, inputs, count, guidance, validate_item,
-                           *, budget, retry_budget=18000, model=MODEL, retry_invalid=False):
+                           *, model=MODEL, retry_invalid=False):
         request = dict(model=model,thinking={'type':'enabled'},reasoning_effort='low',
                        temperature=.2,response_format={'type':'json_object'},
                        messages=[dict(role='system',content=guidance),
@@ -121,11 +122,11 @@ class Ark:
                 self.pacer.wait()
                 if self.authorization_failed.is_set():
                     raise RuntimeError('Ark authorization failed for this run')
-                dump(sent,dict(max_tokens=budget))
+                dump(sent,dict(max_tokens=MAX_OUTPUT_TOKENS))
                 try:
                     response = self.client.chat.completions.create(
                         **{k:v for k,v in request.items() if k!='thinking'},
-                        max_tokens=budget,extra_body={'thinking':request['thinking']})
+                        max_tokens=MAX_OUTPUT_TOKENS,extra_body={'thinking':request['thinking']})
                     raw=response.model_dump(mode='json')
                     dump(raw_path,raw)
                     entry=dict(status='received',usage=raw.get('usage'),model=raw.get('model'),
@@ -141,7 +142,7 @@ class Ark:
                                 value = detail.get(key)
                                 if isinstance(value, str):
                                     entry['api_' + key] = value.replace(self.client.api_key, '[redacted]')[:400]
-                entry.update(seconds=time.monotonic()-started,max_tokens=budget)
+                entry.update(seconds=time.monotonic()-started,max_tokens=MAX_OUTPUT_TOKENS)
                 dump(receipt,entry)
             receipts.append(entry)
             if raw is not None:
@@ -152,7 +153,6 @@ class Ark:
                 if raw['choices'][0]['finish_reason']=='length':
                     reason='truncated'
                     record(reason)
-                    budget=retry_budget
                     continue
                 try:
                     if raw['choices'][0]['finish_reason']!='stop':
