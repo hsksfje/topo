@@ -34,7 +34,6 @@ Linux／macOS：
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-cp .env.example .env
 ~~~
 
 Windows PowerShell：
@@ -42,10 +41,11 @@ Windows PowerShell：
 ~~~powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
 ~~~
 
-在本机的 .env 填写方舟 API 凭据，也可使用已有凭据文件并传给 --env-file。后续 PowerShell 命令把 python 替换为 .\.venv\Scripts\python.exe。默认生成器和教师都是 DeepSeek V4.1 Flash，reasoning low，模型标识 deepseek-v4-1-flash-261017。
+在另一台设备上私下复制你已有的 **.env.zj**，例如存为实验目录中的 .env.zj，或存在目录外并通过 --env-file 传绝对路径。仓库只提供 .env.example 占位文件。后续 PowerShell 命令把 python 换成 .\.venv\Scripts\python.exe。
+
+生成与教师默认同为 **DeepSeek Flash 4.1（deepseek-v4-1-flash-261017）**，请求启用思考且 reasoning_effort 为 **low**。正式命令显式传入 --env-file .env.zj 即可。若另有同型号的方舟端点标识，先核对它对应同一模型；常规使用保持默认标识。
 
 ## 3. 准备与可选试跑
 
@@ -64,15 +64,15 @@ python matrix.py smoke --out runs/smoke --cpu-workers 4 --case-workers 8
 想自动按顺序完成屏选和两批消融：
 
 ~~~bash
-python matrix.py all --out runs/formal --env-file .env
+python matrix.py all --out runs/formal --env-file .env.zj
 ~~~
 
 也可分三次运行：
 
 ~~~bash
-python matrix.py screen --out runs/formal --env-file .env
-python matrix.py ablate-first --out runs/formal --env-file .env
-python matrix.py ablate-second --out runs/formal --env-file .env
+python matrix.py screen --out runs/formal --env-file .env.zj
+python matrix.py ablate-first --out runs/formal --env-file .env.zj
+python matrix.py ablate-second --out runs/formal --env-file .env.zj
 ~~~
 
 1. **screen**：完整跑 P1–P5 × F1/F2 的训练与 ID300。阶段结束看 runs/formal/screen/results.csv 和 runs/formal/selection.json。
@@ -88,7 +88,7 @@ python matrix.py ablate-second --out runs/formal --env-file .env
 例如另一台设备可用 32 个逻辑 CPU，可指定：
 
 ~~~bash
-python matrix.py all --out runs/formal --env-file .env --cpu-workers 32 --case-workers 64 --teacher-workers 8 --api-interval 1
+python matrix.py all --out runs/formal --env-file .env.zj --cpu-workers 32 --case-workers 64 --teacher-workers 8 --api-interval 1
 ~~~
 
 若内存或 API 限制成为瓶颈，调整对应并行度或 API 请求间隔，保留原输出目录可续跑。

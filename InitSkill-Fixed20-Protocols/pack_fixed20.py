@@ -64,7 +64,7 @@ def pack(source, destination):
                     try:
                         with np.load(BytesIO(zips[row['archive']].read(member)),allow_pickle=False) as state:
                             values = state['rho'] if 'rho' in state.files else state['x']
-                        grid = values.reshape((64,64),order='F')
+                        grid = values.reshape((64,64),order='F')[::-1]
                         examples[key][method] = grid.reshape(8,8,8,8).mean(axis=(1,3)).round(4).tolist()
                     except KeyError:
                         pass
@@ -80,7 +80,7 @@ def pack(source, destination):
         results_sha256=sha256((source/'results.csv').read_bytes()).hexdigest(),
         tasks=len(grouped), trajectories=len(results), representative_cases=len(examples),
         curves='index 0 is initial compliance; array index is OC step',
-        density_summary='8x8 design or physical density from archived state_0000; offline only'), indent=2)+'\n')
+        density_summary='8x8 density from archived state_0000; rows bottom to top; offline only'), indent=2)+'\n')
 
 
 if __name__ == '__main__':

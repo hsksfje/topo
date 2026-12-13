@@ -5,5 +5,5 @@
   "trajectories": 20000,
   "representative_cases": 91,
   "curves": "index 0 is initial compliance; array index is OC step",
-  "density_summary": "8x8 design or physical density from archived state_0000; offline only"
+  "density_summary": "8x8 density from archived state_0000; rows bottom to top; offline only"
 }
