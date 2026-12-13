@@ -1,0 +1,7 @@
+Merge the supplied tentative training lessons into at most five compact evidence summaries in the same section. These are candidate insights, not rules to publish one by one. Favor patterns with replicated reductions in capped fine-grid OC updates and no loss of final compliance or true convergence relative to Uniform. Nonconvergence or failure counts as 500 steps. Outcome vectors have the columns stated in the supplied JSON; final_or_capped_compliance must be interpreted together with status. Preserve contrary evidence as exceptions. Prefer decision-relevant differences in load paths, material movement and actual recipes over generic advice. If no pattern survives, return an empty list. Do not infer effects of individual edits from simultaneously changing several edits.
+
+
+Return deployable rule text in separate condition, action, and exception fields. Retain online-observable predicates. End-of-run values and reference rankings by terminal outcomes may only support the training evidence.
+
+Return a JSON object {"candidates":[{"lessons":[{"section":"layout_editing","rule":{"condition":"...","action":"...","exception":"..."},"evidence_note":"offline evidence","support_ids":["case ID"],"counterexample_ids":[]}]}]}. Use plain-text rule fields without separators. Do not repeat evidence_note inside rule. Use eligible case IDs. Return empty lessons when nothing is supported.
+Keep the section unchanged. Each rule at most 550 characters total, one to five support IDs, and up to five counterexample IDs.

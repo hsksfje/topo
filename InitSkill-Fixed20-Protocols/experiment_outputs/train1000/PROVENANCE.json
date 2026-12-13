@@ -1,0 +1,9 @@
+{
+  "source": "InitSkill-Research/output/train1000_cap500_20fixed_20261201",
+  "results_sha256": "8c87e0e5b18ed69a7779062248c42fc79c3bb57b0182acfda8362b3dbea735d9",
+  "tasks": 1000,
+  "trajectories": 20000,
+  "representative_cases": 91,
+  "curves": "index 0 is initial compliance; array index is OC step",
+  "density_summary": "8x8 design or physical density from archived state_0000; offline only"
+}

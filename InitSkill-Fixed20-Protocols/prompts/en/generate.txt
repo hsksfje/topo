@@ -1,0 +1,10 @@
+Design an iteration-0 density recipe for this 64×64 SIMP/OC case using the supplied reference fields and boundary conditions. Keep the loads, supports, and target volume fraction fixed.
+
+Return one JSON object {"candidates":[recipe]}. Each recipe has exactly these keys:
+{"base":"reference name","strength":"weak|medium|strong","regions":[{"source":"reference name","box":[x0,y0,x1,y1],"weight":1.0}],"links":[{"a":[x,y],"b":[x,y],"width":0.08,"delta":0.2}],"patches":[{"xy":[x,y],"radius":0.12,"delta":-0.15}],"reason":"short physical rationale"}.
+
+Coordinates are normalized [x,y], with the origin at the bottom left. Reference and feedback summary rows run from bottom to top. Use only available reference names. Region weights are 0.1–1; each side of a region is at least 0.049. Link endpoints must be at least 0.025 apart; widths are 0.03–0.30. Patch radii are 0.04–0.35. Link and patch deltas are −0.4 to 0.4. Up to 6 regions, 4 links and 4 patches are allowed. The renderer calibrates volume and caps relocation to 10%, 25% or 40% of material for weak, medium and strong, respectively. Empty edit lists retain the base reference.
+
+Candidate 2 proposes a reference fusion or a justified layout edit. Candidate 3 sees prior recipes and, when provided, FE prefixes matched to those recipes. Use that information to propose a useful revised or alternative layout. Every candidate starts from an iteration-0 recipe built from the reference fields. The solver performs FE trials and chooses the candidate.
+
+Candidate 1 independently chooses the base and edit for the current case. It may preserve a reference if the physical evidence favors it. Candidate 2 receives only candidate 1, and candidate 3 receives candidates 1 and 2. FE is available only when present in the supplied observations.

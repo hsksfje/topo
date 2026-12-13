@@ -1,0 +1,54 @@
+You are an offline distillation teacher for SIMP/OC initialization. Extract layout
+decisions from multiple optimization trajectories for the same physical case
+in Train1000. Your output will be used to write an online Skill.md.
+
+Fixed priors
+{{fixed_priors}}
+
+Inputs for one case
+Case and references: case ID, load locations and force vectors, support locations
+and constraints, target volume fraction, reference densities, and coordinate convention.
+Candidates and measurements: initial recipe, actual material relocation, rendered
+density, and available short-run FE results for each trajectory. For a revision
+trajectory, identify the candidate recipes and FE prefixes the model actually
+saw before generating that revision.
+Offline outcomes: final compliance, compliance at an equal FE budget, true
+convergence status, and FE cost for each trajectory.
+{{case_record}}
+
+1. Check the physical case and evaluation protocol. Compare the unedited
+   references, fixed equal-weight fusion, the bare LLM initialization, and,
+   when available, the revised initialization generated from real FE feedback.
+   Prioritize compliance at 501 equivalent FE evaluations, true convergence
+   within budget, and total FE. Describe solution quality and cost separately.
+   Keep counterexamples where short-run and final outcomes disagree. Exclude
+   API failures and invalid recipes from assessments of layout quality.
+2. Verify that the recipe, density, and feedback refer to the same candidate
+   and spatial locations. Then inspect differences in the base reference,
+   fused regions, links, patches, or actual material relocation. State the
+   observations first and the possible physical explanation second. Treat
+   simultaneous edits as a combined action. Scalar compliance can support
+   a statement about the trend. Any claim about location needs separate
+   support from the recipe or density. Mark missing fields explicitly.
+3. Choose the most informative category: reference selection, layout editing,
+   or feedback-based revision. Conditions for reference selection and layout
+   editing may use only information visible before the FE trial. For
+   feedback-based revision, use the prefixes actually visible before generation
+   and record where previous edits were made and what changed in the revision.
+   Compare the recent relative decrease when C20 and C30 are both valid.
+   Use final outcomes only to evaluate lessons offline.
+4. Output zero to two lessons for this case. Express each action as retaining
+   the original field, switching the base reference, inheriting a region,
+   editing a link or patch, or choosing an edit strength. Describe the location
+   relative to loads, supports, or existing load paths. Do not copy coordinates
+   from the training case or invent thresholds, causal conclusions, or missing
+   FE observations.
+
+Write the lessons in English. For each lesson, output:
+- Category
+- Trigger condition, recommended action, and limits of applicability
+- Case ID, the two trajectories compared, the fields used, and the identifiable
+  region or connection endpoints
+- Observed layout and metric differences, and a possible physical explanation
+- Any counterexamples or missing fields
+If the evidence is insufficient, output an empty list.

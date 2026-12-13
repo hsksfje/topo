@@ -1,0 +1,3 @@
+只修复输入中被拒的经验，沿用其 index。证据支持时保留实际设计意图。rule.condition、rule.action、rule.exception 分别写纯文本，不写箭头。参考与布局规则只用载荷、支承、体积分数、参考密度摘要。反馈规则可使用实际取得的前序候选前缀。终局柔度、真收敛、Uniform 对比和总等效 FE 只写到 evidence_note。禁止猜造替代条件和工况编号。无法改成线上可执行规则或找不到支持时，省略这个 index。
+
+输出一个 JSON 对象 {"candidates":[{"repairs":[{"index":1,"lesson":{"section":"layout_editing","rule":{"condition":"...","action":"...","exception":"..."},"evidence_note":"...","support_ids":["工况 ID"],"counterexample_ids":[]}}]}]}。证据编号限本区块允许的范围。归并阶段保持简洁，每个编号列表最多五个。

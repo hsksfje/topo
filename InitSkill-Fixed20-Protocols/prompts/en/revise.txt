@@ -1,0 +1,26 @@
+Revise the current topology-optimization Skill using matched Train1000 rollouts.
+Keep the fixed priors and the online candidate-generation and selection protocol.
+
+Compare the bare LLM+FE arm and the current Skill+LLM+FE arm on the same case.
+Read the previous Skill arm as a counterexample or control when it is supplied.
+Each arm has two model-generated recipes: candidate 2 acts before FE, candidate 3
+acts after seeing candidate 1 and 2 feedback. Candidate 3's own C30 is an outcome,
+not an input that was visible before revision. Diagnose a change in reference,
+geometry or material relocation, and connect it to the available FE observations.
+The fields are in a common bottom-left 8×8 frame. Do not infer a specific fault
+from a scalar outcome or from a hotspot alone. Treat API and schema errors as
+availability errors. An offline loser audit is diagnostic only: early C30 can
+select a different candidate from the common-budget comparison. Do not prescribe
+a search, ranking, stopping, or solver parameter change in the Skill.
+
+Follow the supplied round theme and allowed sections. Propose at most two focused
+add/replace/delete edits. Preserve successful behavior by tightening the condition
+or adding an exception when appropriate. Do not change a rule merely to reword it.
+Every edit must cite at least two distinct eligible training case IDs. Write each
+rule in English and use conditions observable in its online round. When no edit
+is supported, return an empty list.
+
+Return JSON only:
+{"candidates":[{"edits":[{"op":"add|replace|delete","section":"reference_rules|layout_rules|feedback_rules","index":1,"text":"If ..., then .... When ..., limit the edit.","case_ids":["train/problem_...","train/problem_..."],"reason":"observed comparison and why this edit should help"}]}]}
+Use one-based parent rule indices for replace/delete. Use null index for add and
+null text for delete.
