@@ -11,6 +11,7 @@ from run import Workflow, ROOT, DATA, SLOTS, bind, worker_default
 from ablations import development, id300, save_table
 from capped import gate, score
 from dataset import bundled, install_reference_cache, materialize
+from id300_cache import restore as restore_id300_cache
 from experiment import evaluate_case
 from initskill.methods.report07_complete_v1.common import MODEL, digest, dump, read, sha
 from locking import LOCK_EX, LOCK_NB, flock
@@ -21,8 +22,17 @@ from provider import Ark
 from skill_updates import historical
 
 EVIDENCE = ROOT/'experiment_outputs'/'train1000'
-# Screening requests, numerics, and gates retain the published release's semantics.
-LEGACY_SCREEN_CODE = '22808f8d7f5fd046773a786c269d1821e9d2b1ce265b013f11ab591bcfb58b84'
+# Adding the numerical cache leaves the rollout, gates and ablations intact.
+PREVIOUS_ABLATION_CODE = '4489f87e1f505bb60cd200f9e6ed192ea2e87279631d4363379e76107911c9bd'
+COMPATIBLE_SCREEN_CODES = {
+    '22808f8d7f5fd046773a786c269d1821e9d2b1ce265b013f11ab591bcfb58b84',
+    PREVIOUS_ABLATION_CODE,
+}
+
+
+def resume_code(file, current, compatible):
+    previous = read(file).get('code') if file.is_file() else None
+    return previous if previous in compatible else current
 
 
 def package_identity():
@@ -266,7 +276,7 @@ def work_plan(args, root, shared, splits, api, pool, history, menu, protocol, *,
         rounds=args.rounds if rounds is None else rounds, selection_step=POLICIES[protocol].probe or 0,
         closed_loop=closed_loop, fixed20=fixed20, policy=protocol, menu=menu,
         bundle=sha(DATA/'SHA256.json'), training_package=args.training_package,
-        code=args.screen_code if suffix is None else args.code_identity,
+        code=args.screen_code if suffix is None else args.development_code,
         protocol=PROTOCOL.json(),
     ))
     return MatrixWorkflow(args,config,splits,out,api,pool,shared,history,POLICIES[protocol],menu=='F2')
@@ -366,13 +376,19 @@ def main():
     with (root/'RUN.lock').open('a+') as lock:
         flock(lock,LOCK_EX|LOCK_NB)
         manifest = root/'EXPERIMENT.json'
-        args.screen_code = args.code_identity
-        if manifest.is_file() and read(manifest).get('code') == LEGACY_SCREEN_CODE:
-            args.screen_code = LEGACY_SCREEN_CODE
+        args.screen_code = resume_code(manifest,args.code_identity,COMPATIBLE_SCREEN_CODES)
+        ablations = root/'ablation'
+        args.development_code = resume_code(ablations/'development'/'ANALYSIS.json', args.code_identity,
+                                            {PREVIOUS_ABLATION_CODE})
+        args.id300_code = resume_code(ablations/'id300'/'ANALYSIS.json', args.code_identity,
+                                      {PREVIOUS_ABLATION_CODE})
         bind(manifest,dict(
             fixture=dry, model=args.model,teacher_model=args.teacher_model or args.model,
             rounds=args.rounds, package=args.training_package, code=args.screen_code, test='ID300 only'))
         physical,history=prepare_shared(shared,splits,dry)
+        if not dry and args.command != 'ablate-train':
+            cached = restore_id300_cache(splits['test_id300'],DATA,shared)
+            print(f'ID300 numerical cache restored (new files): {cached}',flush=True)
         if args.command in ('verify','prepare'):
             print(f'Checked and staged {len(history)} Train1000 histories, Fixed20 and all physical inputs.')
             return
@@ -385,7 +401,7 @@ def main():
                     return work_plan(args,root,shared,splits,api,pool,history,menu,protocol,**kwargs)
 
                 if args.command in ('ablate-train','all','smoke'):
-                    development(root, factory, args.code_identity)
+                    development(root, factory, args.development_code)
                 if args.command in ('screen','all','smoke'):
                     run_screen(args,root,shared,splits,api,pool,history,test)
                 if args.command in ('ablate-id300','ablate-id300-first','ablate-id300-second','all','smoke'):
@@ -393,7 +409,7 @@ def main():
                         raise ValueError('Run screen to completion before ID300 ablations')
                     menu,protocol,meta,skill=load_winner(root)
                     flow=factory(menu,protocol)
-                    id300(root, flow, test, meta, skill, args.code_identity,
+                    id300(root, flow, test, meta, skill, args.id300_code,
                           first=args.command != 'ablate-id300-second',
                           second=args.command != 'ablate-id300-first')
         finally:

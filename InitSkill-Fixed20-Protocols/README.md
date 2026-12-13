@@ -56,7 +56,7 @@ python matrix.py verify --out runs/formal
 python matrix.py smoke --out runs/smoke --cpu-workers 4 --case-workers 8
 ~~~
 
-- verify 校验随包文件并建立 1,000 工况的训练索引，零 API、零 FE。
+- verify 校验随包文件，建立 1,000 工况的训练索引，并安装 ID300 的三参考场及 900 条固定基线结果，零 API、零 FE。
 - smoke 用两题和本地模拟模型走通五种协议、ID300 选型和消融，并调用真实数值求解器。smoke 成绩不用于研究结论。
 
 ## 4. 正式运行顺序
@@ -90,7 +90,13 @@ python matrix.py ablate-id300-second --out runs/formal --env-file .env.zj
 
 P2 赢家执行 Skill 和参考菜单对照。P3、P4 的方案在任何 FE 反馈前生成，因此显示／隐藏 FE 只适用于 P1、P5。隐藏组复用对应显示组的第一份配方和前缀，后续请求只看前序配方。重排固定真实候选池与历史请求，补算缺失的 FE 和终局。筛选的模拟部署成本与实际补算 FE 分开列出。共同 ID300 承担筛选与诊断两种用途，汇报时标明。
 
-中断后重复同一命令和输出目录。已完成的候选、参考场、检查点和 API 回执可复用。上一发布版 `107cf00` 的 `screen` 目录在模型、轮数和数据一致时可直接续跑，新消融写入新目录。已经克隆分支的设备，在仓库中执行 `git pull --ff-only`，再按上面的新版命令从原 `--out` 继续。命令中的 `--rounds` 若曾显式设置，续跑时使用同一个值。切换模型或实验参数时使用新正式目录。失败教师请求需要重开时可加 `--retry-teacher`。
+中断后重复同一命令和输出目录。已完成的候选、参考场、检查点和 API 回执可复用。上一发布版 `bc37691` 的运行目录在模型、轮数和数据一致时可直接续跑。更早的 `107cf00` 的 `screen` 缓存也可复用。已经克隆分支的设备，在仓库中执行 `git pull --ff-only`，再按上面的新版命令从原 `--out` 继续。命令中的 `--rounds` 若曾显式设置，续跑时使用同一个值。切换模型或实验参数时使用新正式目录。失败教师请求需要重开时可加 `--retry-teacher`。
+
+### ID300 数值缓存
+
+发布包直接带上旧 C18/R4 实验中已跑完的 300 题三参考场（PG1、COARSE30 和应力轨迹），以及同一求解器下的 Uniform、COARSE30 原样、固定等权融合三臂结果，各 300 条。打包时逐题检查工况、输入文件哈希、网格与求解配置、初态和终局，重新按 FE 轨迹核对等效 FE 与 C501。发布包保留三参考密度和固定臂结果记录。训练仍从 Train1000 和 Train200 取证。
+
+`verify` 和 `screen` 自动安装已校验的缓存，已有运行结果保留。第一次安装时日志显示各 300 条；再次安装时新文件数为 0。F2 的 COARSE80 扩展菜单仍由程序在当前工况按需构造，并在 F2 各协议间共享。LLM 候选试算和后续 OC 继续按对应协议运行。固定臂的 FE 开销仍按原实际计算量记账。
 
 ### CPU 和 API 并行
 
@@ -113,6 +119,8 @@ python matrix.py all --out runs/formal --env-file .env.zj --cpu-workers 32 --cas
 | experiment_outputs/train1000/curves/ | 每个固定方法的完整逐步柔度曲线，数组索引 0 对应初始 FE |
 | experiment_outputs/train1000/representative_density0.json.gz | 典型同题正反例中的第 0 步密度摘要，供离线蒸馏 |
 | data/ | Train1000、Valid100 和 ID300 的清单、物理输入与已有参考场缓存 |
+| data/id300_numeric.zip、data/id300_numeric.sha256 | 300 题三参考密度和 900 条固定基线结果，以及缓存校验值 |
+| id300_cache.py | 用历史纯数值轨迹核对、打包和安装 ID300 共用缓存 |
 | matrix.py、protocols.py、ablations.py | 矩阵排程、五种生成／反馈协议、两阶段消融与成对报表 |
 | experiment.py、numerics.py | 候选渲染、C0／C30 试算与筛选、OC 检查点和续跑计账 |
 | capped.py、skill_updates.py、prompts/en/ | 全量封顶步数、约束验收、配对证据、教师提示与规范化 Patch |
