@@ -1,5 +1,8 @@
 """Produce training trajectories and run the six matched evaluation arms."""
+from pathlib import Path
+from shutil import copytree
 from statistics import mean
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
@@ -83,6 +86,26 @@ def trial(row, data, case, candidate, index, solve=path, probe=PREFIX):
     result['prefix'] = (solve(row, data, case, result['design'], probe) if 'design' in result
                         else dict(status='unavailable', error=result.get('error')))
     return result
+
+
+def reuse_first_candidate(result_file, case):
+    previous = read(result_file)
+    candidate = dict(next(iter(previous.get('candidates', [])),
+                          dict(index=1, error='No first proposal',
+                               prefix=dict(status='unavailable'))))
+    if 'design' in candidate:
+        source = result_file.parents[1]/'paths'/candidate['design']
+        target = case/'paths'/candidate['design']
+        target.parent.mkdir(parents=True,exist_ok=True)
+        if not target.exists():
+            with TemporaryDirectory(dir=target.parent) as temporary:
+                copied = Path(temporary)/'seed'
+                copytree(source,copied)
+                copied.replace(target)
+        with np.load(target/'design.npz',allow_pickle=False) as values:
+            if digest(values['x'].tolist()) != candidate['design']:
+                raise ValueError('First candidate cache failed its density identity check')
+    return candidate, previous.get('requests',[])[:1]
 
 
 def shortlist_winner(candidates, selection_step, history_for):
@@ -244,7 +267,8 @@ def evaluate_uniform(row, data, case, cap):
 
 def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
                   variants=None, case=None, numerical=None, model_id=MODEL, selection_step=PREFIX,
-                  policy=None, extended=False, reference_case=None, seed_result=None):
+                  policy=None, extended=False, reference_case=None, seed_result=None,
+                  skill_slots=None):
     case = case or out/'cases'/row['source_task_id']
     variants = variants or {}
     results = [case/arm/'result.json' for arm in arms]
@@ -296,7 +320,7 @@ def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
                 inputs = dict(reference['payload'], candidate_slot=slot, candidate_count=count,
                               previous_trials=previous)
                 inputs['feedback_visible'] = bool(policy.feedback and include_fe)
-                if instruction:
+                if instruction and (skill_slots is None or slot in skill_slots):
                     inputs['initialization_skill'] = instruction
                 response = api.request_candidates(case, label, inputs, count, prompt,
                     lambda item: validate(item, inputs['reference_fields']), budget=7000, model=model_id)
@@ -311,13 +335,8 @@ def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
                 for slot in range(1, policy.count+1):
                     observed = [observation(entry, include_fe) for entry in candidates]
                     if slot == 1 and seed_result is not None:
-                        prior = read(seed_result)
-                        recipe = prior.get('candidates', [{}])[0].get('recipe') if prior.get('candidates') else None
-                        candidate = register_trial(recipe, slot)
-                        expected = prior.get('candidates', [{}])[0].get('design') if prior.get('candidates') else None
-                        if candidate.get('design') != expected:
-                            raise ValueError('First candidate replay changed its density')
-                        requests.extend(prior.get('requests',[])[:1])
+                        candidate, first_request = reuse_first_candidate(seed_result,case)
+                        requests.extend(first_request)
                     else:
                         recipe, = generate(f'{arm}/candidate{slot}', 1, slot, observed)
                         candidate = register_trial(recipe, slot)

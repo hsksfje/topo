@@ -1,6 +1,6 @@
 # Fixed20 × P1–P5 · 蒸馏、ID300 选型与消融
 
-先按 **P1 → P2 → P3 → P4 → P5**，每个协议先 F1 再 F2。每个设置独立蒸馏 P0，使用 Valid100 选版，在固定 Train200 回跑，最多更新四轮。冻结后本次只跑 **ID300**。程序按全部 300 题的平均封顶 OC 步数选出一个赢家，再运行首批和第二批消融。相同分数按编号排序。最终柔度、收敛率及 FE 开销随报告列出。
+先按 **P1 → P2 → P3 → P4 → P5**，每个协议先 F1 再 F2。每个设置独立蒸馏 P0，使用 Valid100 选版，在固定 Train200 回跑，最多更新四轮。冻结后本次只跑 **ID300**。开发侧消融使用 F1-P1，与 ID300 赢家筛选独立。程序按全部 300 题的平均封顶 OC 步数选出一个赢家，再按赢家的原生协议运行 ID300 消融。相同分数按编号排序。最终柔度、收敛率及 FE 开销随报告列出。
 
 - F1：Fixed20 用于离线证据；在线菜单是 PG1、COARSE30 与应力轨迹。
 - F2：共享离线历史证据，线上额外提供由当前工况计算的 COARSE80。
@@ -61,25 +61,36 @@ python matrix.py smoke --out runs/smoke --cpu-workers 4 --case-workers 8
 
 ## 4. 正式运行顺序
 
-想自动按顺序完成屏选和两批消融：
+一次跑完开发侧消融、ID300 筛选和赢家消融：
 
 ~~~bash
 python matrix.py all --out runs/formal --env-file .env.zj
 ~~~
 
-也可分三次运行：
+分三次运行：
 
 ~~~bash
+python matrix.py ablate-train --out runs/formal --env-file .env.zj
 python matrix.py screen --out runs/formal --env-file .env.zj
-python matrix.py ablate-first --out runs/formal --env-file .env.zj
-python matrix.py ablate-second --out runs/formal --env-file .env.zj
+python matrix.py ablate-id300 --out runs/formal --env-file .env.zj
 ~~~
 
-1. **screen**：完整跑 P1–P5 × F1/F2 的训练与 ID300。阶段结束看 runs/formal/screen/results.csv 和 runs/formal/selection.json。
-2. **ablate-first**：自动读取 selection.json。用赢家的冻结 Skill 运行固定三参考、三次请求、30 步的 Skill × 显示／隐藏 FE 四臂。若赢家来自其他协议，报表标注这是将赢家 Skill 放到统一 P1 框架的对照。另在赢家自己的协议比较 S0、接纳的 P0、最终版，Valid100 的逐轮结果在 versions/ 下。
-3. **ablate-second**：按赢家的候选协议分别移除 Fixed20 证据、移除 Train200 闭环证据，重新蒸馏 P0。用固定首候选做直跑对比，并从相同的 30 步候选池做 C18/C30 重选。若赢家采用 C0 或单解，30 步池由其固定首候选构造，结果明确标记为补充诊断。
+| 命令 | 数据 | 执行内容 |
+| :-- | :-- | :-- |
+| `ablate-train` | Train1000、Train200、Valid100 | F1-P1 下比较 S0 与 P0、完整 P0 与分别去掉 Fixed20 或 Train200 闭环证据的 P0、完整 P0 与多轮更新后的冻结版。另固定同一 Skill，比较仅首轮、仅反馈轮、三轮都注入。验收和报表用 Valid100 |
+| `screen` | Train1000、Train200、Valid100、ID300 | 按 P1–P5 × F1/F2 运行。输出十组 `screen/results.csv` 和赢家 `selection.json` |
+| `ablate-id300` | ID300 | I1–I5。先比较赢家冻结 Skill、裸 LLM、适用的 S0 和显示／隐藏 FE；再在适用时做固定首解和同池 C0/C18/C30 重排，并比较同一 Skill 下 COARSE80 的有无 |
 
-中断后重复原命令与输出目录。已完成的候选、参考场、检查点和 API 回执会复用。改变模型、轮数或实验代码时使用新正式目录。仅重试失败的教师任务可加 --retry-teacher。没有必要同时启动多个 P 组。
+只想先跑 ID300 首批，或首批完成后续跑第二批：
+
+~~~bash
+python matrix.py ablate-id300-first --out runs/formal --env-file .env.zj
+python matrix.py ablate-id300-second --out runs/formal --env-file .env.zj
+~~~
+
+P2 赢家执行 Skill 和参考菜单对照。P3、P4 的方案在任何 FE 反馈前生成，因此显示／隐藏 FE 只适用于 P1、P5。隐藏组复用对应显示组的第一份配方和前缀，后续请求只看前序配方。重排固定真实候选池与历史请求，补算缺失的 FE 和终局。筛选的模拟部署成本与实际补算 FE 分开列出。共同 ID300 承担筛选与诊断两种用途，汇报时标明。
+
+中断后重复同一命令和输出目录。已完成的候选、参考场、检查点和 API 回执可复用。上一发布版 `107cf00` 的 `screen` 目录在模型、轮数和数据一致时可直接续跑，新消融写入新目录。已经克隆分支的设备，在仓库中执行 `git pull --ff-only`，再按上面的新版命令从原 `--out` 继续。命令中的 `--rounds` 若曾显式设置，续跑时使用同一个值。切换模型或实验参数时使用新正式目录。失败教师请求需要重开时可加 `--retry-teacher`。
 
 ### CPU 和 API 并行
 
@@ -102,11 +113,13 @@ python matrix.py all --out runs/formal --env-file .env.zj --cpu-workers 32 --cas
 | experiment_outputs/train1000/curves/ | 每个固定方法的完整逐步柔度曲线，数组索引 0 对应初始 FE |
 | experiment_outputs/train1000/representative_density0.json.gz | 典型同题正反例中的第 0 步密度摘要，供离线蒸馏 |
 | data/ | Train1000、Valid100 和 ID300 的清单、物理输入与已有参考场缓存 |
-| matrix.py、protocols.py | 矩阵排程和五种生成／反馈协议 |
+| matrix.py、protocols.py、ablations.py | 矩阵排程、五种生成／反馈协议、两阶段消融与成对报表 |
 | experiment.py、numerics.py | 候选渲染、C0／C30 试算与筛选、OC 检查点和续跑计账 |
 | capped.py、skill_updates.py、prompts/en/ | 全量封顶步数、约束验收、配对证据、教师提示与规范化 Patch |
 | runs/formal/F1、F2/ | 每套方案的 Train200、Valid100、版本和 ID300 输出 |
 | runs/formal/screen/、selection.json | 十套 ID300 汇总与最小平均迭代数赢家 |
-| runs/formal/ablation/ | 去除证据源的 P0 实验与第二批汇总；其余赢家消融目录位于赢家的运行目录 |
+| runs/formal/ablation/development/distillation/ | T1–T4。含每次教师提案的验收与逐轮开销、证据量、聚合指标和成对对照 |
+| runs/formal/ablation/development/skill_placement/ | T5 的四组注入位置对照 |
+| runs/formal/ablation/id300/{first,pool,menu}/ | ID300 赢家原生协议的 Skill／FE、首候选与固定池重排、参考菜单对照。各目录含 results.csv 和成对 contrasts 的 comparisons.csv |
 
 Fixed20 完整曲线随包提供，教师主流程从压缩索引和代表性摘要取证。训练历史终点不当作真实 FE 反馈。旧 Train200 的提示、菜单或反馈协议不同的生成轨迹需要在新版重跑。已预计算的参考场与同运行中的统一基线可以共用。正式运行软件暂不包含 OOD300、CR300 调度入口。

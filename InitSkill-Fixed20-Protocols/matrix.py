@@ -1,39 +1,28 @@
 #!/usr/bin/env python3
-"""Portable experiment: Fixed20 × P1–P5, ID300, then winner-only ablations."""
+"""Portable experiment: Fixed20 × P1–P5, ID300, then development and winner-native ablations."""
 from argparse import ArgumentParser
 from concurrent.futures import ProcessPoolExecutor
-from csv import DictWriter
 import gzip
 import json
 from multiprocessing import get_context
 from pathlib import Path
 
-from run import Workflow, ROOT, DATA, bind, worker_default
+from run import Workflow, ROOT, DATA, SLOTS, bind, worker_default
+from ablations import development, id300, save_table
 from capped import gate, score
 from dataset import bundled, install_reference_cache, materialize
-from experiment import evaluate_case, measured, shortlist_losing_fe, shortlist_winner
+from experiment import evaluate_case
 from initskill.methods.report07_complete_v1.common import MODEL, digest, dump, read, sha
 from locking import LOCK_EX, LOCK_NB, flock
-from numerics import CAP, PROTOCOL, path
+from numerics import CAP, PROTOCOL
 from pack_fixed20 import PAIRS
 from protocols import POLICIES, template_for
 from provider import Ark
-from run import SLOTS
-from skill_updates import historical, live_evidence, write_version
+from skill_updates import historical
 
 EVIDENCE = ROOT/'experiment_outputs'/'train1000'
-
-
-def save_table(folder, table, details=None):
-    folder.mkdir(parents=True, exist_ok=True)
-    dump(folder/'SUMMARY.json', dict(arms=table, **(details or {})))
-    columns = ['arm', *next(iter(table.values()))]
-    tmp = folder/'results.csv.part'
-    with tmp.open('w',encoding='utf-8-sig',newline='') as file:
-        writer=DictWriter(file,fieldnames=columns)
-        writer.writeheader()
-        writer.writerows({'arm': name,**values} for name,values in table.items())
-    tmp.replace(folder/'results.csv')
+# Screening requests, numerics, and gates retain the published release's semantics.
+LEGACY_SCREEN_CODE = '22808f8d7f5fd046773a786c269d1821e9d2b1ce265b013f11ab591bcfb58b84'
 
 
 def package_identity():
@@ -112,8 +101,13 @@ class MatrixWorkflow(Workflow):
                     DATA/'reference_cache.zip', self.shared/'three', PROTOCOL)
                 dump(stamp,dict(cases=restored))
 
+    def baseline_root(self, arm, skill=None):
+        token = digest(dict(policy=self.config['policy'], menu=self.config['menu'],
+                            role=arm, skill=skill, model=self.config['model']))
+        return self.shared/'generated_baselines'/token
+
     def rollout(self,stage,rows,arms,version=None,*,data=None,policy=None,extended=None,
-                ranking=None):
+                ranking=None, reference_stage=None, seed_stage=None, seed_arm=None, skill_slots=None):
         from concurrent.futures import ThreadPoolExecutor, as_completed
         policy = self.policy if policy is None else policy
         extended = self.extended if extended is None else extended
@@ -124,13 +118,11 @@ class MatrixWorkflow(Workflow):
         if stage in ('train','valid') and arms == ('s0',) and version:
             baseline_arms = True
         if baseline_arms:
-            token = digest(dict(policy=self.config['policy'], menu=self.config['menu'],
-                                role=arms[0], skill=instruction, model=self.config['model']))
-            run_root = self.shared/'generated_baselines'/token
+            run_root = self.baseline_root(arms[0], instruction)
         else:
             run_root = self.shared/'common' if shared_arms else self.out
         root = run_root/stage
-        menu = self.shared/('four' if extended else 'three')/stage/'cases'
+        menu = self.shared/('four' if extended else 'three')/(reference_stage or stage)/'cases'
         results={}
         def work(row):
             return evaluate_case(row,data or self.bundled_data,root,self.api,self.prompts,
@@ -139,7 +131,10 @@ class MatrixWorkflow(Workflow):
                 numerical=self.numerical, model_id=self.config['model'], selection_step=ranking,
                 policy=policy,extended=extended and not shared_arms,
                 reference_case=(self.shared/'three'/stage/'cases'/row['source_task_id']
-                                if shared_arms else menu/row['source_task_id']))
+                                if shared_arms else menu/row['source_task_id']),
+                skill_slots=skill_slots, seed_result=(
+                    seed_stage/'cases'/row['source_task_id']/seed_arm/'result.json'
+                    if seed_stage is not None else None))
         with ThreadPoolExecutor(max_workers=min(self.args.case_workers,len(rows))) as threads:
             jobs={threads.submit(work,row):row['task_key'] for row in rows}
             for i,job in enumerate(as_completed(jobs),1):
@@ -220,7 +215,7 @@ class MatrixWorkflow(Workflow):
             'llm_fe':score(list(bare.values()),u,self.config['cap'])})
         return {r['case']:r for r in results}
 
-    def finish(self, test_rows):
+    def freeze(self):
         frozen=self.out/'skill'/'FROZEN.json'
         if not frozen.exists() and not self.evolve():
             s0=self.version('s0',{slot:[] for slot in SLOTS})
@@ -236,7 +231,10 @@ class MatrixWorkflow(Workflow):
             g=self.out/'versions'/info['version']/'GATE.json'
             if sha(g)!=info['gate_sha256'] or not read(g)['passed']:
                 raise ValueError('Frozen version lacks an accepted gate')
-        version=dict(name='llm_skill_fe', text=text.read_text(encoding='utf-8'))
+        return dict(name='llm_skill_fe', text=text.read_text(encoding='utf-8')), info
+
+    def finish(self, test_rows):
+        version, info = self.freeze()
         r=self.rollout('id300',test_rows,('llm_skill_fe',),version)
         u=self.rollout('id300',test_rows,('uniform',))
         metrics=score(r,u,self.config['cap'])
@@ -260,7 +258,7 @@ class MatrixWorkflow(Workflow):
 
 def work_plan(args, root, shared, splits, api, pool, history, menu, protocol, *,
               fixed20=True, closed_loop=True, rounds=None, suffix=None):
-    out=root/menu/protocol if not suffix else root/'ablation'/suffix
+    out=root/menu/protocol if not suffix else root/'ablation'/'development'/suffix
     out.mkdir(parents=True,exist_ok=True)
     config=bind(out/'RUN.json',dict(
         fixture=args.command=='smoke', cap=32 if args.command=='smoke' else CAP,
@@ -268,7 +266,7 @@ def work_plan(args, root, shared, splits, api, pool, history, menu, protocol, *,
         rounds=args.rounds if rounds is None else rounds, selection_step=POLICIES[protocol].probe or 0,
         closed_loop=closed_loop, fixed20=fixed20, policy=protocol, menu=menu,
         bundle=sha(DATA/'SHA256.json'), training_package=args.training_package,
-        code=args.code_identity,
+        code=args.screen_code if suffix is None else args.code_identity,
         protocol=PROTOCOL.json(),
     ))
     return MatrixWorkflow(args,config,splits,out,api,pool,shared,history,POLICIES[protocol],menu=='F2')
@@ -309,119 +307,6 @@ def load_winner(root):
     return menu,protocol,meta,dict(name='llm_skill_fe',text=frozen.read_text(encoding='utf-8'))
 
 
-def ablate_first(flow, test, meta, skill):
-    u=flow.rollout('id300',test,('uniform',))
-    # The requested fixed three-reference, three-request, 30-step factorial.
-    arms=('llm','llm_skill','llm_fe','llm_skill_fe')
-    rows=flow.rollout('ablate_factorial',test,arms,skill,policy=POLICIES['P1'],extended=False)
-    table={arm:score([r for r in rows if r['arm']==arm],u,flow.config['cap']) for arm in arms}
-    save_table(flow.out/'ablation_factorial',table,dict(
-        protocol='P1',menu='F1',winner_native_protocol=flow.config['policy'],
-        winner_native_menu=flow.config['menu'],
-        interpretation='Fixed-protocol Skill × FE diagnostic. If the winner is not F1-P1, this tests transfer of its Skill.'))
-    s0=flow.out/'versions'/'s0'/'Skill.md'
-    p0=flow.out/'versions'/'p0_1'/'Skill.md'
-    initial=read(flow.out/'INITIAL.json')
-    if initial['selected']:
-        p0=flow.out/'versions'/initial['selected']/'Skill.md'
-    else:
-        p0=None
-    definitions={'s0':s0, 'final':flow.out/'skill'/'Skill.md'}
-    if p0 is not None:
-        definitions['p0']=p0
-    native={}
-    cached={}
-    for stage, source in definitions.items():
-        file_hash=sha(source)
-        if file_hash in cached:
-            native[stage]=cached[file_hash]
-            continue
-        if stage=='final':
-            result=flow.rollout('id300',test,('llm_skill_fe',),skill)
-        elif file_hash==meta['skill_sha256']:
-            result=flow.rollout('id300',test,('llm_skill_fe',),skill)
-        else:
-            variant=dict(name=stage,text=source.read_text(encoding='utf-8'))
-            result=flow.rollout('ablate_native',test,(stage,),variant)
-        native[stage]=cached[file_hash]=score(result,u,flow.config['cap'])
-    save_table(flow.out/'ablation_native',native,dict(protocol=flow.config['policy'],menu=flow.config['menu'],
-          comparisons={'distillation':['s0','p0'] if p0 else None,
-                       'multiround':['p0','final'] if p0 else None},
-          warning='No P0 passed Valid100' if not p0 else None))
-    return u
-
-
-def one_pool_diagnostics(flow, test, uniform, skill):
-    # Keep the actual winner's first proposal and use the main sequential FE
-    # protocol for the paired two-revision counterfactual.
-    from concurrent.futures import ThreadPoolExecutor
-    same_pool = flow.config['policy']=='P1'
-    native=flow.out/'id300'
-    stage='id300' if same_pool else 'ablate_anchored'
-    root=flow.out/stage
-    def evaluate(row):
-        case=root/'cases'/row['source_task_id']
-        native_case=native/'cases'/row['source_task_id']
-        arm='llm_skill_fe'
-        official=native_case/arm/'result.json'
-        if not same_pool:
-            evaluate_case(row,flow.bundled_data,root,flow.api,flow.prompts,flow.config['cap'],(arm,),skill['text'],
-                numerical=flow.numerical,model_id=flow.config['model'],selection_step=30,
-                policy=POLICIES['P1'],extended=flow.extended,
-                reference_case=flow.shared/('four' if flow.extended else 'three')/'id300'/'cases'/row['source_task_id'],
-                seed_result=official)
-        c30=read(case/arm/'result.json')
-        choices=c30.get('candidates',[])
-        setup=c30['reference_eqfe']
-        cap=flow.config['cap']
-
-        def completed(entry, losing=0):
-            from experiment import missing
-            if not entry or 'design' not in entry:
-                return dict(missing(setup,'No candidate for diagnostic',losing),case=row['task_key'])
-            final=flow.numerical(path,row,flow.bundled_data,case,entry['design'],cap)
-            return dict(measured(final,setup,losing),case=row['task_key'])
-
-        first=completed(choices[0] if choices else None)
-        c18,_=shortlist_winner(choices,18,
-                   lambda key:read(case/'paths'/key/'checkpoint.json')['history'])
-        losing,_=shortlist_losing_fe(choices,c18)
-        return first,c30,completed(c18,losing)
-
-    with ThreadPoolExecutor(max_workers=min(flow.args.case_workers,len(test))) as threads:
-        triplets=list(threads.map(evaluate,test))
-    save_table(flow.out/'ablation_shortlist', {key:score(list(values),uniform,flow.config['cap'])
-               for key,values in zip(('first_direct','same_pool_C30','same_pool_C18'),zip(*triplets))},
-               dict(native_pool=same_pool, stage=stage,
-                    interpretation='The C30/C18 comparison keeps actual 30-step trials. '
-                                   'For non-P1 winners the sequential pool preserves their first recipe.'))
-
-
-def second_batch(args,root,shared,splits,api,pool,history,test,flow,skill,uniform):
-    menu,protocol=flow.config['menu'],flow.config['policy']
-    # Compare P0 variants under the winning online protocol, regardless of
-    # how many updates the final winner received.
-    p0_name=read(flow.out/'INITIAL.json')['selected']
-    results={}
-    if p0_name:
-        p0=flow.out/'versions'/p0_name/'Skill.md'
-        variant=dict(name='p0',text=p0.read_text(encoding='utf-8'))
-        rr=flow.rollout('ablate_evidence',test,('p0',),variant)
-        results['p0_full_evidence']=score(rr,uniform,flow.config['cap'])
-    else:
-        dump(root/'ablation'/'P0_REFERENCE.json',dict(status='no_accepted_p0'))
-    for label,use_fixed,closed in (('without_fixed20',False,True),('without_closed_loop',True,False)):
-        alt=work_plan(args,root,shared,splits,api,pool,history,menu,protocol,
-                      fixed20=use_fixed,closed_loop=closed,rounds=0,suffix=label)
-        # Reuse identical baseline responses and physical outputs by running
-        # the paired P0-only branch under its own checksummed namespace.
-        metrics,_,_ = alt.finish(test)
-        results[label]=metrics
-    save_table(root/'ablation'/'evidence',results,dict(protocol=protocol,menu=menu,
-        reference_P0_accepted=bool(p0_name), baseline='P0 with both evidence sources'))
-    one_pool_diagnostics(flow,test,uniform,skill)
-
-
 class FixtureAPI:
     def close(self):
         pass
@@ -451,7 +336,8 @@ class FixtureAPI:
 
 def main():
     parser=ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=('verify','prepare','smoke','screen','ablate-first','ablate-second','all'))
+    parser.add_argument('command',choices=('verify','prepare','smoke','screen','ablate-train','ablate-id300',
+                                         'ablate-id300-first','ablate-id300-second','all'))
     parser.add_argument('--out',type=Path)
     parser.add_argument('--env-file',type=Path)
     parser.add_argument('--model',default=MODEL)
@@ -469,7 +355,7 @@ def main():
         parser.error('Positive worker counts and a nonnegative API interval are required')
     dry=args.command=='smoke'
     if dry:
-        args.rounds=0
+        args.rounds=1
     root=(args.out or ROOT/'runs'/('smoke' if dry else 'formal')).resolve()
     root.mkdir(parents=True,exist_ok=True)
     shared=root/'shared'
@@ -479,9 +365,13 @@ def main():
     splits=bundled(DATA)
     with (root/'RUN.lock').open('a+') as lock:
         flock(lock,LOCK_EX|LOCK_NB)
-        bind(root/'EXPERIMENT.json',dict(
+        manifest = root/'EXPERIMENT.json'
+        args.screen_code = args.code_identity
+        if manifest.is_file() and read(manifest).get('code') == LEGACY_SCREEN_CODE:
+            args.screen_code = LEGACY_SCREEN_CODE
+        bind(manifest,dict(
             fixture=dry, model=args.model,teacher_model=args.teacher_model or args.model,
-            rounds=args.rounds, package=args.training_package, code=args.code_identity, test='ID300 only'))
+            rounds=args.rounds, package=args.training_package, code=args.screen_code, test='ID300 only'))
         physical,history=prepare_shared(shared,splits,dry)
         if args.command in ('verify','prepare'):
             print(f'Checked and staged {len(history)} Train1000 histories, Fixed20 and all physical inputs.')
@@ -491,18 +381,21 @@ def main():
         test=splits['test_id300'][:2] if dry else splits['test_id300']
         try:
             with ProcessPoolExecutor(max_workers=args.cpu_workers,mp_context=get_context('spawn')) as pool:
+                def factory(menu, protocol, **kwargs):
+                    return work_plan(args,root,shared,splits,api,pool,history,menu,protocol,**kwargs)
+
+                if args.command in ('ablate-train','all','smoke'):
+                    development(root, factory, args.code_identity)
                 if args.command in ('screen','all','smoke'):
                     run_screen(args,root,shared,splits,api,pool,history,test)
-                if args.command in ('ablate-first','ablate-second','all','smoke'):
+                if args.command in ('ablate-id300','ablate-id300-first','ablate-id300-second','all','smoke'):
+                    if not (root/'selection.json').is_file():
+                        raise ValueError('Run screen to completion before ID300 ablations')
                     menu,protocol,meta,skill=load_winner(root)
-                    flow=work_plan(args,root,shared,splits,api,pool,history,menu,protocol)
-                    if args.command in ('ablate-first','all','smoke'):
-                        ablate_first(flow,test,meta,skill)
-                    if args.command in ('ablate-second','all','smoke'):
-                        if not (flow.out/'ablation_native'/'SUMMARY.json').is_file():
-                            raise ValueError('Run ablate-first on the selected winner before ablate-second')
-                        uniform=flow.rollout('id300',test,('uniform',))
-                        second_batch(args,root,shared,splits,api,pool,history,test,flow,skill,uniform)
+                    flow=factory(menu,protocol)
+                    id300(root, flow, test, meta, skill, args.code_identity,
+                          first=args.command != 'ablate-id300-second',
+                          second=args.command != 'ablate-id300-first')
         finally:
             api.close()
 
