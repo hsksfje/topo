@@ -30,7 +30,7 @@ POLICIES = {
 def generation_prompt(interface, policy):
     # The schema is shared; replace the old hard-coded sequential role text.
     return (interface.split('Candidate 2 proposes', 1)[0] + '\n'
-            + policy.guidance + '\nReturn exactly the number of recipes requested in the JSON candidates array.')
+            + policy.guidance + '\nThe current protocol controls candidate count and feedback availability.\nReturn exactly the number of recipes requested in the JSON candidates array.')
 
 
 def template_for(text, policy):

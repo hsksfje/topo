@@ -267,7 +267,7 @@ def work_plan(args, root, shared, splits, api, pool, history, menu, protocol, *,
         seed=20261209, language='en', model=args.model, teacher_model=args.teacher_model or args.model,
         rounds=args.rounds if rounds is None else rounds, selection_step=POLICIES[protocol].probe or 0,
         closed_loop=closed_loop, fixed20=fixed20, policy=protocol, menu=menu,
-        bundle=sha(DATA/'SHA256.json'), training_package=sha(EVIDENCE/'PACKAGE_SHA256.json'),
+        bundle=sha(DATA/'SHA256.json'), training_package=args.training_package,
         code=args.code_identity,
         protocol=PROTOCOL.json(),
     ))
@@ -475,13 +475,13 @@ def main():
     shared=root/'shared'
     args.code_identity=digest({str(p.relative_to(ROOT)):sha(p) for p in
         [*ROOT.glob('*.py'),*(ROOT/'src').rglob('*.py'),*(ROOT/'prompts'/'en').glob('*')]})
-    identity=package_identity()
+    args.training_package=package_identity()
     splits=bundled(DATA)
     with (root/'RUN.lock').open('a+') as lock:
         flock(lock,LOCK_EX|LOCK_NB)
         bind(root/'EXPERIMENT.json',dict(
             fixture=dry, model=args.model,teacher_model=args.teacher_model or args.model,
-            rounds=args.rounds, package=identity, code=args.code_identity, test='ID300 only'))
+            rounds=args.rounds, package=args.training_package, code=args.code_identity, test='ID300 only'))
         physical,history=prepare_shared(shared,splits,dry)
         if args.command in ('verify','prepare'):
             print(f'Checked and staged {len(history)} Train1000 histories, Fixed20 and all physical inputs.')
