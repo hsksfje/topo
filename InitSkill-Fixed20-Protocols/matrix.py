@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Portable experiment: Fixed20 × P1–P5, ID300, then development and winner-native ablations."""
 from argparse import ArgumentParser
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
+from copy import copy
 import gzip
 import json
 from multiprocessing import get_context
 from pathlib import Path
+from threading import Lock
 
 from run import Workflow, ROOT, DATA, SLOTS, bind, worker_default
 from ablations import development, id300, save_table
@@ -23,10 +26,13 @@ from skill_updates import historical
 
 EVIDENCE = ROOT/'experiment_outputs'/'train1000'
 # Adding the numerical cache leaves the rollout, gates and ablations intact.
-PREVIOUS_ABLATION_CODE = '4489f87e1f505bb60cd200f9e6ed192ea2e87279631d4363379e76107911c9bd'
+COMPATIBLE_ABLATION_CODES = {
+    '4489f87e1f505bb60cd200f9e6ed192ea2e87279631d4363379e76107911c9bd',
+    'c9a6ff9b1d7efdf5bb314be69033e10b00f3eb2bd23f252f7c4b3a27f1ecede9',
+}
 COMPATIBLE_SCREEN_CODES = {
     '22808f8d7f5fd046773a786c269d1821e9d2b1ce265b013f11ab591bcfb58b84',
-    PREVIOUS_ABLATION_CODE,
+    *COMPATIBLE_ABLATION_CODES,
 }
 
 
@@ -86,6 +92,7 @@ class MatrixWorkflow(Workflow):
         self.extended = extended
         self.fixed20 = config['fixed20']
         self.closed_loop = config['closed_loop']
+        self.shared_locks = getattr(args,'shared_locks',None)
         self.prompts['template'] = template_for(self.prompts['template'],policy)
         mode = f'Protocol: {policy.guidance} '
         mode += ('COARSE80 is an optional current-case reference.' if extended
@@ -94,6 +101,9 @@ class MatrixWorkflow(Workflow):
                  if self.fixed20 else 'The Fixed20 archive is excluded from evidence.')
         for key in ('evidence','condense','update','repair_lessons','repair_patch'):
             self.prompts[key] += '\n'+mode
+
+    def shared_lock(self, key):
+        return None if self.shared_locks is None else self.shared_locks.setdefault(key,Lock())
 
     def prepare(self):
         bind(self.out/'train'/'PANEL.json',dict(seed=self.config['seed'],quotas=self.quotas,
@@ -106,10 +116,11 @@ class MatrixWorkflow(Workflow):
         self.history = {r['case_id']:r for r in read(index)}
         if not self.smoke and not self.extended:
             stamp = self.shared/'cached_references.json'
-            if not stamp.exists():
-                restored = install_reference_cache({'train':self.panel,'valid':self.valid},
-                    DATA/'reference_cache.zip', self.shared/'three', PROTOCOL)
-                dump(stamp,dict(cases=restored))
+            with self.shared_lock(stamp) or nullcontext():
+                if not stamp.exists():
+                    restored = install_reference_cache({'train':self.panel,'valid':self.valid},
+                        DATA/'reference_cache.zip', self.shared/'three', PROTOCOL)
+                    dump(stamp,dict(cases=restored))
 
     def baseline_root(self, arm, skill=None):
         token = digest(dict(policy=self.config['policy'], menu=self.config['menu'],
@@ -118,7 +129,6 @@ class MatrixWorkflow(Workflow):
 
     def rollout(self,stage,rows,arms,version=None,*,data=None,policy=None,extended=None,
                 ranking=None, reference_stage=None, seed_stage=None, seed_arm=None, skill_slots=None):
-        from concurrent.futures import ThreadPoolExecutor, as_completed
         policy = self.policy if policy is None else policy
         extended = self.extended if extended is None else extended
         ranking = (policy.probe or 0) if ranking is None else ranking
@@ -135,22 +145,27 @@ class MatrixWorkflow(Workflow):
         menu = self.shared/('four' if extended else 'three')/(reference_stage or stage)/'cases'
         results={}
         def work(row):
-            return evaluate_case(row,data or self.bundled_data,root,self.api,self.prompts,
-                self.config['cap'],arms,instruction,
-                variants={a:instruction for a in arms if version and a==version['name']},
-                numerical=self.numerical, model_id=self.config['model'], selection_step=ranking,
-                policy=policy,extended=extended and not shared_arms,
-                reference_case=(self.shared/'three'/stage/'cases'/row['source_task_id']
-                                if shared_arms else menu/row['source_task_id']),
-                skill_slots=skill_slots, seed_result=(
-                    seed_stage/'cases'/row['source_task_id']/seed_arm/'result.json'
-                    if seed_stage is not None else None))
+            case_id = row['source_task_id']
+            reference_case = (self.shared/'three'/stage/'cases'/case_id if shared_arms
+                              else menu/case_id)
+            outcome_lock = self.shared_lock(root/'cases'/case_id) if shared_arms else None
+            with outcome_lock or nullcontext():
+                return evaluate_case(row,data or self.bundled_data,root,self.api,self.prompts,
+                    self.config['cap'],arms,instruction,
+                    variants={a:instruction for a in arms if version and a==version['name']},
+                    numerical=self.numerical, model_id=self.config['model'], selection_step=ranking,
+                    policy=policy,extended=extended and not shared_arms,
+                    reference_case=reference_case,reference_lock=self.shared_lock(reference_case),
+                    skill_slots=skill_slots, seed_result=(
+                        seed_stage/'cases'/case_id/seed_arm/'result.json'
+                        if seed_stage is not None else None))
         with ThreadPoolExecutor(max_workers=min(self.args.case_workers,len(rows))) as threads:
             jobs={threads.submit(work,row):row['task_key'] for row in rows}
             for i,job in enumerate(as_completed(jobs),1):
                 results[jobs[job]]=job.result()
                 if i%25==0 or i==len(rows):
-                    print(f'{self.out.name}/{stage} {",".join(arms)}: {i}/{len(rows)}',flush=True)
+                    name = f"{self.config['menu']}/{self.out.name}"
+                    print(f'{name}/{stage} {",".join(arms)}: {i}/{len(rows)}',flush=True)
         return [result for row in rows for result in results[row['task_key']]]
 
     def gate(self, phase, candidate, parent, reference):
@@ -289,15 +304,41 @@ def run_screen(args, root, shared, splits, api, pool, history, test):
     table = {arm:score([row for row in references if row['arm']==arm],u,probe.config['cap'])
              for arm in ('uniform','coarse30','equal_mean')}
     save_table(root/'fixed_id300',table)
-    scoreboard={}
-    for protocol in POLICIES:
-        for menu in ('F1','F2'):
-            print(f'=== {protocol} / {menu} ===',flush=True)
-            flow=work_plan(args,root,shared,splits,api,pool,history,menu,protocol)
-            metrics,_,info=flow.finish(test)
-            scoreboard[f'{menu}-{protocol}']=dict(metrics, frozen_version=info['version'],
+    settings = [(menu,protocol) for protocol in POLICIES for menu in ('F1','F2')]
+    slots = min(args.setting_workers,len(settings))
+    scoped = copy(args)
+    scoped.case_workers = max(1,args.case_workers//slots)
+    scoped.teacher_workers = max(1,args.teacher_workers//slots)
+    scoped.shared_locks = {} if slots>1 else None
+
+    def run_setting(menu, protocol):
+        print(f'=== {protocol} / {menu} ===',flush=True)
+        flow=work_plan(scoped,root,shared,splits,api,pool,history,menu,protocol)
+        metrics,_,info=flow.finish(test)
+        return dict(metrics, frozen_version=info['version'],
                     fallback=info.get('fallback'),menu=menu,protocol=protocol)
-            save_table(root/'screen',scoreboard)
+
+    labels = [f'{menu}-{protocol}' for menu,protocol in settings]
+    scoreboard = {}
+    def record(label, metrics):
+        scoreboard[label] = metrics
+        save_table(root/'screen',{name:scoreboard[name] for name in labels if name in scoreboard})
+
+    if slots == 1:
+        for label,(menu,protocol) in zip(labels,settings):
+            record(label,run_setting(menu,protocol))
+    else:
+        print(f'Screen: {slots} settings at once; up to {scoped.case_workers} case threads '
+              f'and {scoped.teacher_workers} teacher threads per setting. Shared FE pool and API pacer.',
+              flush=True)
+        with ThreadPoolExecutor(max_workers=slots) as executor:
+            jobs = {executor.submit(run_setting,*setting):label for label,setting in zip(labels,settings)}
+            try:
+                for job in as_completed(jobs):
+                    record(jobs[job],job.result())
+            finally:
+                for job in jobs:
+                    job.cancel()
     ranked=sorted(scoreboard,key=lambda key:(scoreboard[key]['mean_T'],key))
     winner=ranked[0]
     result=dict(winner=winner,ranking=ranked,selection='lowest full-denominator capped mean iterations; stable identifier breaks ties')
@@ -354,6 +395,8 @@ def main():
     parser.add_argument('--teacher-model')
     parser.add_argument('--cpu-workers',type=int,default=worker_default())
     parser.add_argument('--case-workers',type=int)
+    parser.add_argument('--setting-workers',type=int,choices=range(1,5),default=1,
+                        help='concurrent F1/F2 × P1–P5 screen settings')
     parser.add_argument('--teacher-workers',type=int,default=8)
     parser.add_argument('--api-interval',type=float,default=1.)
     parser.add_argument('--rounds',type=int,choices=range(5),default=4)
@@ -363,6 +406,8 @@ def main():
         args.case_workers=max(8,args.cpu_workers*2)
     if min(args.cpu_workers,args.case_workers,args.teacher_workers)<1 or args.api_interval<0:
         parser.error('Positive worker counts and a nonnegative API interval are required')
+    if min(args.case_workers,args.teacher_workers)<args.setting_workers:
+        parser.error('Set case and teacher worker counts at least as high as setting workers')
     dry=args.command=='smoke'
     if dry:
         args.rounds=1
@@ -379,9 +424,9 @@ def main():
         args.screen_code = resume_code(manifest,args.code_identity,COMPATIBLE_SCREEN_CODES)
         ablations = root/'ablation'
         args.development_code = resume_code(ablations/'development'/'ANALYSIS.json', args.code_identity,
-                                            {PREVIOUS_ABLATION_CODE})
+                                            COMPATIBLE_ABLATION_CODES)
         args.id300_code = resume_code(ablations/'id300'/'ANALYSIS.json', args.code_identity,
-                                      {PREVIOUS_ABLATION_CODE})
+                                      COMPATIBLE_ABLATION_CODES)
         bind(manifest,dict(
             fixture=dry, model=args.model,teacher_model=args.teacher_model or args.model,
             rounds=args.rounds, package=args.training_package, code=args.screen_code, test='ID300 only'))

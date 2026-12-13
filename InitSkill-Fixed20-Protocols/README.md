@@ -90,7 +90,7 @@ python matrix.py ablate-id300-second --out runs/formal --env-file .env.zj
 
 P2 赢家执行 Skill 和参考菜单对照。P3、P4 的方案在任何 FE 反馈前生成，因此显示／隐藏 FE 只适用于 P1、P5。隐藏组复用对应显示组的第一份配方和前缀，后续请求只看前序配方。重排固定真实候选池与历史请求，补算缺失的 FE 和终局。筛选的模拟部署成本与实际补算 FE 分开列出。共同 ID300 承担筛选与诊断两种用途，汇报时标明。
 
-中断后重复同一命令和输出目录。已完成的候选、参考场、检查点和 API 回执可复用。上一发布版 `bc37691` 的运行目录在模型、轮数和数据一致时可直接续跑。更早的 `107cf00` 的 `screen` 缓存也可复用。已经克隆分支的设备，在仓库中执行 `git pull --ff-only`，再按上面的新版命令从原 `--out` 继续。命令中的 `--rounds` 若曾显式设置，续跑时使用同一个值。切换模型或实验参数时使用新正式目录。失败教师请求需要重开时可加 `--retry-teacher`。
+中断后重复同一命令和输出目录。已完成的候选、参考场、检查点和 API 回执可复用。上一发布版 `d58189a` 和 `bc37691` 的运行目录在模型、轮数和数据一致时可直接续跑。更早的 `107cf00` 的 `screen` 缓存也可复用。已经克隆分支的设备，在仓库中执行 `git pull --ff-only`，再按上面的新版命令从原 `--out` 继续。命令中的 `--rounds` 若曾显式设置，续跑时使用同一个值。切换模型或实验参数时使用新正式目录。失败教师请求需要重开时可加 `--retry-teacher`。
 
 ### ID300 数值缓存
 
@@ -100,15 +100,17 @@ P2 赢家执行 Skill 和参考菜单对照。P3、P4 的方案在任何 FE 反�
 
 ### CPU 和 API 并行
 
-默认探测系统可用 CPU 配额，按可用逻辑 CPU 开 FE 进程，Windows 进程池上限为 61。工况线程默认至少 8，通常是 CPU 进程数的 2 倍。数值库每个进程使用一个 BLAS 线程，避免嵌套争抢 CPU。P1–P5 顺序运行，同协议内不同工况并行，单题的顺序反馈始终按因果顺序执行。
+默认探测系统可用 CPU 配额，按可用逻辑 CPU 开 FE 进程，Windows 进程池上限为 61。工况线程默认至少 8，通常是 CPU 进程数的 2 倍。数值库每个进程使用一个 BLAS 线程。
 
-例如另一台设备可用 32 个逻辑 CPU，可指定：
+`screen --setting-workers 2` 同时运行两个 F1/F2 × P1–P5 设置，参数也可取 3 或 4，默认 1。设置按 P1/F1、P1/F2、P2/F1、P2/F2 的顺序入队，先完成的设置先写入汇总。各设置共用同一 FE 进程池、API 限速器和已生成的参考场。单题的顺序反馈以及同一设置内的蒸馏、Valid100 验收和冻结仍按原流程执行。十组都结束后才选赢家。
+
+另一台设备有 32 个可用逻辑 CPU 时，例如先跑两个设置：
 
 ~~~bash
-python matrix.py all --out runs/formal --env-file .env.zj --cpu-workers 32 --case-workers 64 --teacher-workers 8 --api-interval 1
+python matrix.py screen --out runs/formal --env-file .env.zj --setting-workers 2 --cpu-workers 32 --case-workers 64 --teacher-workers 8 --api-interval 1
 ~~~
 
-若内存或 API 限制成为瓶颈，调整对应并行度或 API 请求间隔，保留原输出目录可续跑。
+`--case-workers` 与 `--teacher-workers` 是共享的工况和教师线程预算，筛选会按并行设置数平分。上例每个设置最多 32 个工况线程和 4 个教师线程。改为 `--setting-workers 4` 时，各为 16 和 2。FE 进程仍合计 32 个，`--api-interval` 仍限制整次运行的请求启动频率。实际加速取决于 FE 利用率、API 响应和配额。使用一个命令管理同一 `--out` 的并行任务；中断后可在原目录换并行度续跑。给 `all` 传同一参数时，它只并行其中的 `screen` 阶段。
 
 ## 5. 包内数据、文件与输出
 

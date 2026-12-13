@@ -1,4 +1,5 @@
 """Produce training trajectories and run the six matched evaluation arms."""
+from contextlib import nullcontext
 from pathlib import Path
 from shutil import copytree
 from statistics import mean
@@ -268,7 +269,7 @@ def evaluate_uniform(row, data, case, cap):
 def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
                   variants=None, case=None, numerical=None, model_id=MODEL, selection_step=PREFIX,
                   policy=None, extended=False, reference_case=None, seed_result=None,
-                  skill_slots=None):
+                  skill_slots=None, reference_lock=None):
     case = case or out/'cases'/row['source_task_id']
     variants = variants or {}
     results = [case/arm/'result.json' for arm in arms]
@@ -289,7 +290,8 @@ def evaluate_case(row, data, out, api, prompts, cap, arms, skill=None, *,
         if all(f.is_file() for f in results):
             return [read(f) for f in results]
     try:
-        reference, model, fields = choices(row,data,case,numerical,extended,reference_case)
+        with reference_lock if reference_lock is not None else nullcontext():
+            reference, model, fields = choices(row,data,case,numerical,extended,reference_case)
     except NUMERICAL_ERRORS as exc:
         for arm,f in zip(arms,results):
             if not f.is_file():
