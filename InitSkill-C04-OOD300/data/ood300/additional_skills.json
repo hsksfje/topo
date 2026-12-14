@@ -1,0 +1,16 @@
+{
+  "c04_examples": {
+    "file": "Skill_examples.json",
+    "id300_name": "分组统计＋代表例",
+    "id300_mean_capped_steps": 193.78,
+    "source": "c04_all_outputs_20261214.zip/formal/teacher/teacher_examples/Skill.json",
+    "minimum_evidence_entries": 1
+  },
+  "c04_repeat1": {
+    "file": "Skill_repeat1.json",
+    "id300_name": "第 1 次独立复跑",
+    "id300_mean_capped_steps": 194.89,
+    "source": "c04_repeat3_20261214/run_01/Skill.json",
+    "minimum_evidence_entries": 2
+  }
+}

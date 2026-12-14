@@ -1,4 +1,4 @@
-"""Run the four remaining OOD300 methods using the first frozen C04 Skill."""
+"""Evaluate fixed methods and frozen C04 Skills on the original OOD300 split."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 import csv
@@ -25,11 +25,14 @@ from skill_experiment import load_skill
 
 BUNDLE = ROOT / 'data' / 'ood300'
 SKILL_SHA256 = '6dce2c4687c7d0b86e015456707106fc65c25b6a5d0538e39136622f40a66364'
-METHODS = {'coarse30': 'COARSE30', 'equal_mean': '等权融合',
-           'llm_fe': 'LLM＋FE', 'c04': 'C04'}
+MAIN_METHODS = {'coarse30': 'COARSE30', 'equal_mean': '等权融合',
+                'llm_fe': 'LLM＋FE', 'c04': 'C04'}
+ADDITIONAL_SKILLS = {'c04_examples': 'C04 分组统计＋代表例',
+                     'c04_repeat1': 'C04 第 1 次独立复跑'}
+METHODS = {**MAIN_METHODS, **ADDITIONAL_SKILLS}
 DISPLAY = ('Uniform', 'Ulu PCA＋NN', 'Wang PCA＋NN', 'Yu CNN',
            'Meta-neural', 'Early Trajectories', *METHODS.values())
-LLM_METHODS = ('llm_fe', 'c04')
+LLM_METHODS = ('llm_fe', 'c04', *ADDITIONAL_SKILLS)
 
 
 def verify_bundle():
@@ -65,7 +68,33 @@ def verify_bundle():
         for values in baselines.values()
     ):
         raise ValueError('OOD benchmark coverage mismatch')
-    return manifest, files, baselines, load_skill(BUNDLE / 'Skill.json')
+    skills = {'c04': load_skill(BUNDLE / 'Skill.json')}
+    additional = read(BUNDLE / 'additional_skills.json')
+    if set(additional) != set(ADDITIONAL_SKILLS):
+        raise ValueError('Expected the two selected frozen C04 Skills')
+    for method, item in additional.items():
+        filename = item['file']
+        if Path(filename).name != filename or filename not in meta['sha256']:
+            raise ValueError(f'Frozen variant is missing a bundle digest: {method}')
+        file = BUNDLE / filename
+        if method == 'c04_examples':
+            # This archived ablation cites one evidence group per slot.
+            # Its three matching conditions and online guidance must match C04.
+            skill = read(file)
+            original = skills['c04']
+            conditions = ('feature', 'op', 'threshold')
+            if (skill['guidance'] != original['guidance']
+                    or len(skill['rules']) != len(original['rules'])
+                    or any(tuple(rule[key] for key in conditions) != tuple(base[key] for key in conditions)
+                           or len(rule['evidence']) != 1
+                           or not rule['evidence'][0]
+                           or not isinstance(rule['advice'], str) or not rule['advice'].strip()
+                           for rule, base in zip(skill['rules'], original['rules']))):
+                raise ValueError('Unexpected rules in the archived grouping and examples Skill')
+            skills[method] = skill
+        else:
+            skills[method] = load_skill(file)
+    return manifest, files, baselines, skills
 
 
 def unpack_ood(target, files):
@@ -109,7 +138,7 @@ def run_coarse(row, data, case, cap):
                       winner_FE=solved['total_FE']))
 
 
-def run_case(row, *, data, out, methods, cpu, api, slots, skill, cap):
+def run_case(row, *, data, out, methods, cpu, api, slots, skills, cap):
     case = out / 'cases' / row['source_task_id']
     if 'coarse30' in methods:
         cpu.submit(run_coarse, row, data, case, cap).result()
@@ -118,7 +147,7 @@ def run_case(row, *, data, out, methods, cpu, api, slots, skill, cap):
     for method in LLM_METHODS:
         if method in methods:
             compare_arms(row, data, out, ('feedback',), cpu, api, slots, cap,
-                         skill if method == 'c04' else None, variant=method)
+                         skills.get(method), variant=method)
 
 
 def capped(row, cap):
@@ -211,7 +240,7 @@ def write_report(out, tasks, baselines, cap, smoke):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('verify', 'smoke', 'run', 'report'))
-    parser.add_argument('--methods', choices=('all', 'fixed', *METHODS), default='all')
+    parser.add_argument('--methods', choices=('all', 'fixed', 'skills', *METHODS), default='all')
     parser.add_argument('--out', type=Path)
     parser.add_argument('--env-file', type=Path, default=ROOT / '.env.zj')
     parser.add_argument('--workers', type=int, default=workers_available())
@@ -222,16 +251,17 @@ def main():
     if (min(args.workers, args.api_workers) < 1 or not isfinite(args.api_interval)
             or args.api_interval < 0 or (os.name == 'nt' and args.workers > 61)):
         parser.error('Invalid worker counts or API interval (Windows CPU maximum: 61)')
-    tasks, files, baselines, skill = verify_bundle()
+    tasks, files, baselines, skills = verify_bundle()
     if args.command == 'verify':
-        print(f'Verified {len(tasks)} OOD300 cases and original Skill {SKILL_SHA256}')
+        print(f'Verified {len(tasks)} OOD300 cases and {len(skills)} frozen C04 Skills')
         return
     smoke = args.command == 'smoke'
     cap = 35 if smoke else CAP
     target = (args.out or ROOT / 'runs' / ('ood_smoke' if smoke else 'ood300')).resolve()
     selected = tasks[:args.limit or (2 if smoke else len(tasks))]
-    methods = tuple(METHODS) if args.methods == 'all' else (
-        ('coarse30', 'equal_mean') if args.methods == 'fixed' else (args.methods,))
+    presets = {'all': tuple(MAIN_METHODS), 'fixed': ('coarse30', 'equal_mean'),
+               'skills': tuple(ADDITIONAL_SKILLS)}
+    methods = presets.get(args.methods, (args.methods,))
     target.mkdir(parents=True, exist_ok=True)
     with (target / 'RUN.lock').open('a+') as lock:
         flock(lock, LOCK_EX | LOCK_NB)
@@ -256,7 +286,7 @@ def main():
         try:
             with ProcessPoolExecutor(max_workers=args.workers, mp_context=multiprocessing.get_context('spawn')) as cpu:
                 run = partial(run_case, data=data, out=target, methods=methods, cpu=cpu, api=api,
-                              slots=Semaphore(args.api_workers), skill=skill, cap=cap)
+                              slots=Semaphore(args.api_workers), skills=skills, cap=cap)
                 threads = args.workers + (2 * args.api_workers if needs_api else 0)
                 with ThreadPoolExecutor(max_workers=min(len(selected), threads)) as pool:
                     pending = {pool.submit(run, row): row['task_key'] for row in selected}

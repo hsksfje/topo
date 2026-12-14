@@ -60,3 +60,23 @@ python3.11 -m venv .venv
 | `run_id300.py`、`provider.py`、`fusion.py` | 复用 C04 的三轮候选、真实 FE 反馈、模型请求与配方渲染 |
 | `numerics.py`、`run_fixed_controls.py`、`src/` | 同题参考准备、等权融合、FE/OC 与检查点 |
 | `data/ood300/` | 300 道工况、已复算的六组基准、最早冻结的 C04 Skill 与校验清单 |
+
+## 两份追加 Skill 的 OOD300 对比
+
+| 参数 | 冻结文件 | ID300 平均封顶步数 |
+| --- | --- | ---: |
+| `c04_examples` | `data/ood300/Skill_examples.json`，分组统计＋代表例消融版 | 193.78 |
+| `c04_repeat1` | `data/ood300/Skill_repeat1.json`，第 1 次独立复跑版 | 194.89 |
+
+两份 Skill 均直接读取其归档文件。每份 Skill 各自生成三份 OOD 初态，沿用先保留参考、看 30 步反馈后融合、再看反馈后探索的流程。各自按 C30 选优并续跑。两组使用相同的 OOD300 工况、参考准备流程和 Uniform 配对口径。
+
+在已下载的仓库内切换到 `c04-ablation` 并更新，然后进入运行包目录。Windows PowerShell 中运行以下命令，使用本机实际的 `.env.zj` 路径。
+
+```powershell
+git pull --ff-only
+cd InitSkill-C04-OOD300
+.\.venv\Scripts\python.exe run_ood300.py verify
+.\.venv\Scripts\python.exe run_ood300.py run --methods skills --out C:\ood-skills --env-file .\.env.zj
+```
+
+Linux 使用 `.venv/bin/python`，并把 `--out` 换成 `runs/ood-skills`。如果还未创建虚拟环境，先按上文安装依赖。首次使用这版代码时选一个新输出目录，续跑这两组时保留同一个目录。只想运行其中一组时，改用表中的单组参数。两组跑完后在同一份 `OOD300_COMPARISON.md` 里对比。
