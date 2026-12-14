@@ -1,0 +1,9 @@
+{
+  "model_sha256": "2a8e7dc2ad8413a725ecb26e61389e67c3207b6fa5bc9de0f4fc8281cda1b641",
+  "config_sha256": "630c457c6c094e24fac692a887b0129b1fc4cd7b013c248f438273062b52ef31",
+  "FE": 202100,
+  "best_validation_loss": 0.10588742700855412,
+  "smoke_only": false,
+  "seed": 42,
+  "upstream_commit": "b30ccbfdb7f9648e63cc087e2e41091a383d1887"
+}

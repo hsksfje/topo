@@ -1,0 +1,8 @@
+{
+  "model_sha256": "6d85e62036ebebda0945e2d3943e91d913e57346685d716a5cbb65852de7620c",
+  "config_sha256": "00b06cff85684bd800718c8b4de262244e0d726f3ef532f3f326898c548305a5",
+  "best_validation_MAE": 0.30057881474494935,
+  "adaptation": true,
+  "seed": 42,
+  "health_report_sha256": "582a95a91feeb3c2dfae8f3bcfb397433b408c35943ba621217e0698794dab1e"
+}

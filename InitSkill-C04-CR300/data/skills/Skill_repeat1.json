@@ -1,0 +1,48 @@
+{
+  "name": "trajectory_distilled_api_v1",
+  "evidence_cases": 800,
+  "development_audit_cases": 200,
+  "source": "/public/home/cairn/topo/InitSkill-Research/standalone/InitSkill-TrajectorySkill/data/historical_train.zip",
+  "guidance": {
+    "single": "为当前工况提交唯一一个可直接进入OC的融合初态。依据matched_skill_rules选择宽区融合或保留主骨架后局部继承，优先保住载荷到支承的连续路径。可用COARSE30_MPC为底，按工况从其他参考补足载荷接入、次支路或汇合区；也可选更适合当前工况的可用参考。按所见缺陷做有目的的中幅改动，不为展示多样性而改动。当前没有试算或FE反馈，只用reference_fields中的方法；确实看不出可靠的编辑才保留原参考。",
+    "blind": "按三个不同角色输出恰好三个候选，三者均从第0步开始。候选1保留一个可用固定参考作为安全候选，若COARSE30_MPC存在则用它作base并令regions、links、patches为空；否则保留PG1或当题另一条已有主路径的参考。候选2跨参考融合：依照matched_skill_rules决定用宽区混合还是局部继承，保持至少一条连续的载荷到支承路径。候选3探索不同的连通方式或参考分配，优先从COARSE30_MPC的骨架出发用medium，针对不同汇合点或缺支路做改动；与候选2至少有一处实质传力差别。只使用reference_fields里的名称。避免仅通过同一方案整体放大delta来制造差别。",
+    "first": "这是反馈线的安全候选。若COARSE30_MPC可用，保留其原初态，设置base为COARSE30_MPC，regions、links、patches为空。若不可用，保留PG1或当题另一条已形成主路径的可用参考。后续两轮将用于融合和探索。",
+    "revision_2": "这是反馈线的第二个候选。保留安全候选的主要传力带，按matched_skill_rules生成跨参考融合布局。若前一条有有效FE，在密度与能量摘要中找一处载荷接入或支承汇合的瓶颈做具体改进；若前一条无有效FE，从另一个可用参考或不同区域混合生成初态。保留已连通的主承载带，新方案与已提出候选需有实际差异。只用reference_fields，30步状态仅用于诊断。",
+    "revision_3": "这是第三个候选。结合前两条可用的FE前缀，优先针对一个尚未解决的支路、汇合区或参考分区提出不同的传力方案。两条前缀很接近时也保留结构差异，避免求同；两条都无有效前缀时，从可用固定参考构造独立的中幅度方案。默认medium，避免整图重排和单纯增大所有补丁。继续从第0步配方开始。"
+  },
+  "rules": [
+    {
+      "feature": "reference_disagreement",
+      "op": "<",
+      "threshold": 0.25,
+      "advice": "参考分歧<0.25时，取均值场为底，仅在载荷接入、支承座、顶弦与主斜撑处局部继承COARSE30_MPC的高密度带；腹板低应力区做中等权重融合，不全域搬移。若同时体积分数≤0.15，优先保护主骨架，先小步验证。",
+      "evidence": [
+        "train/problem_003979",
+        "train/problem_015190",
+        "train/problem_007620"
+      ]
+    },
+    {
+      "feature": "reference_disagreement",
+      "op": ">=",
+      "threshold": 0.25,
+      "advice": "参考分歧≥0.25时，不做全域融合；保留当前主骨架与可闭合传力路径（顶弦、主斜撑、支承竖杆、底弦），将另一参考只在载荷/支承邻域写成局部继承试验；试后FE不降或增益不稳即回退。若同时低体积，按低体积保护优先。",
+      "evidence": [
+        "train/problem_013393",
+        "train/problem_023310",
+        "train/problem_017047"
+      ]
+    },
+    {
+      "feature": "volume_fraction",
+      "op": "<=",
+      "threshold": 0.15,
+      "advice": "体积分数≤0.15时，应力轨迹只作短程连接和节点平滑候选，权重限20%–30%且仅限载荷-支承带；必须保护主承力骨架、支座连接和闭合斜撑，避免大面积按轨迹增材，先局部试改，FE不降即回退。",
+      "evidence": [
+        "train/problem_020368",
+        "train/problem_020131",
+        "train/problem_009080"
+      ]
+    }
+  ]
+}

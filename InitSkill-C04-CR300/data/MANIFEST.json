@@ -1,0 +1,61 @@
+{
+  "cohort": "original META64 test_cr300, 256x256",
+  "models": {
+    "ulu": {
+      "folder": "data/weights/models/ulu",
+      "sha256": "d72366d8797acfa71b3d266918406961ed0674c1cd0abb39f6ddfacb2aa7dec2",
+      "source": "new_package/results_id_ood/models/ulu",
+      "reference_id300": "d72366d8797acfa71b3d266918406961ed0674c1cd0abb39f6ddfacb2aa7dec2"
+    },
+    "wang": {
+      "folder": "data/weights/models/wang",
+      "sha256": "9699f288ea237497f0b9d8f8f0ad6d8ac8de2234dde23b5ce3ada8b57ec7e05b",
+      "source": "new_package/results_id_ood/models/wang",
+      "reference_id300": "9699f288ea237497f0b9d8f8f0ad6d8ac8de2234dde23b5ce3ada8b57ec7e05b"
+    },
+    "cnn": {
+      "folder": "data/weights/models/cnn",
+      "sha256": "6d85e62036ebebda0945e2d3943e91d913e57346685d716a5cbb65852de7620c",
+      "source": "new_package/results_id_ood/models/cnn",
+      "reference_id300": "6d85e62036ebebda0945e2d3943e91d913e57346685d716a5cbb65852de7620c"
+    },
+    "meta": {
+      "folder": "data/weights/models/meta_native",
+      "sha256": "7df9a1149972e4eee9334479cc1c1be9a96eb467565032387d7b28b15930338f",
+      "source": "new_package/results_id_ood/models/meta_native",
+      "reference_id300": "7df9a1149972e4eee9334479cc1c1be9a96eb467565032387d7b28b15930338f"
+    },
+    "early": {
+      "folder": "data/weights/early_trajectories/models/meta_native",
+      "sha256": "2a8e7dc2ad8413a725ecb26e61389e67c3207b6fa5bc9de0f4fc8281cda1b641",
+      "source": "old_experiment/results/early_trajectories/models/meta_native",
+      "reference_id300": "2a8e7dc2ad8413a725ecb26e61389e67c3207b6fa5bc9de0f4fc8281cda1b641"
+    }
+  },
+  "sha256": {
+    "data/cr300.zip": "84b41ed88364d9ea0ef8d52882596a73512a20f32e0133b697042a8da60a9d62",
+    "data/skills/FROZEN.json": "d1c43f1cae9b456192d84e1bf37079f22044690135d75b5a3c108307d956e774",
+    "data/skills/Skill.json": "6dce2c4687c7d0b86e015456707106fc65c25b6a5d0538e39136622f40a66364",
+    "data/skills/Skill_examples.json": "6703a7dda705979baf0c857b4227043d34818921b2369f21cc9a3d56a437716f",
+    "data/skills/Skill_repeat1.json": "3c4b1c18cee48340445e7c29b8256179898bff189b6a0bef88d935c39c701d62",
+    "data/skills/additional_skills.json": "1dbfbcb7f251cb4344a57eb2852269e266927449b824ce57eca4548d77e7f202",
+    "data/test_cr300.jsonl": "df659a95b13a849d95315f935da9c8d867ed035b2f1cfaad5ff6aef96488f957",
+    "data/weights/early_trajectories/models/meta_native/config.json": "630c457c6c094e24fac692a887b0129b1fc4cd7b013c248f438273062b52ef31",
+    "data/weights/early_trajectories/models/meta_native/frozen.json": "1be2d8c88915e18deee625c83164f572497184792e8660def7ec9143b7ee09e2",
+    "data/weights/early_trajectories/models/meta_native/learned.eqx": "2a8e7dc2ad8413a725ecb26e61389e67c3207b6fa5bc9de0f4fc8281cda1b641",
+    "data/weights/models/cnn/best.pt": "6d85e62036ebebda0945e2d3943e91d913e57346685d716a5cbb65852de7620c",
+    "data/weights/models/cnn/config.json": "00b06cff85684bd800718c8b4de262244e0d726f3ef532f3f326898c548305a5",
+    "data/weights/models/cnn/frozen.json": "1b5ccb545cc34b7e39c456087f34bbf8a171b83fe9592265e0baca2c087cae63",
+    "data/weights/models/meta_native/config.json": "9ef84948be0c1f8751ea65c5b1b27bc7531822ffbcdc0149274a502e12fad79c",
+    "data/weights/models/meta_native/frozen.json": "97e828151d1ea9976060c7622fab761341afca899dc2c590cfead249da90faad",
+    "data/weights/models/meta_native/learned.eqx": "7df9a1149972e4eee9334479cc1c1be9a96eb467565032387d7b28b15930338f",
+    "data/weights/models/ulu/best.pt": "d72366d8797acfa71b3d266918406961ed0674c1cd0abb39f6ddfacb2aa7dec2",
+    "data/weights/models/ulu/config.json": "1ff421e6531600c512573e6d4d239b28fc88828d5fabef09a6fc57016b4d859f",
+    "data/weights/models/ulu/frozen.json": "69e3395087ac231e354cee32f87a791b395ccc66791d4ac3ee9097e86a595c0f",
+    "data/weights/models/ulu/pca.npz": "de9210b8365e45dee5849d7aac0507e44f1a1f1d667b7afee40a72a55ab922b0",
+    "data/weights/models/wang/best.pt": "9699f288ea237497f0b9d8f8f0ad6d8ac8de2234dde23b5ce3ada8b57ec7e05b",
+    "data/weights/models/wang/config.json": "730a82407abe6a69b67df6b1445a8542a8567e9b20d3b1cc2657e9154af4a589",
+    "data/weights/models/wang/frozen.json": "9270797479d53a46f0a895a5440227dff5b4307aa31639116d4f53ac2b13730c",
+    "data/weights/models/wang/pca.npz": "8e2efa7b6b78828820fd4a58ee24b6933682cedb84c24e2930d7ab735525bf4f"
+  }
+}

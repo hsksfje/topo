@@ -1,0 +1,2 @@
+# Keep archived data byte-for-byte, including original line endings.
+data/** -text whitespace=cr-at-eol

@@ -1,0 +1,8 @@
+{
+  "model_sha256": "d72366d8797acfa71b3d266918406961ed0674c1cd0abb39f6ddfacb2aa7dec2",
+  "pca_sha256": "de9210b8365e45dee5849d7aac0507e44f1a1f1d667b7afee40a72a55ab922b0",
+  "config_sha256": "1ff421e6531600c512573e6d4d239b28fc88828d5fabef09a6fc57016b4d859f",
+  "best_validation_MSE": 0.9981711734756169,
+  "python_only": true,
+  "health_report_sha256": "1a1ac53edbd363a4f8b36f41ab2907c68bed506b1805b17c7d582d5cb00c806f"
+}

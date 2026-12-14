@@ -1,0 +1,8 @@
+{
+  "skill_sha256": "6dce2c4687c7d0b86e015456707106fc65c25b6a5d0538e39136622f40a66364",
+  "model": "deepseek-v4-1-flash-261017",
+  "reasoning": "low",
+  "teacher_prompt_sha256": "92e6599b61f8e7c421974a434211d33ef126a819c5b69c4ac9beb8a0883791ed",
+  "fixed_guidance_sha256": "ff12745861c2bd79cf7bda6517a2fca3831c2de9fbe352fa0658e7aadb1173bd",
+  "dev_audit_sha256": "bdf55942a365a73c616d5b4a5c02f39f7ce46acc3d5cd230b204523a7aa1f6ad"
+}
