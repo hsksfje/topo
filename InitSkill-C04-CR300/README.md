@@ -83,3 +83,7 @@ python3.11 -m venv .venv-native
 | `data/cr300.zip`、`data/test_cr300.jsonl` | 300 道原始工况与逐文件校验 |
 | `data/weights/` | 对应先前基准实验的五组冻结模型 |
 | `data/skills/` | 三份原始 C04 Skill |
+
+## 单独补跑 PG1 与 COARSE80
+
+可在原 ID300、OOD300、CR300 三套工况上统一并行运行纯数值对照。运行包包含校验后的历史结果和两套 64×64 工况。[PG1 与 COARSE80 下载和运行指南](PG1_COARSE80_运行指南.md)
