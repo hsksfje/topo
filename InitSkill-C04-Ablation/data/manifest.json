@@ -1,0 +1,8 @@
+{
+  "cases": 300,
+  "physical_assets": 900,
+  "source": "META64 v3 test_id300",
+  "source_manifest_sha256": "9cf560978c9b095d38e951031d5fca75af9cc83dadc545bdfd48f289c91c271a",
+  "manifest_sha256": "7e54dd24d84ca1a9f92aea412cc2bcf4f76c96a30c7a25ad31a3cc1df45cf1e4",
+  "physical_zip_sha256": "73b904ee652a060934eda97ee5f116e61a78b696ee5a2a26392da795d6972374"
+}

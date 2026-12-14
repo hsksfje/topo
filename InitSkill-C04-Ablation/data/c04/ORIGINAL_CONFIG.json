@@ -1,0 +1,24 @@
+{
+  "data": {
+    "cases": 300,
+    "physical_assets": 900,
+    "source": "META64 v3 test_id300",
+    "source_manifest_sha256": "9cf560978c9b095d38e951031d5fca75af9cc83dadc545bdfd48f289c91c271a",
+    "manifest_sha256": "7e54dd24d84ca1a9f92aea412cc2bcf4f76c96a30c7a25ad31a3cc1df45cf1e4",
+    "physical_zip_sha256": "73b904ee652a060934eda97ee5f116e61a78b696ee5a2a26392da795d6972374"
+  },
+  "model": "deepseek-v4-1-flash-261017",
+  "reasoning": "low",
+  "cap": 500,
+  "prefix": 30,
+  "selector": "minimum_valid_C30_then_index",
+  "code": {
+    "run_id300.py": "ceafc556ee3d91e1df5622f3daaeaa0895f1061fab74de8e6bffb056077b0783",
+    "numerics.py": "e3683ffa4d6e530b3629f835fe70de4b683db7aa2c1691eda1f81871c1a02a7f",
+    "provider.py": "93a2f78c25ed8b8ff294785e02dc4410d66ac8042b371e8aeb5ae7e4b9dc0d97",
+    "fusion.py": "2f1be6877d3af3e6db94b3ef5dfaaeee914c0d92cddf776daef0f5fa09e0e020",
+    "skill_experiment.py": "af770313f13b162fdfbfead252c744b2fd593eb64a444dc30291d1f25a603653"
+  },
+  "frozen_skill_sha256": "6dce2c4687c7d0b86e015456707106fc65c25b6a5d0538e39136622f40a66364",
+  "historical_no_skill_sha256": "1ccf69238b2c5db0fbbfb73a8d6bfce75ea945bb4f9b6002af1041ea0bc99800"
+}

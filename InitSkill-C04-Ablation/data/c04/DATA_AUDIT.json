@@ -1,0 +1,182 @@
+{
+  "aggregates": {
+    "evidence": {
+      "mean_coarse": {
+        "pairs": 800,
+        "cases": 800,
+        "mean_gain_pct": 0.15108139093361322,
+        "mean_eqfe_delta": -12.638749999999998,
+        "above_1_pct": 26,
+        "below_minus_1_pct": 0
+      },
+      "mean_coarse80": {
+        "pairs": 800,
+        "cases": 800,
+        "mean_gain_pct": 0.07946538546110683,
+        "mean_eqfe_delta": -9.456593646501918,
+        "above_1_pct": 23,
+        "below_minus_1_pct": 5
+      },
+      "mean_rule": {
+        "pairs": 800,
+        "cases": 800,
+        "mean_gain_pct": 0.13526968660508878,
+        "mean_eqfe_delta": -18.91125,
+        "above_1_pct": 26,
+        "below_minus_1_pct": 6
+      },
+      "near": {
+        "pairs": 318,
+        "cases": 318,
+        "mean_gain_pct": 0.3180463250675186,
+        "mean_eqfe_delta": -13.323899371069182,
+        "above_1_pct": 23,
+        "below_minus_1_pct": 0
+      },
+      "far": {
+        "pairs": 482,
+        "cases": 482,
+        "mean_gain_pct": 0.04092610243863001,
+        "mean_eqfe_delta": -12.186721991701244,
+        "above_1_pct": 3,
+        "below_minus_1_pct": 0
+      },
+      "low_volume": {
+        "pairs": 100,
+        "cases": 100,
+        "mean_gain_pct": -1.388878480825095,
+        "mean_eqfe_delta": 11.317736939168809,
+        "above_1_pct": 21,
+        "below_minus_1_pct": 34
+      },
+      "generated_mean": {
+        "pairs": 1354,
+        "cases": 677,
+        "mean_gain_pct": -0.32834245480734703,
+        "mean_eqfe_delta": 45.049483013293944,
+        "above_1_pct": 93,
+        "below_minus_1_pct": 122
+      },
+      "coarse_medium": {
+        "pairs": 362,
+        "cases": 362,
+        "mean_gain_pct": 0.0604966400496468,
+        "mean_eqfe_delta": 4.723756906077348,
+        "above_1_pct": 7,
+        "below_minus_1_pct": 2
+      },
+      "coarse_medium_mean": {
+        "pairs": 362,
+        "cases": 362,
+        "mean_gain_pct": -0.06713418100232997,
+        "mean_eqfe_delta": 18.104972375690608,
+        "above_1_pct": 3,
+        "below_minus_1_pct": 9
+      },
+      "large_edit": {
+        "pairs": 306,
+        "cases": 306,
+        "mean_gain_pct": -0.6392399875992386,
+        "mean_eqfe_delta": 17.45506650034447,
+        "above_1_pct": 48,
+        "below_minus_1_pct": 42
+      }
+    },
+    "dev": {
+      "mean_coarse": {
+        "pairs": 200,
+        "cases": 200,
+        "mean_gain_pct": 0.14372654193714618,
+        "mean_eqfe_delta": -7.57,
+        "above_1_pct": 8,
+        "below_minus_1_pct": 1
+      },
+      "mean_coarse80": {
+        "pairs": 200,
+        "cases": 200,
+        "mean_gain_pct": 0.08270465015570028,
+        "mean_eqfe_delta": -9.587843646501918,
+        "above_1_pct": 7,
+        "below_minus_1_pct": 2
+      },
+      "mean_rule": {
+        "pairs": 200,
+        "cases": 200,
+        "mean_gain_pct": 0.10571889647828042,
+        "mean_eqfe_delta": -17.814999999999998,
+        "above_1_pct": 6,
+        "below_minus_1_pct": 2
+      },
+      "near": {
+        "pairs": 66,
+        "cases": 66,
+        "mean_gain_pct": 0.26148660073824365,
+        "mean_eqfe_delta": -8.454545454545455,
+        "above_1_pct": 5,
+        "below_minus_1_pct": 1
+      },
+      "far": {
+        "pairs": 134,
+        "cases": 134,
+        "mean_gain_pct": 0.08572531894556085,
+        "mean_eqfe_delta": -7.134328358208954,
+        "above_1_pct": 3,
+        "below_minus_1_pct": 0
+      },
+      "low_volume": {
+        "pairs": 24,
+        "cases": 24,
+        "mean_gain_pct": -2.7473787797892104,
+        "mean_eqfe_delta": 56.5477369391688,
+        "above_1_pct": 4,
+        "below_minus_1_pct": 12
+      },
+      "generated_mean": {
+        "pairs": 326,
+        "cases": 163,
+        "mean_gain_pct": -0.7300205324750081,
+        "mean_eqfe_delta": 41.190184049079754,
+        "above_1_pct": 21,
+        "below_minus_1_pct": 37
+      },
+      "coarse_medium": {
+        "pairs": 76,
+        "cases": 76,
+        "mean_gain_pct": 0.1813662784489952,
+        "mean_eqfe_delta": -1.9605263157894748,
+        "above_1_pct": 3,
+        "below_minus_1_pct": 0
+      },
+      "coarse_medium_mean": {
+        "pairs": 76,
+        "cases": 76,
+        "mean_gain_pct": -0.00833056117179379,
+        "mean_eqfe_delta": -0.3947368421052643,
+        "above_1_pct": 1,
+        "below_minus_1_pct": 2
+      },
+      "large_edit": {
+        "pairs": 85,
+        "cases": 85,
+        "mean_gain_pct": -0.6412855955993118,
+        "mean_eqfe_delta": 1.6672934379300366,
+        "above_1_pct": 11,
+        "below_minus_1_pct": 12
+      }
+    }
+  },
+  "checks": {
+    "evidence": {
+      "near_more_useful_than_far": true,
+      "low_volume_stress_worse": true,
+      "moderate_coarse_gain": true,
+      "excessive_edit_loss": true
+    },
+    "dev": {
+      "near_more_useful_than_far": true,
+      "low_volume_stress_worse": true,
+      "moderate_coarse_gain": true,
+      "excessive_edit_loss": true
+    }
+  }
+}

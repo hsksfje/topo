@@ -1,0 +1,48 @@
+{
+  "name": "trajectory_distilled_api_v1",
+  "evidence_cases": 800,
+  "development_audit_cases": 200,
+  "source": "Train1000 historical archive (Evidence800/Dev200)",
+  "guidance": {
+    "single": "为当前工况提交唯一一个可直接进入OC的融合初态。依据matched_skill_rules选择宽区融合或保留主骨架后局部继承，优先保住载荷到支承的连续路径。可用COARSE30_MPC为底，按工况从其他参考补足载荷接入、次支路或汇合区；也可选更适合当前工况的可用参考。按所见缺陷做有目的的中幅改动，不为展示多样性而改动。当前没有试算或FE反馈，只用reference_fields中的方法；确实看不出可靠的编辑才保留原参考。",
+    "blind": "按三个不同角色输出恰好三个候选，三者均从第0步开始。候选1保留一个可用固定参考作为安全候选，若COARSE30_MPC存在则用它作base并令regions、links、patches为空；否则保留PG1或当题另一条已有主路径的参考。候选2跨参考融合：依照matched_skill_rules决定用宽区混合还是局部继承，保持至少一条连续的载荷到支承路径。候选3探索不同的连通方式或参考分配，优先从COARSE30_MPC的骨架出发用medium，针对不同汇合点或缺支路做改动；与候选2至少有一处实质传力差别。只使用reference_fields里的名称。避免仅通过同一方案整体放大delta来制造差别。",
+    "first": "这是反馈线的安全候选。若COARSE30_MPC可用，保留其原初态，设置base为COARSE30_MPC，regions、links、patches为空。若不可用，保留PG1或当题另一条已形成主路径的可用参考。后续两轮将用于融合和探索。",
+    "revision_2": "这是反馈线的第二个候选。保留安全候选的主要传力带，按matched_skill_rules生成跨参考融合布局。若前一条有有效FE，在密度与能量摘要中找一处载荷接入或支承汇合的瓶颈做具体改进；若前一条无有效FE，从另一个可用参考或不同区域混合生成初态。保留已连通的主承载带，新方案与已提出候选需有实际差异。只用reference_fields，30步状态仅用于诊断。",
+    "revision_3": "这是第三个候选。结合前两条可用的FE前缀，优先针对一个尚未解决的支路、汇合区或参考分区提出不同的传力方案。两条前缀很接近时也保留结构差异，避免求同；两条都无有效前缀时，从可用固定参考构造独立的中幅度方案。默认medium，避免整图重排和单纯增大所有补丁。继续从第0步配方开始。"
+  },
+  "rules": [
+    {
+      "feature": "reference_disagreement",
+      "op": "<",
+      "threshold": 0.25,
+      "advice": "参考较近时采用跨参考加权融合：以多参考共识区为主骨架，局部差异区按7:3混合并小步密度修正；保留载荷到支承的主传力带、接头和支承附近材料，不做全局重排。",
+      "evidence": [
+        "train/problem_007620",
+        "train/problem_003979",
+        "train/problem_003041"
+      ]
+    },
+    {
+      "feature": "reference_disagreement",
+      "op": ">=",
+      "threshold": 0.25,
+      "advice": "参考分歧大时不要全局融合；以可用主骨架或粗网格共识为主，仅将另一参考的高置信局部区作为可试候选小范围继承，先试替换并保留主传力路径、支座接头与连续弦杆。",
+      "evidence": [
+        "train/problem_017047",
+        "train/problem_023310",
+        "train/problem_013393"
+      ]
+    },
+    {
+      "feature": "volume_fraction",
+      "op": "<=",
+      "threshold": 0.15,
+      "advice": "低体积分数时优先保护主传力骨架、支座连接和受压弦杆；应力轨迹只可限用于载荷或支承附近的短传力带，先局部增材再削材，避免全局重排，并给体积下限留余量。",
+      "evidence": [
+        "train/problem_020368",
+        "train/problem_009080",
+        "train/problem_027190"
+      ]
+    }
+  ]
+}

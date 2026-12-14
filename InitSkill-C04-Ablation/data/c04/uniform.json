@@ -1,0 +1,2702 @@
+{
+  "problem_030005": {
+    "case": "test_id/problem_030005",
+    "status": "converged",
+    "stop_step": 301,
+    "C_cap": 91.01248414101741,
+    "C_at_501": 91.01248414101741,
+    "budget_converged": true,
+    "total_eqfe": 302.0
+  },
+  "problem_030006": {
+    "case": "test_id/problem_030006",
+    "status": "converged",
+    "stop_step": 200,
+    "C_cap": 20.15665686712587,
+    "C_at_501": 20.15665686712587,
+    "budget_converged": true,
+    "total_eqfe": 201.0
+  },
+  "problem_030012": {
+    "case": "test_id/problem_030012",
+    "status": "converged",
+    "stop_step": 131,
+    "C_cap": 55.82742077216626,
+    "C_at_501": 55.82742077216626,
+    "budget_converged": true,
+    "total_eqfe": 132.0
+  },
+  "problem_030013": {
+    "case": "test_id/problem_030013",
+    "status": "converged",
+    "stop_step": 323,
+    "C_cap": 15.43897966334017,
+    "C_at_501": 15.43897966334017,
+    "budget_converged": true,
+    "total_eqfe": 324.0
+  },
+  "problem_030022": {
+    "case": "test_id/problem_030022",
+    "status": "converged",
+    "stop_step": 285,
+    "C_cap": 61.264552512448915,
+    "C_at_501": 61.264552512448915,
+    "budget_converged": true,
+    "total_eqfe": 286.0
+  },
+  "problem_030023": {
+    "case": "test_id/problem_030023",
+    "status": "converged",
+    "stop_step": 211,
+    "C_cap": 83.11881766853199,
+    "C_at_501": 83.11881766853199,
+    "budget_converged": true,
+    "total_eqfe": 212.0
+  },
+  "problem_030026": {
+    "case": "test_id/problem_030026",
+    "status": "converged",
+    "stop_step": 232,
+    "C_cap": 19.632669672327857,
+    "C_at_501": 19.632669672327857,
+    "budget_converged": true,
+    "total_eqfe": 233.0
+  },
+  "problem_030028": {
+    "case": "test_id/problem_030028",
+    "status": "converged",
+    "stop_step": 308,
+    "C_cap": 112.97410544370476,
+    "C_at_501": 112.97410544370476,
+    "budget_converged": true,
+    "total_eqfe": 309.0
+  },
+  "problem_030029": {
+    "case": "test_id/problem_030029",
+    "status": "converged",
+    "stop_step": 108,
+    "C_cap": 12.423304540547994,
+    "C_at_501": 12.423304540547994,
+    "budget_converged": true,
+    "total_eqfe": 109.0
+  },
+  "problem_030030": {
+    "case": "test_id/problem_030030",
+    "status": "converged",
+    "stop_step": 71,
+    "C_cap": 11.136667866280543,
+    "C_at_501": 11.136667866280543,
+    "budget_converged": true,
+    "total_eqfe": 72.0
+  },
+  "problem_030032": {
+    "case": "test_id/problem_030032",
+    "status": "converged",
+    "stop_step": 299,
+    "C_cap": 149.73986756960355,
+    "C_at_501": 149.73986756960355,
+    "budget_converged": true,
+    "total_eqfe": 300.0
+  },
+  "problem_030033": {
+    "case": "test_id/problem_030033",
+    "status": "converged",
+    "stop_step": 335,
+    "C_cap": 26.18137250872619,
+    "C_at_501": 26.18137250872619,
+    "budget_converged": true,
+    "total_eqfe": 336.0
+  },
+  "problem_030034": {
+    "case": "test_id/problem_030034",
+    "status": "converged",
+    "stop_step": 190,
+    "C_cap": 16.467373751598167,
+    "C_at_501": 16.467373751598167,
+    "budget_converged": true,
+    "total_eqfe": 191.0
+  },
+  "problem_030039": {
+    "case": "test_id/problem_030039",
+    "status": "converged",
+    "stop_step": 198,
+    "C_cap": 57.42695937858328,
+    "C_at_501": 57.42695937858328,
+    "budget_converged": true,
+    "total_eqfe": 199.0
+  },
+  "problem_030045": {
+    "case": "test_id/problem_030045",
+    "status": "converged",
+    "stop_step": 85,
+    "C_cap": 1248.225116071795,
+    "C_at_501": 1248.225116071795,
+    "budget_converged": true,
+    "total_eqfe": 86.0
+  },
+  "problem_030051": {
+    "case": "test_id/problem_030051",
+    "status": "converged",
+    "stop_step": 316,
+    "C_cap": 72.09044806341853,
+    "C_at_501": 72.09044806341853,
+    "budget_converged": true,
+    "total_eqfe": 317.0
+  },
+  "problem_030052": {
+    "case": "test_id/problem_030052",
+    "status": "converged",
+    "stop_step": 372,
+    "C_cap": 120.73609012336698,
+    "C_at_501": 120.73609012336698,
+    "budget_converged": true,
+    "total_eqfe": 373.0
+  },
+  "problem_030053": {
+    "case": "test_id/problem_030053",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 8.091384958387668,
+    "C_at_501": 8.091384958387668,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030055": {
+    "case": "test_id/problem_030055",
+    "status": "converged",
+    "stop_step": 271,
+    "C_cap": 9.648142531520504,
+    "C_at_501": 9.648142531520504,
+    "budget_converged": true,
+    "total_eqfe": 272.0
+  },
+  "problem_030056": {
+    "case": "test_id/problem_030056",
+    "status": "converged",
+    "stop_step": 278,
+    "C_cap": 4.917482623056275,
+    "C_at_501": 4.917482623056275,
+    "budget_converged": true,
+    "total_eqfe": 279.0
+  },
+  "problem_030057": {
+    "case": "test_id/problem_030057",
+    "status": "converged",
+    "stop_step": 174,
+    "C_cap": 129.5792251023806,
+    "C_at_501": 129.5792251023806,
+    "budget_converged": true,
+    "total_eqfe": 175.0
+  },
+  "problem_030059": {
+    "case": "test_id/problem_030059",
+    "status": "converged",
+    "stop_step": 79,
+    "C_cap": 61.46832310530206,
+    "C_at_501": 61.46832310530206,
+    "budget_converged": true,
+    "total_eqfe": 80.0
+  },
+  "problem_030061": {
+    "case": "test_id/problem_030061",
+    "status": "converged",
+    "stop_step": 218,
+    "C_cap": 179.9660662234237,
+    "C_at_501": 179.9660662234237,
+    "budget_converged": true,
+    "total_eqfe": 219.0
+  },
+  "problem_030064": {
+    "case": "test_id/problem_030064",
+    "status": "converged",
+    "stop_step": 82,
+    "C_cap": 35.27513318112478,
+    "C_at_501": 35.27513318112478,
+    "budget_converged": true,
+    "total_eqfe": 83.0
+  },
+  "problem_030065": {
+    "case": "test_id/problem_030065",
+    "status": "converged",
+    "stop_step": 175,
+    "C_cap": 20.228632424579907,
+    "C_at_501": 20.228632424579907,
+    "budget_converged": true,
+    "total_eqfe": 176.0
+  },
+  "problem_030066": {
+    "case": "test_id/problem_030066",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 1745.6082902357066,
+    "C_at_501": 1745.6082902357066,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030068": {
+    "case": "test_id/problem_030068",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 6.7908108881384885,
+    "C_at_501": 6.7908108881384885,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030069": {
+    "case": "test_id/problem_030069",
+    "status": "converged",
+    "stop_step": 350,
+    "C_cap": 49.333910862169645,
+    "C_at_501": 49.333910862169645,
+    "budget_converged": true,
+    "total_eqfe": 351.0
+  },
+  "problem_030071": {
+    "case": "test_id/problem_030071",
+    "status": "converged",
+    "stop_step": 330,
+    "C_cap": 27.171970660876255,
+    "C_at_501": 27.171970660876255,
+    "budget_converged": true,
+    "total_eqfe": 331.0
+  },
+  "problem_030073": {
+    "case": "test_id/problem_030073",
+    "status": "converged",
+    "stop_step": 289,
+    "C_cap": 10.254354844185126,
+    "C_at_501": 10.254354844185126,
+    "budget_converged": true,
+    "total_eqfe": 290.0
+  },
+  "problem_030075": {
+    "case": "test_id/problem_030075",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 69.4419709562073,
+    "C_at_501": 69.4419709562073,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030076": {
+    "case": "test_id/problem_030076",
+    "status": "converged",
+    "stop_step": 220,
+    "C_cap": 47.81344820539038,
+    "C_at_501": 47.81344820539038,
+    "budget_converged": true,
+    "total_eqfe": 221.0
+  },
+  "problem_030080": {
+    "case": "test_id/problem_030080",
+    "status": "converged",
+    "stop_step": 165,
+    "C_cap": 46.340107011952135,
+    "C_at_501": 46.340107011952135,
+    "budget_converged": true,
+    "total_eqfe": 166.0
+  },
+  "problem_030082": {
+    "case": "test_id/problem_030082",
+    "status": "converged",
+    "stop_step": 300,
+    "C_cap": 29.624149956360398,
+    "C_at_501": 29.624149956360398,
+    "budget_converged": true,
+    "total_eqfe": 301.0
+  },
+  "problem_030089": {
+    "case": "test_id/problem_030089",
+    "status": "converged",
+    "stop_step": 330,
+    "C_cap": 117.61017688530018,
+    "C_at_501": 117.61017688530018,
+    "budget_converged": true,
+    "total_eqfe": 331.0
+  },
+  "problem_030092": {
+    "case": "test_id/problem_030092",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 5.748767659141319,
+    "C_at_501": 5.748767659141319,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030096": {
+    "case": "test_id/problem_030096",
+    "status": "converged",
+    "stop_step": 210,
+    "C_cap": 6.402148259632108,
+    "C_at_501": 6.402148259632108,
+    "budget_converged": true,
+    "total_eqfe": 211.0
+  },
+  "problem_030100": {
+    "case": "test_id/problem_030100",
+    "status": "converged",
+    "stop_step": 318,
+    "C_cap": 24.588023204367197,
+    "C_at_501": 24.588023204367197,
+    "budget_converged": true,
+    "total_eqfe": 319.0
+  },
+  "problem_030101": {
+    "case": "test_id/problem_030101",
+    "status": "converged",
+    "stop_step": 91,
+    "C_cap": 431.7634248934245,
+    "C_at_501": 431.7634248934245,
+    "budget_converged": true,
+    "total_eqfe": 92.0
+  },
+  "problem_030118": {
+    "case": "test_id/problem_030118",
+    "status": "converged",
+    "stop_step": 284,
+    "C_cap": 102.23375920534873,
+    "C_at_501": 102.23375920534873,
+    "budget_converged": true,
+    "total_eqfe": 285.0
+  },
+  "problem_030119": {
+    "case": "test_id/problem_030119",
+    "status": "converged",
+    "stop_step": 289,
+    "C_cap": 125.72901932341802,
+    "C_at_501": 125.72901932341802,
+    "budget_converged": true,
+    "total_eqfe": 290.0
+  },
+  "problem_030121": {
+    "case": "test_id/problem_030121",
+    "status": "converged",
+    "stop_step": 76,
+    "C_cap": 10.134672312994063,
+    "C_at_501": 10.134672312994063,
+    "budget_converged": true,
+    "total_eqfe": 77.0
+  },
+  "problem_030122": {
+    "case": "test_id/problem_030122",
+    "status": "converged",
+    "stop_step": 176,
+    "C_cap": 15.700639408409241,
+    "C_at_501": 15.700639408409241,
+    "budget_converged": true,
+    "total_eqfe": 177.0
+  },
+  "problem_030125": {
+    "case": "test_id/problem_030125",
+    "status": "converged",
+    "stop_step": 248,
+    "C_cap": 69.36247064074006,
+    "C_at_501": 69.36247064074006,
+    "budget_converged": true,
+    "total_eqfe": 249.0
+  },
+  "problem_030128": {
+    "case": "test_id/problem_030128",
+    "status": "converged",
+    "stop_step": 301,
+    "C_cap": 22.68261423437452,
+    "C_at_501": 22.68261423437452,
+    "budget_converged": true,
+    "total_eqfe": 302.0
+  },
+  "problem_030133": {
+    "case": "test_id/problem_030133",
+    "status": "converged",
+    "stop_step": 179,
+    "C_cap": 274.3835719970207,
+    "C_at_501": 274.3835719970207,
+    "budget_converged": true,
+    "total_eqfe": 180.0
+  },
+  "problem_030137": {
+    "case": "test_id/problem_030137",
+    "status": "converged",
+    "stop_step": 199,
+    "C_cap": 12.764676302032445,
+    "C_at_501": 12.764676302032445,
+    "budget_converged": true,
+    "total_eqfe": 200.0
+  },
+  "problem_030139": {
+    "case": "test_id/problem_030139",
+    "status": "converged",
+    "stop_step": 270,
+    "C_cap": 2.887345163806746,
+    "C_at_501": 2.887345163806746,
+    "budget_converged": true,
+    "total_eqfe": 271.0
+  },
+  "problem_030148": {
+    "case": "test_id/problem_030148",
+    "status": "converged",
+    "stop_step": 348,
+    "C_cap": 32.73914127357075,
+    "C_at_501": 32.73914127357075,
+    "budget_converged": true,
+    "total_eqfe": 349.0
+  },
+  "problem_030154": {
+    "case": "test_id/problem_030154",
+    "status": "converged",
+    "stop_step": 322,
+    "C_cap": 49.71985158275363,
+    "C_at_501": 49.71985158275363,
+    "budget_converged": true,
+    "total_eqfe": 323.0
+  },
+  "problem_030156": {
+    "case": "test_id/problem_030156",
+    "status": "converged",
+    "stop_step": 113,
+    "C_cap": 12.444231902844132,
+    "C_at_501": 12.444231902844132,
+    "budget_converged": true,
+    "total_eqfe": 114.0
+  },
+  "problem_030159": {
+    "case": "test_id/problem_030159",
+    "status": "converged",
+    "stop_step": 266,
+    "C_cap": 16.93143597457462,
+    "C_at_501": 16.93143597457462,
+    "budget_converged": true,
+    "total_eqfe": 267.0
+  },
+  "problem_030164": {
+    "case": "test_id/problem_030164",
+    "status": "converged",
+    "stop_step": 133,
+    "C_cap": 9.130444700275461,
+    "C_at_501": 9.130444700275461,
+    "budget_converged": true,
+    "total_eqfe": 134.0
+  },
+  "problem_030168": {
+    "case": "test_id/problem_030168",
+    "status": "converged",
+    "stop_step": 446,
+    "C_cap": 34.74655528998443,
+    "C_at_501": 34.74655528998443,
+    "budget_converged": true,
+    "total_eqfe": 447.0
+  },
+  "problem_030178": {
+    "case": "test_id/problem_030178",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 311.6894378678267,
+    "C_at_501": 311.6894378678267,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030184": {
+    "case": "test_id/problem_030184",
+    "status": "converged",
+    "stop_step": 131,
+    "C_cap": 17.210299139487276,
+    "C_at_501": 17.210299139487276,
+    "budget_converged": true,
+    "total_eqfe": 132.0
+  },
+  "problem_030185": {
+    "case": "test_id/problem_030185",
+    "status": "converged",
+    "stop_step": 438,
+    "C_cap": 7.605243158511613,
+    "C_at_501": 7.605243158511613,
+    "budget_converged": true,
+    "total_eqfe": 439.0
+  },
+  "problem_030190": {
+    "case": "test_id/problem_030190",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 10.3007768430115,
+    "C_at_501": 10.3007768430115,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030196": {
+    "case": "test_id/problem_030196",
+    "status": "converged",
+    "stop_step": 367,
+    "C_cap": 387.5251351999899,
+    "C_at_501": 387.5251351999899,
+    "budget_converged": true,
+    "total_eqfe": 368.0
+  },
+  "problem_030204": {
+    "case": "test_id/problem_030204",
+    "status": "converged",
+    "stop_step": 246,
+    "C_cap": 29.05130402551006,
+    "C_at_501": 29.05130402551006,
+    "budget_converged": true,
+    "total_eqfe": 247.0
+  },
+  "problem_030207": {
+    "case": "test_id/problem_030207",
+    "status": "converged",
+    "stop_step": 249,
+    "C_cap": 48.20500734109104,
+    "C_at_501": 48.20500734109104,
+    "budget_converged": true,
+    "total_eqfe": 250.0
+  },
+  "problem_030209": {
+    "case": "test_id/problem_030209",
+    "status": "converged",
+    "stop_step": 80,
+    "C_cap": 12.507240827954114,
+    "C_at_501": 12.507240827954114,
+    "budget_converged": true,
+    "total_eqfe": 81.0
+  },
+  "problem_030222": {
+    "case": "test_id/problem_030222",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 25.805201661550566,
+    "C_at_501": 25.805201661550566,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030224": {
+    "case": "test_id/problem_030224",
+    "status": "converged",
+    "stop_step": 120,
+    "C_cap": 121.50780507701496,
+    "C_at_501": 121.50780507701496,
+    "budget_converged": true,
+    "total_eqfe": 121.0
+  },
+  "problem_030225": {
+    "case": "test_id/problem_030225",
+    "status": "converged",
+    "stop_step": 84,
+    "C_cap": 4.442347523274025,
+    "C_at_501": 4.442347523274025,
+    "budget_converged": true,
+    "total_eqfe": 85.0
+  },
+  "problem_030232": {
+    "case": "test_id/problem_030232",
+    "status": "converged",
+    "stop_step": 95,
+    "C_cap": 70.78136509452698,
+    "C_at_501": 70.78136509452698,
+    "budget_converged": true,
+    "total_eqfe": 96.0
+  },
+  "problem_030237": {
+    "case": "test_id/problem_030237",
+    "status": "converged",
+    "stop_step": 85,
+    "C_cap": 53.29450079490633,
+    "C_at_501": 53.29450079490633,
+    "budget_converged": true,
+    "total_eqfe": 86.0
+  },
+  "problem_030241": {
+    "case": "test_id/problem_030241",
+    "status": "converged",
+    "stop_step": 200,
+    "C_cap": 156.5116480339953,
+    "C_at_501": 156.5116480339953,
+    "budget_converged": true,
+    "total_eqfe": 201.0
+  },
+  "problem_030247": {
+    "case": "test_id/problem_030247",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 189.1887118553169,
+    "C_at_501": 189.1887118553169,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030248": {
+    "case": "test_id/problem_030248",
+    "status": "converged",
+    "stop_step": 159,
+    "C_cap": 44.18299482998795,
+    "C_at_501": 44.18299482998795,
+    "budget_converged": true,
+    "total_eqfe": 160.0
+  },
+  "problem_030254": {
+    "case": "test_id/problem_030254",
+    "status": "converged",
+    "stop_step": 253,
+    "C_cap": 636.8424562862426,
+    "C_at_501": 636.8424562862426,
+    "budget_converged": true,
+    "total_eqfe": 254.0
+  },
+  "problem_030255": {
+    "case": "test_id/problem_030255",
+    "status": "converged",
+    "stop_step": 187,
+    "C_cap": 417.10922520674444,
+    "C_at_501": 417.10922520674444,
+    "budget_converged": true,
+    "total_eqfe": 188.0
+  },
+  "problem_030258": {
+    "case": "test_id/problem_030258",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 14.596937227985245,
+    "C_at_501": 14.596937227985245,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030259": {
+    "case": "test_id/problem_030259",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 41.22438227380465,
+    "C_at_501": 41.22438227380465,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030263": {
+    "case": "test_id/problem_030263",
+    "status": "converged",
+    "stop_step": 242,
+    "C_cap": 21.2717296521557,
+    "C_at_501": 21.2717296521557,
+    "budget_converged": true,
+    "total_eqfe": 243.0
+  },
+  "problem_030272": {
+    "case": "test_id/problem_030272",
+    "status": "converged",
+    "stop_step": 156,
+    "C_cap": 3197.6970903854644,
+    "C_at_501": 3197.6970903854644,
+    "budget_converged": true,
+    "total_eqfe": 157.0
+  },
+  "problem_030273": {
+    "case": "test_id/problem_030273",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 14.96642786186047,
+    "C_at_501": 14.96642786186047,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030276": {
+    "case": "test_id/problem_030276",
+    "status": "converged",
+    "stop_step": 296,
+    "C_cap": 50.20272634300727,
+    "C_at_501": 50.20272634300727,
+    "budget_converged": true,
+    "total_eqfe": 297.0
+  },
+  "problem_030277": {
+    "case": "test_id/problem_030277",
+    "status": "converged",
+    "stop_step": 204,
+    "C_cap": 16.363432248503123,
+    "C_at_501": 16.363432248503123,
+    "budget_converged": true,
+    "total_eqfe": 205.0
+  },
+  "problem_030279": {
+    "case": "test_id/problem_030279",
+    "status": "converged",
+    "stop_step": 349,
+    "C_cap": 72.62398092699893,
+    "C_at_501": 72.62398092699893,
+    "budget_converged": true,
+    "total_eqfe": 350.0
+  },
+  "problem_030281": {
+    "case": "test_id/problem_030281",
+    "status": "converged",
+    "stop_step": 172,
+    "C_cap": 15.974469926363524,
+    "C_at_501": 15.974469926363524,
+    "budget_converged": true,
+    "total_eqfe": 173.0
+  },
+  "problem_030289": {
+    "case": "test_id/problem_030289",
+    "status": "converged",
+    "stop_step": 233,
+    "C_cap": 10.038970854572945,
+    "C_at_501": 10.038970854572945,
+    "budget_converged": true,
+    "total_eqfe": 234.0
+  },
+  "problem_030293": {
+    "case": "test_id/problem_030293",
+    "status": "converged",
+    "stop_step": 390,
+    "C_cap": 10.290788239200722,
+    "C_at_501": 10.290788239200722,
+    "budget_converged": true,
+    "total_eqfe": 391.0
+  },
+  "problem_030294": {
+    "case": "test_id/problem_030294",
+    "status": "converged",
+    "stop_step": 152,
+    "C_cap": 21.568893257241776,
+    "C_at_501": 21.568893257241776,
+    "budget_converged": true,
+    "total_eqfe": 153.0
+  },
+  "problem_030295": {
+    "case": "test_id/problem_030295",
+    "status": "converged",
+    "stop_step": 108,
+    "C_cap": 8.606070731144868,
+    "C_at_501": 8.606070731144868,
+    "budget_converged": true,
+    "total_eqfe": 109.0
+  },
+  "problem_030297": {
+    "case": "test_id/problem_030297",
+    "status": "converged",
+    "stop_step": 252,
+    "C_cap": 33.16563663136643,
+    "C_at_501": 33.16563663136643,
+    "budget_converged": true,
+    "total_eqfe": 253.0
+  },
+  "problem_030299": {
+    "case": "test_id/problem_030299",
+    "status": "converged",
+    "stop_step": 160,
+    "C_cap": 31.836483377865182,
+    "C_at_501": 31.836483377865182,
+    "budget_converged": true,
+    "total_eqfe": 161.0
+  },
+  "problem_030300": {
+    "case": "test_id/problem_030300",
+    "status": "converged",
+    "stop_step": 206,
+    "C_cap": 28.806931107186657,
+    "C_at_501": 28.806931107186657,
+    "budget_converged": true,
+    "total_eqfe": 207.0
+  },
+  "problem_030301": {
+    "case": "test_id/problem_030301",
+    "status": "converged",
+    "stop_step": 73,
+    "C_cap": 16.115154195096817,
+    "C_at_501": 16.115154195096817,
+    "budget_converged": true,
+    "total_eqfe": 74.0
+  },
+  "problem_030303": {
+    "case": "test_id/problem_030303",
+    "status": "converged",
+    "stop_step": 274,
+    "C_cap": 6.530806162918541,
+    "C_at_501": 6.530806162918541,
+    "budget_converged": true,
+    "total_eqfe": 275.0
+  },
+  "problem_030306": {
+    "case": "test_id/problem_030306",
+    "status": "converged",
+    "stop_step": 491,
+    "C_cap": 24.753129209564648,
+    "C_at_501": 24.753129209564648,
+    "budget_converged": true,
+    "total_eqfe": 492.0
+  },
+  "problem_030308": {
+    "case": "test_id/problem_030308",
+    "status": "converged",
+    "stop_step": 108,
+    "C_cap": 71.82447224123179,
+    "C_at_501": 71.82447224123179,
+    "budget_converged": true,
+    "total_eqfe": 109.0
+  },
+  "problem_030309": {
+    "case": "test_id/problem_030309",
+    "status": "converged",
+    "stop_step": 91,
+    "C_cap": 7.939108106044017,
+    "C_at_501": 7.939108106044017,
+    "budget_converged": true,
+    "total_eqfe": 92.0
+  },
+  "problem_030313": {
+    "case": "test_id/problem_030313",
+    "status": "converged",
+    "stop_step": 400,
+    "C_cap": 15.319508538689199,
+    "C_at_501": 15.319508538689199,
+    "budget_converged": true,
+    "total_eqfe": 401.0
+  },
+  "problem_030314": {
+    "case": "test_id/problem_030314",
+    "status": "converged",
+    "stop_step": 322,
+    "C_cap": 22.59190192356952,
+    "C_at_501": 22.59190192356952,
+    "budget_converged": true,
+    "total_eqfe": 323.0
+  },
+  "problem_030324": {
+    "case": "test_id/problem_030324",
+    "status": "converged",
+    "stop_step": 222,
+    "C_cap": 57.493034433424015,
+    "C_at_501": 57.493034433424015,
+    "budget_converged": true,
+    "total_eqfe": 223.0
+  },
+  "problem_030328": {
+    "case": "test_id/problem_030328",
+    "status": "converged",
+    "stop_step": 243,
+    "C_cap": 6.220062838386238,
+    "C_at_501": 6.220062838386238,
+    "budget_converged": true,
+    "total_eqfe": 244.0
+  },
+  "problem_030331": {
+    "case": "test_id/problem_030331",
+    "status": "converged",
+    "stop_step": 377,
+    "C_cap": 83.37773016150994,
+    "C_at_501": 83.37773016150994,
+    "budget_converged": true,
+    "total_eqfe": 378.0
+  },
+  "problem_030335": {
+    "case": "test_id/problem_030335",
+    "status": "converged",
+    "stop_step": 70,
+    "C_cap": 10.010654896168191,
+    "C_at_501": 10.010654896168191,
+    "budget_converged": true,
+    "total_eqfe": 71.0
+  },
+  "problem_030337": {
+    "case": "test_id/problem_030337",
+    "status": "converged",
+    "stop_step": 167,
+    "C_cap": 11.748413398624896,
+    "C_at_501": 11.748413398624896,
+    "budget_converged": true,
+    "total_eqfe": 168.0
+  },
+  "problem_030338": {
+    "case": "test_id/problem_030338",
+    "status": "converged",
+    "stop_step": 427,
+    "C_cap": 92.59990833653364,
+    "C_at_501": 92.59990833653364,
+    "budget_converged": true,
+    "total_eqfe": 428.0
+  },
+  "problem_030341": {
+    "case": "test_id/problem_030341",
+    "status": "converged",
+    "stop_step": 463,
+    "C_cap": 12.46782614574093,
+    "C_at_501": 12.46782614574093,
+    "budget_converged": true,
+    "total_eqfe": 464.0
+  },
+  "problem_030343": {
+    "case": "test_id/problem_030343",
+    "status": "converged",
+    "stop_step": 312,
+    "C_cap": 318.14001724908746,
+    "C_at_501": 318.14001724908746,
+    "budget_converged": true,
+    "total_eqfe": 313.0
+  },
+  "problem_030348": {
+    "case": "test_id/problem_030348",
+    "status": "converged",
+    "stop_step": 118,
+    "C_cap": 8.834473763666502,
+    "C_at_501": 8.834473763666502,
+    "budget_converged": true,
+    "total_eqfe": 119.0
+  },
+  "problem_030349": {
+    "case": "test_id/problem_030349",
+    "status": "converged",
+    "stop_step": 153,
+    "C_cap": 25.315232348992353,
+    "C_at_501": 25.315232348992353,
+    "budget_converged": true,
+    "total_eqfe": 154.0
+  },
+  "problem_030352": {
+    "case": "test_id/problem_030352",
+    "status": "converged",
+    "stop_step": 129,
+    "C_cap": 27.967797011234918,
+    "C_at_501": 27.967797011234918,
+    "budget_converged": true,
+    "total_eqfe": 130.0
+  },
+  "problem_030353": {
+    "case": "test_id/problem_030353",
+    "status": "converged",
+    "stop_step": 140,
+    "C_cap": 48.67311325426991,
+    "C_at_501": 48.67311325426991,
+    "budget_converged": true,
+    "total_eqfe": 141.0
+  },
+  "problem_030354": {
+    "case": "test_id/problem_030354",
+    "status": "converged",
+    "stop_step": 267,
+    "C_cap": 25.686105491365637,
+    "C_at_501": 25.686105491365637,
+    "budget_converged": true,
+    "total_eqfe": 268.0
+  },
+  "problem_030355": {
+    "case": "test_id/problem_030355",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 10.79677464509773,
+    "C_at_501": 10.79677464509773,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030358": {
+    "case": "test_id/problem_030358",
+    "status": "converged",
+    "stop_step": 393,
+    "C_cap": 51.304326253064204,
+    "C_at_501": 51.304326253064204,
+    "budget_converged": true,
+    "total_eqfe": 394.0
+  },
+  "problem_030364": {
+    "case": "test_id/problem_030364",
+    "status": "converged",
+    "stop_step": 458,
+    "C_cap": 161.92557466829436,
+    "C_at_501": 161.92557466829436,
+    "budget_converged": true,
+    "total_eqfe": 459.0
+  },
+  "problem_030368": {
+    "case": "test_id/problem_030368",
+    "status": "converged",
+    "stop_step": 263,
+    "C_cap": 23.721125324319182,
+    "C_at_501": 23.721125324319182,
+    "budget_converged": true,
+    "total_eqfe": 264.0
+  },
+  "problem_030369": {
+    "case": "test_id/problem_030369",
+    "status": "converged",
+    "stop_step": 384,
+    "C_cap": 33.27258620256244,
+    "C_at_501": 33.27258620256244,
+    "budget_converged": true,
+    "total_eqfe": 385.0
+  },
+  "problem_030370": {
+    "case": "test_id/problem_030370",
+    "status": "converged",
+    "stop_step": 263,
+    "C_cap": 36.04690217620032,
+    "C_at_501": 36.04690217620032,
+    "budget_converged": true,
+    "total_eqfe": 264.0
+  },
+  "problem_030371": {
+    "case": "test_id/problem_030371",
+    "status": "converged",
+    "stop_step": 185,
+    "C_cap": 62.03861643661394,
+    "C_at_501": 62.03861643661394,
+    "budget_converged": true,
+    "total_eqfe": 186.0
+  },
+  "problem_030374": {
+    "case": "test_id/problem_030374",
+    "status": "converged",
+    "stop_step": 231,
+    "C_cap": 26.726385865014176,
+    "C_at_501": 26.726385865014176,
+    "budget_converged": true,
+    "total_eqfe": 232.0
+  },
+  "problem_030377": {
+    "case": "test_id/problem_030377",
+    "status": "converged",
+    "stop_step": 281,
+    "C_cap": 105.4826051669005,
+    "C_at_501": 105.4826051669005,
+    "budget_converged": true,
+    "total_eqfe": 282.0
+  },
+  "problem_030385": {
+    "case": "test_id/problem_030385",
+    "status": "converged",
+    "stop_step": 117,
+    "C_cap": 42.71584921878468,
+    "C_at_501": 42.71584921878468,
+    "budget_converged": true,
+    "total_eqfe": 118.0
+  },
+  "problem_030387": {
+    "case": "test_id/problem_030387",
+    "status": "converged",
+    "stop_step": 148,
+    "C_cap": 8.476274828147748,
+    "C_at_501": 8.476274828147748,
+    "budget_converged": true,
+    "total_eqfe": 149.0
+  },
+  "problem_030389": {
+    "case": "test_id/problem_030389",
+    "status": "converged",
+    "stop_step": 219,
+    "C_cap": 35.73383895462752,
+    "C_at_501": 35.73383895462752,
+    "budget_converged": true,
+    "total_eqfe": 220.0
+  },
+  "problem_030390": {
+    "case": "test_id/problem_030390",
+    "status": "converged",
+    "stop_step": 63,
+    "C_cap": 6.768842620391563,
+    "C_at_501": 6.768842620391563,
+    "budget_converged": true,
+    "total_eqfe": 64.0
+  },
+  "problem_030392": {
+    "case": "test_id/problem_030392",
+    "status": "converged",
+    "stop_step": 260,
+    "C_cap": 19.58316393004251,
+    "C_at_501": 19.58316393004251,
+    "budget_converged": true,
+    "total_eqfe": 261.0
+  },
+  "problem_030397": {
+    "case": "test_id/problem_030397",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 86.61687973459593,
+    "C_at_501": 86.61687973459593,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030398": {
+    "case": "test_id/problem_030398",
+    "status": "converged",
+    "stop_step": 258,
+    "C_cap": 104.85330715803197,
+    "C_at_501": 104.85330715803197,
+    "budget_converged": true,
+    "total_eqfe": 259.0
+  },
+  "problem_030399": {
+    "case": "test_id/problem_030399",
+    "status": "converged",
+    "stop_step": 434,
+    "C_cap": 29.70522510488468,
+    "C_at_501": 29.70522510488468,
+    "budget_converged": true,
+    "total_eqfe": 435.0
+  },
+  "problem_030403": {
+    "case": "test_id/problem_030403",
+    "status": "converged",
+    "stop_step": 264,
+    "C_cap": 51.34083394016351,
+    "C_at_501": 51.34083394016351,
+    "budget_converged": true,
+    "total_eqfe": 265.0
+  },
+  "problem_030407": {
+    "case": "test_id/problem_030407",
+    "status": "converged",
+    "stop_step": 209,
+    "C_cap": 30.25930703749077,
+    "C_at_501": 30.25930703749077,
+    "budget_converged": true,
+    "total_eqfe": 210.0
+  },
+  "problem_030420": {
+    "case": "test_id/problem_030420",
+    "status": "converged",
+    "stop_step": 116,
+    "C_cap": 128.6920188145006,
+    "C_at_501": 128.6920188145006,
+    "budget_converged": true,
+    "total_eqfe": 117.0
+  },
+  "problem_030422": {
+    "case": "test_id/problem_030422",
+    "status": "converged",
+    "stop_step": 104,
+    "C_cap": 8.569352570002934,
+    "C_at_501": 8.569352570002934,
+    "budget_converged": true,
+    "total_eqfe": 105.0
+  },
+  "problem_030426": {
+    "case": "test_id/problem_030426",
+    "status": "converged",
+    "stop_step": 177,
+    "C_cap": 41.17077537740158,
+    "C_at_501": 41.17077537740158,
+    "budget_converged": true,
+    "total_eqfe": 178.0
+  },
+  "problem_030428": {
+    "case": "test_id/problem_030428",
+    "status": "converged",
+    "stop_step": 353,
+    "C_cap": 636.0239275823992,
+    "C_at_501": 636.0239275823992,
+    "budget_converged": true,
+    "total_eqfe": 354.0
+  },
+  "problem_030432": {
+    "case": "test_id/problem_030432",
+    "status": "converged",
+    "stop_step": 94,
+    "C_cap": 10.211545757858865,
+    "C_at_501": 10.211545757858865,
+    "budget_converged": true,
+    "total_eqfe": 95.0
+  },
+  "problem_030436": {
+    "case": "test_id/problem_030436",
+    "status": "converged",
+    "stop_step": 138,
+    "C_cap": 64.18589732828565,
+    "C_at_501": 64.18589732828565,
+    "budget_converged": true,
+    "total_eqfe": 139.0
+  },
+  "problem_030442": {
+    "case": "test_id/problem_030442",
+    "status": "converged",
+    "stop_step": 188,
+    "C_cap": 30.744844182034257,
+    "C_at_501": 30.744844182034257,
+    "budget_converged": true,
+    "total_eqfe": 189.0
+  },
+  "problem_030445": {
+    "case": "test_id/problem_030445",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 24.742064347022847,
+    "C_at_501": 24.742064347022847,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030448": {
+    "case": "test_id/problem_030448",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 45.10942506211353,
+    "C_at_501": 45.10942506211353,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030449": {
+    "case": "test_id/problem_030449",
+    "status": "converged",
+    "stop_step": 146,
+    "C_cap": 485.162876052408,
+    "C_at_501": 485.162876052408,
+    "budget_converged": true,
+    "total_eqfe": 147.0
+  },
+  "problem_030450": {
+    "case": "test_id/problem_030450",
+    "status": "converged",
+    "stop_step": 100,
+    "C_cap": 1062.5009009014632,
+    "C_at_501": 1062.5009009014632,
+    "budget_converged": true,
+    "total_eqfe": 101.0
+  },
+  "problem_030452": {
+    "case": "test_id/problem_030452",
+    "status": "converged",
+    "stop_step": 404,
+    "C_cap": 238.15800965342558,
+    "C_at_501": 238.15800965342558,
+    "budget_converged": true,
+    "total_eqfe": 405.0
+  },
+  "problem_030462": {
+    "case": "test_id/problem_030462",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 216.1707002341696,
+    "C_at_501": 216.1707002341696,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030467": {
+    "case": "test_id/problem_030467",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 24.99371895882293,
+    "C_at_501": 24.99371895882293,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030468": {
+    "case": "test_id/problem_030468",
+    "status": "converged",
+    "stop_step": 167,
+    "C_cap": 60.78856573424807,
+    "C_at_501": 60.78856573424807,
+    "budget_converged": true,
+    "total_eqfe": 168.0
+  },
+  "problem_030470": {
+    "case": "test_id/problem_030470",
+    "status": "converged",
+    "stop_step": 186,
+    "C_cap": 7.954584494075595,
+    "C_at_501": 7.954584494075595,
+    "budget_converged": true,
+    "total_eqfe": 187.0
+  },
+  "problem_030471": {
+    "case": "test_id/problem_030471",
+    "status": "converged",
+    "stop_step": 291,
+    "C_cap": 9.6758944997685,
+    "C_at_501": 9.6758944997685,
+    "budget_converged": true,
+    "total_eqfe": 292.0
+  },
+  "problem_030481": {
+    "case": "test_id/problem_030481",
+    "status": "converged",
+    "stop_step": 172,
+    "C_cap": 53.2343534402854,
+    "C_at_501": 53.2343534402854,
+    "budget_converged": true,
+    "total_eqfe": 173.0
+  },
+  "problem_030485": {
+    "case": "test_id/problem_030485",
+    "status": "converged",
+    "stop_step": 137,
+    "C_cap": 50.9018141921741,
+    "C_at_501": 50.9018141921741,
+    "budget_converged": true,
+    "total_eqfe": 138.0
+  },
+  "problem_030486": {
+    "case": "test_id/problem_030486",
+    "status": "converged",
+    "stop_step": 180,
+    "C_cap": 6.713651580896482,
+    "C_at_501": 6.713651580896482,
+    "budget_converged": true,
+    "total_eqfe": 181.0
+  },
+  "problem_030488": {
+    "case": "test_id/problem_030488",
+    "status": "converged",
+    "stop_step": 299,
+    "C_cap": 363.4421684624045,
+    "C_at_501": 363.4421684624045,
+    "budget_converged": true,
+    "total_eqfe": 300.0
+  },
+  "problem_030490": {
+    "case": "test_id/problem_030490",
+    "status": "converged",
+    "stop_step": 86,
+    "C_cap": 30.292206235912236,
+    "C_at_501": 30.292206235912236,
+    "budget_converged": true,
+    "total_eqfe": 87.0
+  },
+  "problem_030491": {
+    "case": "test_id/problem_030491",
+    "status": "converged",
+    "stop_step": 228,
+    "C_cap": 910.1637900940755,
+    "C_at_501": 910.1637900940755,
+    "budget_converged": true,
+    "total_eqfe": 229.0
+  },
+  "problem_030494": {
+    "case": "test_id/problem_030494",
+    "status": "converged",
+    "stop_step": 241,
+    "C_cap": 44.99816609342774,
+    "C_at_501": 44.99816609342774,
+    "budget_converged": true,
+    "total_eqfe": 242.0
+  },
+  "problem_030503": {
+    "case": "test_id/problem_030503",
+    "status": "converged",
+    "stop_step": 478,
+    "C_cap": 62.63499905569042,
+    "C_at_501": 62.63499905569042,
+    "budget_converged": true,
+    "total_eqfe": 479.0
+  },
+  "problem_030506": {
+    "case": "test_id/problem_030506",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 409.2084475669741,
+    "C_at_501": 409.2084475669741,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030510": {
+    "case": "test_id/problem_030510",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 60.013933787396496,
+    "C_at_501": 60.013933787396496,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030522": {
+    "case": "test_id/problem_030522",
+    "status": "converged",
+    "stop_step": 199,
+    "C_cap": 9.616404184525074,
+    "C_at_501": 9.616404184525074,
+    "budget_converged": true,
+    "total_eqfe": 200.0
+  },
+  "problem_030531": {
+    "case": "test_id/problem_030531",
+    "status": "converged",
+    "stop_step": 274,
+    "C_cap": 8.572896927163598,
+    "C_at_501": 8.572896927163598,
+    "budget_converged": true,
+    "total_eqfe": 275.0
+  },
+  "problem_030533": {
+    "case": "test_id/problem_030533",
+    "status": "converged",
+    "stop_step": 303,
+    "C_cap": 42.045621127878974,
+    "C_at_501": 42.045621127878974,
+    "budget_converged": true,
+    "total_eqfe": 304.0
+  },
+  "problem_030535": {
+    "case": "test_id/problem_030535",
+    "status": "converged",
+    "stop_step": 109,
+    "C_cap": 4.567203544630087,
+    "C_at_501": 4.567203544630087,
+    "budget_converged": true,
+    "total_eqfe": 110.0
+  },
+  "problem_030538": {
+    "case": "test_id/problem_030538",
+    "status": "converged",
+    "stop_step": 232,
+    "C_cap": 60590.6948735006,
+    "C_at_501": 60590.6948735006,
+    "budget_converged": true,
+    "total_eqfe": 233.0
+  },
+  "problem_030540": {
+    "case": "test_id/problem_030540",
+    "status": "converged",
+    "stop_step": 259,
+    "C_cap": 160.871942889223,
+    "C_at_501": 160.871942889223,
+    "budget_converged": true,
+    "total_eqfe": 260.0
+  },
+  "problem_030544": {
+    "case": "test_id/problem_030544",
+    "status": "converged",
+    "stop_step": 336,
+    "C_cap": 11.816427140334248,
+    "C_at_501": 11.816427140334248,
+    "budget_converged": true,
+    "total_eqfe": 337.0
+  },
+  "problem_030548": {
+    "case": "test_id/problem_030548",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 6.597737363482926,
+    "C_at_501": 6.597737363482926,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030553": {
+    "case": "test_id/problem_030553",
+    "status": "converged",
+    "stop_step": 149,
+    "C_cap": 50.002869714672634,
+    "C_at_501": 50.002869714672634,
+    "budget_converged": true,
+    "total_eqfe": 150.0
+  },
+  "problem_030558": {
+    "case": "test_id/problem_030558",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 10.241382977077796,
+    "C_at_501": 10.241382977077796,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030560": {
+    "case": "test_id/problem_030560",
+    "status": "converged",
+    "stop_step": 64,
+    "C_cap": 13.313488300942728,
+    "C_at_501": 13.313488300942728,
+    "budget_converged": true,
+    "total_eqfe": 65.0
+  },
+  "problem_030562": {
+    "case": "test_id/problem_030562",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 815.5902740252761,
+    "C_at_501": 815.5902740252761,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030563": {
+    "case": "test_id/problem_030563",
+    "status": "converged",
+    "stop_step": 112,
+    "C_cap": 6.990087005815308,
+    "C_at_501": 6.990087005815308,
+    "budget_converged": true,
+    "total_eqfe": 113.0
+  },
+  "problem_030568": {
+    "case": "test_id/problem_030568",
+    "status": "converged",
+    "stop_step": 316,
+    "C_cap": 18.110119691096358,
+    "C_at_501": 18.110119691096358,
+    "budget_converged": true,
+    "total_eqfe": 317.0
+  },
+  "problem_030569": {
+    "case": "test_id/problem_030569",
+    "status": "converged",
+    "stop_step": 64,
+    "C_cap": 11.06575237058281,
+    "C_at_501": 11.06575237058281,
+    "budget_converged": true,
+    "total_eqfe": 65.0
+  },
+  "problem_030570": {
+    "case": "test_id/problem_030570",
+    "status": "converged",
+    "stop_step": 308,
+    "C_cap": 37.3950350233499,
+    "C_at_501": 37.3950350233499,
+    "budget_converged": true,
+    "total_eqfe": 309.0
+  },
+  "problem_030572": {
+    "case": "test_id/problem_030572",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 11.101404397201733,
+    "C_at_501": 11.101404397201733,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030573": {
+    "case": "test_id/problem_030573",
+    "status": "converged",
+    "stop_step": 206,
+    "C_cap": 207.61004967854063,
+    "C_at_501": 207.61004967854063,
+    "budget_converged": true,
+    "total_eqfe": 207.0
+  },
+  "problem_030574": {
+    "case": "test_id/problem_030574",
+    "status": "converged",
+    "stop_step": 106,
+    "C_cap": 35.0300673793666,
+    "C_at_501": 35.0300673793666,
+    "budget_converged": true,
+    "total_eqfe": 107.0
+  },
+  "problem_030576": {
+    "case": "test_id/problem_030576",
+    "status": "converged",
+    "stop_step": 141,
+    "C_cap": 1288.7221107305097,
+    "C_at_501": 1288.7221107305097,
+    "budget_converged": true,
+    "total_eqfe": 142.0
+  },
+  "problem_030578": {
+    "case": "test_id/problem_030578",
+    "status": "converged",
+    "stop_step": 172,
+    "C_cap": 20.55064938382302,
+    "C_at_501": 20.55064938382302,
+    "budget_converged": true,
+    "total_eqfe": 173.0
+  },
+  "problem_030584": {
+    "case": "test_id/problem_030584",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 5.804219652786241,
+    "C_at_501": 5.804219652786241,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030591": {
+    "case": "test_id/problem_030591",
+    "status": "converged",
+    "stop_step": 88,
+    "C_cap": 99.71123195440107,
+    "C_at_501": 99.71123195440107,
+    "budget_converged": true,
+    "total_eqfe": 89.0
+  },
+  "problem_030592": {
+    "case": "test_id/problem_030592",
+    "status": "converged",
+    "stop_step": 153,
+    "C_cap": 46.29258258165326,
+    "C_at_501": 46.29258258165326,
+    "budget_converged": true,
+    "total_eqfe": 154.0
+  },
+  "problem_030596": {
+    "case": "test_id/problem_030596",
+    "status": "converged",
+    "stop_step": 270,
+    "C_cap": 96.51646117270302,
+    "C_at_501": 96.51646117270302,
+    "budget_converged": true,
+    "total_eqfe": 271.0
+  },
+  "problem_030599": {
+    "case": "test_id/problem_030599",
+    "status": "converged",
+    "stop_step": 456,
+    "C_cap": 6271.805554290547,
+    "C_at_501": 6271.805554290547,
+    "budget_converged": true,
+    "total_eqfe": 457.0
+  },
+  "problem_030601": {
+    "case": "test_id/problem_030601",
+    "status": "converged",
+    "stop_step": 98,
+    "C_cap": 39.45688336729275,
+    "C_at_501": 39.45688336729275,
+    "budget_converged": true,
+    "total_eqfe": 99.0
+  },
+  "problem_030608": {
+    "case": "test_id/problem_030608",
+    "status": "converged",
+    "stop_step": 155,
+    "C_cap": 102.28179237352683,
+    "C_at_501": 102.28179237352683,
+    "budget_converged": true,
+    "total_eqfe": 156.0
+  },
+  "problem_030609": {
+    "case": "test_id/problem_030609",
+    "status": "converged",
+    "stop_step": 80,
+    "C_cap": 21.922064583592356,
+    "C_at_501": 21.922064583592356,
+    "budget_converged": true,
+    "total_eqfe": 81.0
+  },
+  "problem_030611": {
+    "case": "test_id/problem_030611",
+    "status": "converged",
+    "stop_step": 330,
+    "C_cap": 28.61333277641794,
+    "C_at_501": 28.61333277641794,
+    "budget_converged": true,
+    "total_eqfe": 331.0
+  },
+  "problem_030612": {
+    "case": "test_id/problem_030612",
+    "status": "converged",
+    "stop_step": 170,
+    "C_cap": 27.635276199448377,
+    "C_at_501": 27.635276199448377,
+    "budget_converged": true,
+    "total_eqfe": 171.0
+  },
+  "problem_030613": {
+    "case": "test_id/problem_030613",
+    "status": "converged",
+    "stop_step": 141,
+    "C_cap": 135.23647492075727,
+    "C_at_501": 135.23647492075727,
+    "budget_converged": true,
+    "total_eqfe": 142.0
+  },
+  "problem_030614": {
+    "case": "test_id/problem_030614",
+    "status": "converged",
+    "stop_step": 419,
+    "C_cap": 8.134639608935917,
+    "C_at_501": 8.134639608935917,
+    "budget_converged": true,
+    "total_eqfe": 420.0
+  },
+  "problem_030615": {
+    "case": "test_id/problem_030615",
+    "status": "converged",
+    "stop_step": 347,
+    "C_cap": 36.19132867290381,
+    "C_at_501": 36.19132867290381,
+    "budget_converged": true,
+    "total_eqfe": 348.0
+  },
+  "problem_030620": {
+    "case": "test_id/problem_030620",
+    "status": "converged",
+    "stop_step": 359,
+    "C_cap": 114.52767511827162,
+    "C_at_501": 114.52767511827162,
+    "budget_converged": true,
+    "total_eqfe": 360.0
+  },
+  "problem_030621": {
+    "case": "test_id/problem_030621",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 45.684683535066895,
+    "C_at_501": 45.684683535066895,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030622": {
+    "case": "test_id/problem_030622",
+    "status": "converged",
+    "stop_step": 96,
+    "C_cap": 103.2761093209631,
+    "C_at_501": 103.2761093209631,
+    "budget_converged": true,
+    "total_eqfe": 97.0
+  },
+  "problem_030624": {
+    "case": "test_id/problem_030624",
+    "status": "converged",
+    "stop_step": 132,
+    "C_cap": 18.835157119378838,
+    "C_at_501": 18.835157119378838,
+    "budget_converged": true,
+    "total_eqfe": 133.0
+  },
+  "problem_030625": {
+    "case": "test_id/problem_030625",
+    "status": "converged",
+    "stop_step": 128,
+    "C_cap": 150.60924039389852,
+    "C_at_501": 150.60924039389852,
+    "budget_converged": true,
+    "total_eqfe": 129.0
+  },
+  "problem_030626": {
+    "case": "test_id/problem_030626",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 8.729557002675822,
+    "C_at_501": 8.729557002675822,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030631": {
+    "case": "test_id/problem_030631",
+    "status": "converged",
+    "stop_step": 144,
+    "C_cap": 740.9981212587784,
+    "C_at_501": 740.9981212587784,
+    "budget_converged": true,
+    "total_eqfe": 145.0
+  },
+  "problem_030635": {
+    "case": "test_id/problem_030635",
+    "status": "converged",
+    "stop_step": 282,
+    "C_cap": 115.91046409124556,
+    "C_at_501": 115.91046409124556,
+    "budget_converged": true,
+    "total_eqfe": 283.0
+  },
+  "problem_030636": {
+    "case": "test_id/problem_030636",
+    "status": "converged",
+    "stop_step": 244,
+    "C_cap": 43.64391065088299,
+    "C_at_501": 43.64391065088299,
+    "budget_converged": true,
+    "total_eqfe": 245.0
+  },
+  "problem_030637": {
+    "case": "test_id/problem_030637",
+    "status": "converged",
+    "stop_step": 67,
+    "C_cap": 162.91777055607125,
+    "C_at_501": 162.91777055607125,
+    "budget_converged": true,
+    "total_eqfe": 68.0
+  },
+  "problem_030638": {
+    "case": "test_id/problem_030638",
+    "status": "converged",
+    "stop_step": 214,
+    "C_cap": 43.72782915280483,
+    "C_at_501": 43.72782915280483,
+    "budget_converged": true,
+    "total_eqfe": 215.0
+  },
+  "problem_030643": {
+    "case": "test_id/problem_030643",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 197.23619218333425,
+    "C_at_501": 197.23619218333425,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030645": {
+    "case": "test_id/problem_030645",
+    "status": "converged",
+    "stop_step": 265,
+    "C_cap": 140.82029843221687,
+    "C_at_501": 140.82029843221687,
+    "budget_converged": true,
+    "total_eqfe": 266.0
+  },
+  "problem_030649": {
+    "case": "test_id/problem_030649",
+    "status": "converged",
+    "stop_step": 350,
+    "C_cap": 35.71668095844166,
+    "C_at_501": 35.71668095844166,
+    "budget_converged": true,
+    "total_eqfe": 351.0
+  },
+  "problem_030656": {
+    "case": "test_id/problem_030656",
+    "status": "converged",
+    "stop_step": 230,
+    "C_cap": 6.36671529832076,
+    "C_at_501": 6.36671529832076,
+    "budget_converged": true,
+    "total_eqfe": 231.0
+  },
+  "problem_030664": {
+    "case": "test_id/problem_030664",
+    "status": "converged",
+    "stop_step": 272,
+    "C_cap": 59.42917267834518,
+    "C_at_501": 59.42917267834518,
+    "budget_converged": true,
+    "total_eqfe": 273.0
+  },
+  "problem_030679": {
+    "case": "test_id/problem_030679",
+    "status": "converged",
+    "stop_step": 140,
+    "C_cap": 14.976053642774247,
+    "C_at_501": 14.976053642774247,
+    "budget_converged": true,
+    "total_eqfe": 141.0
+  },
+  "problem_030681": {
+    "case": "test_id/problem_030681",
+    "status": "converged",
+    "stop_step": 170,
+    "C_cap": 51.33388559844848,
+    "C_at_501": 51.33388559844848,
+    "budget_converged": true,
+    "total_eqfe": 171.0
+  },
+  "problem_030689": {
+    "case": "test_id/problem_030689",
+    "status": "converged",
+    "stop_step": 150,
+    "C_cap": 27.408793614334353,
+    "C_at_501": 27.408793614334353,
+    "budget_converged": true,
+    "total_eqfe": 151.0
+  },
+  "problem_030690": {
+    "case": "test_id/problem_030690",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 12.085462506745342,
+    "C_at_501": 12.085462506745342,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030692": {
+    "case": "test_id/problem_030692",
+    "status": "converged",
+    "stop_step": 111,
+    "C_cap": 32.0554032395199,
+    "C_at_501": 32.0554032395199,
+    "budget_converged": true,
+    "total_eqfe": 112.0
+  },
+  "problem_030696": {
+    "case": "test_id/problem_030696",
+    "status": "converged",
+    "stop_step": 175,
+    "C_cap": 7.735145129180217,
+    "C_at_501": 7.735145129180217,
+    "budget_converged": true,
+    "total_eqfe": 176.0
+  },
+  "problem_030705": {
+    "case": "test_id/problem_030705",
+    "status": "converged",
+    "stop_step": 142,
+    "C_cap": 10.956680815883244,
+    "C_at_501": 10.956680815883244,
+    "budget_converged": true,
+    "total_eqfe": 143.0
+  },
+  "problem_030708": {
+    "case": "test_id/problem_030708",
+    "status": "converged",
+    "stop_step": 105,
+    "C_cap": 78.55924580600797,
+    "C_at_501": 78.55924580600797,
+    "budget_converged": true,
+    "total_eqfe": 106.0
+  },
+  "problem_030712": {
+    "case": "test_id/problem_030712",
+    "status": "converged",
+    "stop_step": 496,
+    "C_cap": 11.677379068605202,
+    "C_at_501": 11.677379068605202,
+    "budget_converged": true,
+    "total_eqfe": 497.0
+  },
+  "problem_030714": {
+    "case": "test_id/problem_030714",
+    "status": "converged",
+    "stop_step": 217,
+    "C_cap": 12.230578862300845,
+    "C_at_501": 12.230578862300845,
+    "budget_converged": true,
+    "total_eqfe": 218.0
+  },
+  "problem_030715": {
+    "case": "test_id/problem_030715",
+    "status": "converged",
+    "stop_step": 143,
+    "C_cap": 10.584156743502607,
+    "C_at_501": 10.584156743502607,
+    "budget_converged": true,
+    "total_eqfe": 144.0
+  },
+  "problem_030719": {
+    "case": "test_id/problem_030719",
+    "status": "converged",
+    "stop_step": 168,
+    "C_cap": 110.45103575570197,
+    "C_at_501": 110.45103575570197,
+    "budget_converged": true,
+    "total_eqfe": 169.0
+  },
+  "problem_030720": {
+    "case": "test_id/problem_030720",
+    "status": "converged",
+    "stop_step": 120,
+    "C_cap": 41.59240128181807,
+    "C_at_501": 41.59240128181807,
+    "budget_converged": true,
+    "total_eqfe": 121.0
+  },
+  "problem_030721": {
+    "case": "test_id/problem_030721",
+    "status": "converged",
+    "stop_step": 236,
+    "C_cap": 23.95882166373305,
+    "C_at_501": 23.95882166373305,
+    "budget_converged": true,
+    "total_eqfe": 237.0
+  },
+  "problem_030722": {
+    "case": "test_id/problem_030722",
+    "status": "converged",
+    "stop_step": 81,
+    "C_cap": 50.92899763497179,
+    "C_at_501": 50.92899763497179,
+    "budget_converged": true,
+    "total_eqfe": 82.0
+  },
+  "problem_030725": {
+    "case": "test_id/problem_030725",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 13.928409487617117,
+    "C_at_501": 13.928409487617117,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030729": {
+    "case": "test_id/problem_030729",
+    "status": "converged",
+    "stop_step": 204,
+    "C_cap": 177.3539072398601,
+    "C_at_501": 177.3539072398601,
+    "budget_converged": true,
+    "total_eqfe": 205.0
+  },
+  "problem_030736": {
+    "case": "test_id/problem_030736",
+    "status": "converged",
+    "stop_step": 277,
+    "C_cap": 46.936570998015476,
+    "C_at_501": 46.936570998015476,
+    "budget_converged": true,
+    "total_eqfe": 278.0
+  },
+  "problem_030749": {
+    "case": "test_id/problem_030749",
+    "status": "converged",
+    "stop_step": 327,
+    "C_cap": 40.123044163617095,
+    "C_at_501": 40.123044163617095,
+    "budget_converged": true,
+    "total_eqfe": 328.0
+  },
+  "problem_030751": {
+    "case": "test_id/problem_030751",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 13.117085711941975,
+    "C_at_501": 13.117085711941975,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030752": {
+    "case": "test_id/problem_030752",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 81.23003660724632,
+    "C_at_501": 81.23003660724632,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030757": {
+    "case": "test_id/problem_030757",
+    "status": "converged",
+    "stop_step": 234,
+    "C_cap": 15.965295197226117,
+    "C_at_501": 15.965295197226117,
+    "budget_converged": true,
+    "total_eqfe": 235.0
+  },
+  "problem_030761": {
+    "case": "test_id/problem_030761",
+    "status": "converged",
+    "stop_step": 229,
+    "C_cap": 398.9706555136779,
+    "C_at_501": 398.9706555136779,
+    "budget_converged": true,
+    "total_eqfe": 230.0
+  },
+  "problem_030762": {
+    "case": "test_id/problem_030762",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 70.58496649130247,
+    "C_at_501": 70.58496649130247,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030764": {
+    "case": "test_id/problem_030764",
+    "status": "converged",
+    "stop_step": 128,
+    "C_cap": 4.8326882994518705,
+    "C_at_501": 4.8326882994518705,
+    "budget_converged": true,
+    "total_eqfe": 129.0
+  },
+  "problem_030766": {
+    "case": "test_id/problem_030766",
+    "status": "converged",
+    "stop_step": 186,
+    "C_cap": 2240.1286544812383,
+    "C_at_501": 2240.1286544812383,
+    "budget_converged": true,
+    "total_eqfe": 187.0
+  },
+  "problem_030768": {
+    "case": "test_id/problem_030768",
+    "status": "converged",
+    "stop_step": 221,
+    "C_cap": 10.17502303136482,
+    "C_at_501": 10.17502303136482,
+    "budget_converged": true,
+    "total_eqfe": 222.0
+  },
+  "problem_030775": {
+    "case": "test_id/problem_030775",
+    "status": "converged",
+    "stop_step": 431,
+    "C_cap": 282.3700832473358,
+    "C_at_501": 282.3700832473358,
+    "budget_converged": true,
+    "total_eqfe": 432.0
+  },
+  "problem_030776": {
+    "case": "test_id/problem_030776",
+    "status": "converged",
+    "stop_step": 287,
+    "C_cap": 288.67194939346496,
+    "C_at_501": 288.67194939346496,
+    "budget_converged": true,
+    "total_eqfe": 288.0
+  },
+  "problem_030777": {
+    "case": "test_id/problem_030777",
+    "status": "converged",
+    "stop_step": 60,
+    "C_cap": 12.7725402023685,
+    "C_at_501": 12.7725402023685,
+    "budget_converged": true,
+    "total_eqfe": 61.0
+  },
+  "problem_030779": {
+    "case": "test_id/problem_030779",
+    "status": "converged",
+    "stop_step": 319,
+    "C_cap": 46.32862476454709,
+    "C_at_501": 46.32862476454709,
+    "budget_converged": true,
+    "total_eqfe": 320.0
+  },
+  "problem_030781": {
+    "case": "test_id/problem_030781",
+    "status": "converged",
+    "stop_step": 304,
+    "C_cap": 8.101557755020604,
+    "C_at_501": 8.101557755020604,
+    "budget_converged": true,
+    "total_eqfe": 305.0
+  },
+  "problem_030782": {
+    "case": "test_id/problem_030782",
+    "status": "converged",
+    "stop_step": 212,
+    "C_cap": 23.15676516385185,
+    "C_at_501": 23.15676516385185,
+    "budget_converged": true,
+    "total_eqfe": 213.0
+  },
+  "problem_030784": {
+    "case": "test_id/problem_030784",
+    "status": "converged",
+    "stop_step": 150,
+    "C_cap": 16.50915949784266,
+    "C_at_501": 16.50915949784266,
+    "budget_converged": true,
+    "total_eqfe": 151.0
+  },
+  "problem_030795": {
+    "case": "test_id/problem_030795",
+    "status": "converged",
+    "stop_step": 473,
+    "C_cap": 33.294427149057285,
+    "C_at_501": 33.294427149057285,
+    "budget_converged": true,
+    "total_eqfe": 474.0
+  },
+  "problem_030799": {
+    "case": "test_id/problem_030799",
+    "status": "converged",
+    "stop_step": 209,
+    "C_cap": 390.95859426597104,
+    "C_at_501": 390.95859426597104,
+    "budget_converged": true,
+    "total_eqfe": 210.0
+  },
+  "problem_030803": {
+    "case": "test_id/problem_030803",
+    "status": "converged",
+    "stop_step": 217,
+    "C_cap": 30.790947194002996,
+    "C_at_501": 30.790947194002996,
+    "budget_converged": true,
+    "total_eqfe": 218.0
+  },
+  "problem_030804": {
+    "case": "test_id/problem_030804",
+    "status": "converged",
+    "stop_step": 268,
+    "C_cap": 70.31911158371027,
+    "C_at_501": 70.31911158371027,
+    "budget_converged": true,
+    "total_eqfe": 269.0
+  },
+  "problem_030808": {
+    "case": "test_id/problem_030808",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 48.387589726837035,
+    "C_at_501": 48.387589726837035,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030809": {
+    "case": "test_id/problem_030809",
+    "status": "converged",
+    "stop_step": 162,
+    "C_cap": 34.55302580218289,
+    "C_at_501": 34.55302580218289,
+    "budget_converged": true,
+    "total_eqfe": 163.0
+  },
+  "problem_030817": {
+    "case": "test_id/problem_030817",
+    "status": "converged",
+    "stop_step": 280,
+    "C_cap": 673.1432856787426,
+    "C_at_501": 673.1432856787426,
+    "budget_converged": true,
+    "total_eqfe": 281.0
+  },
+  "problem_030818": {
+    "case": "test_id/problem_030818",
+    "status": "converged",
+    "stop_step": 131,
+    "C_cap": 25.056265962408652,
+    "C_at_501": 25.056265962408652,
+    "budget_converged": true,
+    "total_eqfe": 132.0
+  },
+  "problem_030821": {
+    "case": "test_id/problem_030821",
+    "status": "converged",
+    "stop_step": 154,
+    "C_cap": 101.51102335359315,
+    "C_at_501": 101.51102335359315,
+    "budget_converged": true,
+    "total_eqfe": 155.0
+  },
+  "problem_030824": {
+    "case": "test_id/problem_030824",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 19.187784473664184,
+    "C_at_501": 19.187784473664184,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030826": {
+    "case": "test_id/problem_030826",
+    "status": "converged",
+    "stop_step": 433,
+    "C_cap": 944.2892438104559,
+    "C_at_501": 944.2892438104559,
+    "budget_converged": true,
+    "total_eqfe": 434.0
+  },
+  "problem_030829": {
+    "case": "test_id/problem_030829",
+    "status": "converged",
+    "stop_step": 318,
+    "C_cap": 15.326551572417197,
+    "C_at_501": 15.326551572417197,
+    "budget_converged": true,
+    "total_eqfe": 319.0
+  },
+  "problem_030830": {
+    "case": "test_id/problem_030830",
+    "status": "converged",
+    "stop_step": 236,
+    "C_cap": 12.601864099304887,
+    "C_at_501": 12.601864099304887,
+    "budget_converged": true,
+    "total_eqfe": 237.0
+  },
+  "problem_030833": {
+    "case": "test_id/problem_030833",
+    "status": "converged",
+    "stop_step": 333,
+    "C_cap": 8.180585465024059,
+    "C_at_501": 8.180585465024059,
+    "budget_converged": true,
+    "total_eqfe": 334.0
+  },
+  "problem_030835": {
+    "case": "test_id/problem_030835",
+    "status": "converged",
+    "stop_step": 259,
+    "C_cap": 28.329768352630694,
+    "C_at_501": 28.329768352630694,
+    "budget_converged": true,
+    "total_eqfe": 260.0
+  },
+  "problem_030836": {
+    "case": "test_id/problem_030836",
+    "status": "converged",
+    "stop_step": 466,
+    "C_cap": 21.60841507724283,
+    "C_at_501": 21.60841507724283,
+    "budget_converged": true,
+    "total_eqfe": 467.0
+  },
+  "problem_030840": {
+    "case": "test_id/problem_030840",
+    "status": "converged",
+    "stop_step": 96,
+    "C_cap": 68.75123517884845,
+    "C_at_501": 68.75123517884845,
+    "budget_converged": true,
+    "total_eqfe": 97.0
+  },
+  "problem_030843": {
+    "case": "test_id/problem_030843",
+    "status": "converged",
+    "stop_step": 100,
+    "C_cap": 5.82981152552228,
+    "C_at_501": 5.82981152552228,
+    "budget_converged": true,
+    "total_eqfe": 101.0
+  },
+  "problem_030846": {
+    "case": "test_id/problem_030846",
+    "status": "converged",
+    "stop_step": 136,
+    "C_cap": 9.533041338257469,
+    "C_at_501": 9.533041338257469,
+    "budget_converged": true,
+    "total_eqfe": 137.0
+  },
+  "problem_030848": {
+    "case": "test_id/problem_030848",
+    "status": "converged",
+    "stop_step": 470,
+    "C_cap": 90.71956480777445,
+    "C_at_501": 90.71956480777445,
+    "budget_converged": true,
+    "total_eqfe": 471.0
+  },
+  "problem_030849": {
+    "case": "test_id/problem_030849",
+    "status": "converged",
+    "stop_step": 128,
+    "C_cap": 83.44513518874356,
+    "C_at_501": 83.44513518874356,
+    "budget_converged": true,
+    "total_eqfe": 129.0
+  },
+  "problem_030856": {
+    "case": "test_id/problem_030856",
+    "status": "converged",
+    "stop_step": 188,
+    "C_cap": 2.552952605873722,
+    "C_at_501": 2.552952605873722,
+    "budget_converged": true,
+    "total_eqfe": 189.0
+  },
+  "problem_030861": {
+    "case": "test_id/problem_030861",
+    "status": "converged",
+    "stop_step": 129,
+    "C_cap": 62.58126928510036,
+    "C_at_501": 62.58126928510036,
+    "budget_converged": true,
+    "total_eqfe": 130.0
+  },
+  "problem_030867": {
+    "case": "test_id/problem_030867",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 121.58264970079262,
+    "C_at_501": 121.58264970079262,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030875": {
+    "case": "test_id/problem_030875",
+    "status": "converged",
+    "stop_step": 94,
+    "C_cap": 26.408050320366346,
+    "C_at_501": 26.408050320366346,
+    "budget_converged": true,
+    "total_eqfe": 95.0
+  },
+  "problem_030876": {
+    "case": "test_id/problem_030876",
+    "status": "converged",
+    "stop_step": 203,
+    "C_cap": 72.6292313622456,
+    "C_at_501": 72.6292313622456,
+    "budget_converged": true,
+    "total_eqfe": 204.0
+  },
+  "problem_030877": {
+    "case": "test_id/problem_030877",
+    "status": "converged",
+    "stop_step": 173,
+    "C_cap": 9.790241349933513,
+    "C_at_501": 9.790241349933513,
+    "budget_converged": true,
+    "total_eqfe": 174.0
+  },
+  "problem_030879": {
+    "case": "test_id/problem_030879",
+    "status": "converged",
+    "stop_step": 137,
+    "C_cap": 24.654499769235628,
+    "C_at_501": 24.654499769235628,
+    "budget_converged": true,
+    "total_eqfe": 138.0
+  },
+  "problem_030882": {
+    "case": "test_id/problem_030882",
+    "status": "converged",
+    "stop_step": 137,
+    "C_cap": 4.081084359698659,
+    "C_at_501": 4.081084359698659,
+    "budget_converged": true,
+    "total_eqfe": 138.0
+  },
+  "problem_030892": {
+    "case": "test_id/problem_030892",
+    "status": "converged",
+    "stop_step": 175,
+    "C_cap": 48.82386041904371,
+    "C_at_501": 48.82386041904371,
+    "budget_converged": true,
+    "total_eqfe": 176.0
+  },
+  "problem_030894": {
+    "case": "test_id/problem_030894",
+    "status": "converged",
+    "stop_step": 187,
+    "C_cap": 18.20224675686097,
+    "C_at_501": 18.20224675686097,
+    "budget_converged": true,
+    "total_eqfe": 188.0
+  },
+  "problem_030895": {
+    "case": "test_id/problem_030895",
+    "status": "converged",
+    "stop_step": 444,
+    "C_cap": 9.632047018864967,
+    "C_at_501": 9.632047018864967,
+    "budget_converged": true,
+    "total_eqfe": 445.0
+  },
+  "problem_030897": {
+    "case": "test_id/problem_030897",
+    "status": "converged",
+    "stop_step": 137,
+    "C_cap": 2.9483978112238223,
+    "C_at_501": 2.9483978112238223,
+    "budget_converged": true,
+    "total_eqfe": 138.0
+  },
+  "problem_030898": {
+    "case": "test_id/problem_030898",
+    "status": "converged",
+    "stop_step": 69,
+    "C_cap": 4.982958527635038,
+    "C_at_501": 4.982958527635038,
+    "budget_converged": true,
+    "total_eqfe": 70.0
+  },
+  "problem_030900": {
+    "case": "test_id/problem_030900",
+    "status": "converged",
+    "stop_step": 342,
+    "C_cap": 90.77194876335821,
+    "C_at_501": 90.77194876335821,
+    "budget_converged": true,
+    "total_eqfe": 343.0
+  },
+  "problem_030905": {
+    "case": "test_id/problem_030905",
+    "status": "converged",
+    "stop_step": 205,
+    "C_cap": 16.19979474644078,
+    "C_at_501": 16.19979474644078,
+    "budget_converged": true,
+    "total_eqfe": 206.0
+  },
+  "problem_030908": {
+    "case": "test_id/problem_030908",
+    "status": "converged",
+    "stop_step": 117,
+    "C_cap": 58.03171675464523,
+    "C_at_501": 58.03171675464523,
+    "budget_converged": true,
+    "total_eqfe": 118.0
+  },
+  "problem_030910": {
+    "case": "test_id/problem_030910",
+    "status": "converged",
+    "stop_step": 379,
+    "C_cap": 9.434296678018452,
+    "C_at_501": 9.434296678018452,
+    "budget_converged": true,
+    "total_eqfe": 380.0
+  },
+  "problem_030912": {
+    "case": "test_id/problem_030912",
+    "status": "converged",
+    "stop_step": 306,
+    "C_cap": 47374.549605496526,
+    "C_at_501": 47374.549605496526,
+    "budget_converged": true,
+    "total_eqfe": 307.0
+  },
+  "problem_030914": {
+    "case": "test_id/problem_030914",
+    "status": "censored",
+    "stop_step": 500,
+    "C_cap": 22.191600894074135,
+    "C_at_501": 22.191600894074135,
+    "budget_converged": false,
+    "total_eqfe": 501.0
+  },
+  "problem_030917": {
+    "case": "test_id/problem_030917",
+    "status": "converged",
+    "stop_step": 81,
+    "C_cap": 13.021388848534333,
+    "C_at_501": 13.021388848534333,
+    "budget_converged": true,
+    "total_eqfe": 82.0
+  },
+  "problem_030920": {
+    "case": "test_id/problem_030920",
+    "status": "converged",
+    "stop_step": 213,
+    "C_cap": 141.60480884764172,
+    "C_at_501": 141.60480884764172,
+    "budget_converged": true,
+    "total_eqfe": 214.0
+  },
+  "problem_030930": {
+    "case": "test_id/problem_030930",
+    "status": "converged",
+    "stop_step": 205,
+    "C_cap": 21.796203035844506,
+    "C_at_501": 21.796203035844506,
+    "budget_converged": true,
+    "total_eqfe": 206.0
+  },
+  "problem_030932": {
+    "case": "test_id/problem_030932",
+    "status": "converged",
+    "stop_step": 267,
+    "C_cap": 1626.5772036243247,
+    "C_at_501": 1626.5772036243247,
+    "budget_converged": true,
+    "total_eqfe": 268.0
+  },
+  "problem_030933": {
+    "case": "test_id/problem_030933",
+    "status": "converged",
+    "stop_step": 277,
+    "C_cap": 70.39841259404007,
+    "C_at_501": 70.39841259404007,
+    "budget_converged": true,
+    "total_eqfe": 278.0
+  },
+  "problem_030939": {
+    "case": "test_id/problem_030939",
+    "status": "converged",
+    "stop_step": 243,
+    "C_cap": 341.3690660654587,
+    "C_at_501": 341.3690660654587,
+    "budget_converged": true,
+    "total_eqfe": 244.0
+  },
+  "problem_030941": {
+    "case": "test_id/problem_030941",
+    "status": "converged",
+    "stop_step": 189,
+    "C_cap": 16.034542852543623,
+    "C_at_501": 16.034542852543623,
+    "budget_converged": true,
+    "total_eqfe": 190.0
+  },
+  "problem_030942": {
+    "case": "test_id/problem_030942",
+    "status": "converged",
+    "stop_step": 210,
+    "C_cap": 11.309569387053791,
+    "C_at_501": 11.309569387053791,
+    "budget_converged": true,
+    "total_eqfe": 211.0
+  },
+  "problem_030945": {
+    "case": "test_id/problem_030945",
+    "status": "converged",
+    "stop_step": 273,
+    "C_cap": 23.771812871720684,
+    "C_at_501": 23.771812871720684,
+    "budget_converged": true,
+    "total_eqfe": 274.0
+  },
+  "problem_030948": {
+    "case": "test_id/problem_030948",
+    "status": "converged",
+    "stop_step": 91,
+    "C_cap": 12.497034341245975,
+    "C_at_501": 12.497034341245975,
+    "budget_converged": true,
+    "total_eqfe": 92.0
+  },
+  "problem_030950": {
+    "case": "test_id/problem_030950",
+    "status": "converged",
+    "stop_step": 235,
+    "C_cap": 31.844434374459034,
+    "C_at_501": 31.844434374459034,
+    "budget_converged": true,
+    "total_eqfe": 236.0
+  },
+  "problem_030951": {
+    "case": "test_id/problem_030951",
+    "status": "converged",
+    "stop_step": 118,
+    "C_cap": 20.202422061554795,
+    "C_at_501": 20.202422061554795,
+    "budget_converged": true,
+    "total_eqfe": 119.0
+  },
+  "problem_030955": {
+    "case": "test_id/problem_030955",
+    "status": "converged",
+    "stop_step": 328,
+    "C_cap": 20.410767718965293,
+    "C_at_501": 20.410767718965293,
+    "budget_converged": true,
+    "total_eqfe": 329.0
+  },
+  "problem_030961": {
+    "case": "test_id/problem_030961",
+    "status": "converged",
+    "stop_step": 89,
+    "C_cap": 5.656277164150794,
+    "C_at_501": 5.656277164150794,
+    "budget_converged": true,
+    "total_eqfe": 90.0
+  },
+  "problem_030963": {
+    "case": "test_id/problem_030963",
+    "status": "converged",
+    "stop_step": 252,
+    "C_cap": 61.00665250509981,
+    "C_at_501": 61.00665250509981,
+    "budget_converged": true,
+    "total_eqfe": 253.0
+  },
+  "problem_030972": {
+    "case": "test_id/problem_030972",
+    "status": "converged",
+    "stop_step": 307,
+    "C_cap": 272.37144771873835,
+    "C_at_501": 272.37144771873835,
+    "budget_converged": true,
+    "total_eqfe": 308.0
+  },
+  "problem_030974": {
+    "case": "test_id/problem_030974",
+    "status": "converged",
+    "stop_step": 66,
+    "C_cap": 3987.977421981366,
+    "C_at_501": 3987.977421981366,
+    "budget_converged": true,
+    "total_eqfe": 67.0
+  },
+  "problem_030983": {
+    "case": "test_id/problem_030983",
+    "status": "converged",
+    "stop_step": 71,
+    "C_cap": 35.76646814393449,
+    "C_at_501": 35.76646814393449,
+    "budget_converged": true,
+    "total_eqfe": 72.0
+  },
+  "problem_030985": {
+    "case": "test_id/problem_030985",
+    "status": "converged",
+    "stop_step": 147,
+    "C_cap": 4.3038567472893865,
+    "C_at_501": 4.3038567472893865,
+    "budget_converged": true,
+    "total_eqfe": 148.0
+  },
+  "problem_030986": {
+    "case": "test_id/problem_030986",
+    "status": "converged",
+    "stop_step": 205,
+    "C_cap": 28.806717376420618,
+    "C_at_501": 28.806717376420618,
+    "budget_converged": true,
+    "total_eqfe": 206.0
+  },
+  "problem_030988": {
+    "case": "test_id/problem_030988",
+    "status": "converged",
+    "stop_step": 316,
+    "C_cap": 28505.188390048126,
+    "C_at_501": 28505.188390048126,
+    "budget_converged": true,
+    "total_eqfe": 317.0
+  },
+  "problem_030994": {
+    "case": "test_id/problem_030994",
+    "status": "converged",
+    "stop_step": 147,
+    "C_cap": 10.175523686618114,
+    "C_at_501": 10.175523686618114,
+    "budget_converged": true,
+    "total_eqfe": 148.0
+  }
+}

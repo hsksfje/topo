@@ -1,0 +1,4874 @@
+{
+  "aggregates": {
+    "mean_coarse": {
+      "pairs": 800,
+      "cases": 800,
+      "mean_gain_pct": 0.15108139093361322,
+      "mean_eqfe_delta": -12.638749999999998,
+      "above_1_pct": 26,
+      "below_minus_1_pct": 0
+    },
+    "mean_coarse80": {
+      "pairs": 800,
+      "cases": 800,
+      "mean_gain_pct": 0.07946538546110683,
+      "mean_eqfe_delta": -9.456593646501918,
+      "above_1_pct": 23,
+      "below_minus_1_pct": 5
+    },
+    "mean_rule": {
+      "pairs": 800,
+      "cases": 800,
+      "mean_gain_pct": 0.13526968660508878,
+      "mean_eqfe_delta": -18.91125,
+      "above_1_pct": 26,
+      "below_minus_1_pct": 6
+    },
+    "near": {
+      "pairs": 318,
+      "cases": 318,
+      "mean_gain_pct": 0.3180463250675186,
+      "mean_eqfe_delta": -13.323899371069182,
+      "above_1_pct": 23,
+      "below_minus_1_pct": 0
+    },
+    "far": {
+      "pairs": 482,
+      "cases": 482,
+      "mean_gain_pct": 0.04092610243863001,
+      "mean_eqfe_delta": -12.186721991701244,
+      "above_1_pct": 3,
+      "below_minus_1_pct": 0
+    },
+    "low_volume": {
+      "pairs": 100,
+      "cases": 100,
+      "mean_gain_pct": -1.388878480825095,
+      "mean_eqfe_delta": 11.317736939168809,
+      "above_1_pct": 21,
+      "below_minus_1_pct": 34
+    },
+    "generated_mean": {
+      "pairs": 1354,
+      "cases": 677,
+      "mean_gain_pct": -0.32834245480734703,
+      "mean_eqfe_delta": 45.049483013293944,
+      "above_1_pct": 93,
+      "below_minus_1_pct": 122
+    },
+    "coarse_medium": {
+      "pairs": 362,
+      "cases": 362,
+      "mean_gain_pct": 0.0604966400496468,
+      "mean_eqfe_delta": 4.723756906077348,
+      "above_1_pct": 7,
+      "below_minus_1_pct": 2
+    },
+    "coarse_medium_mean": {
+      "pairs": 362,
+      "cases": 362,
+      "mean_gain_pct": -0.06713418100232997,
+      "mean_eqfe_delta": 18.104972375690608,
+      "above_1_pct": 3,
+      "below_minus_1_pct": 9
+    },
+    "large_edit": {
+      "pairs": 306,
+      "cases": 306,
+      "mean_gain_pct": -0.6392399875992386,
+      "mean_eqfe_delta": 17.45506650034447,
+      "above_1_pct": 48,
+      "below_minus_1_pct": 42
+    }
+  },
+  "examples": {
+    "mean_coarse": [
+      {
+        "case": "train/problem_017047",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.2395386566348337,
+          "reference_disagreement": 0.26389062500000005
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.3991888015892314,
+        "gain": -0.543514237271836,
+        "eqfe_delta": 1.0,
+        "convergence": [
+          "censored",
+          "censored"
+        ],
+        "stop_steps": [
+          500,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_007620",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.11349272725374387,
+          "reference_disagreement": 0.124359375
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.416489797822265,
+        "gain": -0.44320370639341355,
+        "eqfe_delta": -208.99999999999997,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          144,
+          354
+        ]
+      },
+      {
+        "case": "train/problem_018610",
+        "features": {
+          "load_count": 3,
+          "support_count": 2,
+          "volume_fraction": 0.20708935578481258,
+          "reference_disagreement": 0.21021875
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.4194154988152814,
+        "gain": -7.74928399227548e-06,
+        "eqfe_delta": -193.99999999999997,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          159,
+          354
+        ]
+      },
+      {
+        "case": "train/problem_010095",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.34435319880662774,
+          "reference_disagreement": 0.34421875
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.3691726687732832,
+        "gain": 0.011230210756729697,
+        "eqfe_delta": 7.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          135,
+          129
+        ]
+      },
+      {
+        "case": "train/problem_012293",
+        "features": {
+          "load_count": 2,
+          "support_count": 4,
+          "volume_fraction": 0.27684120570686255,
+          "reference_disagreement": 0.29098437499999996
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.3963428349533441,
+        "gain": 0.09821975420134521,
+        "eqfe_delta": -73.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          303,
+          377
+        ]
+      },
+      {
+        "case": "train/problem_003041",
+        "features": {
+          "load_count": 2,
+          "support_count": 2,
+          "volume_fraction": 0.10301392628462831,
+          "reference_disagreement": 0.12157812499999998
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.45811966468250265,
+        "gain": 3.6535186598518843,
+        "eqfe_delta": 261.0,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          240
+        ]
+      },
+      {
+        "case": "train/problem_017998",
+        "features": {
+          "load_count": 6,
+          "support_count": 3,
+          "volume_fraction": 0.2008200277128377,
+          "reference_disagreement": 0.145890625
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.3245935766392811,
+        "gain": 12.472132049072837,
+        "eqfe_delta": 1.0,
+        "convergence": [
+          "censored",
+          "censored"
+        ],
+        "stop_steps": [
+          500,
+          500
+        ]
+      }
+    ],
+    "mean_coarse80": [
+      {
+        "case": "train/problem_025905",
+        "features": {
+          "load_count": 2,
+          "support_count": 2,
+          "volume_fraction": 0.1368037947243532,
+          "reference_disagreement": 0.16564062499999999
+        },
+        "left": "mean",
+        "right": "COARSE80_MPC",
+        "recipe": null,
+        "moved": 0.4442290391919497,
+        "gain": -1.9403968934926574,
+        "eqfe_delta": -154.7778436465019,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          174,
+          323
+        ]
+      },
+      {
+        "case": "train/problem_015017",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.18421138872382464,
+          "reference_disagreement": 0.1803125
+        },
+        "left": "mean",
+        "right": "COARSE80_MPC",
+        "recipe": null,
+        "moved": 0.3940713880716799,
+        "gain": -1.60086693249748,
+        "eqfe_delta": -301.7778436465019,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          202,
+          498
+        ]
+      },
+      {
+        "case": "train/problem_020705",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.3221458035834702,
+          "reference_disagreement": 0.344453125
+        },
+        "left": "mean",
+        "right": "COARSE80_MPC",
+        "recipe": null,
+        "moved": 0.3903409999350704,
+        "gain": -0.003654621034798744,
+        "eqfe_delta": -100.7778436465019,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          70,
+          165
+        ]
+      },
+      {
+        "case": "train/problem_020044",
+        "features": {
+          "load_count": 2,
+          "support_count": 4,
+          "volume_fraction": 0.30270181236108995,
+          "reference_disagreement": 0.25779687500000004
+        },
+        "left": "mean",
+        "right": "COARSE80_MPC",
+        "recipe": null,
+        "moved": 0.3522890416600749,
+        "gain": 0.003144175315983322,
+        "eqfe_delta": -38.77784364650191,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          121,
+          154
+        ]
+      },
+      {
+        "case": "train/problem_010274",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.3312149761375363,
+          "reference_disagreement": 0.30276562500000004
+        },
+        "left": "mean",
+        "right": "COARSE80_MPC",
+        "recipe": null,
+        "moved": 0.34324008981586296,
+        "gain": 0.054187076005884904,
+        "eqfe_delta": -139.77784364650194,
+        "convergence": [
+          "converged",
+          "censored"
+        ],
+        "stop_steps": [
+          366,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_006256",
+        "features": {
+          "load_count": 3,
+          "support_count": 2,
+          "volume_fraction": 0.13325640118863633,
+          "reference_disagreement": 0.11795312499999999
+        },
+        "left": "mean",
+        "right": "COARSE80_MPC",
+        "recipe": null,
+        "moved": 0.392405576506265,
+        "gain": 3.4083679944743372,
+        "eqfe_delta": 350.22215635349806,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          144
+        ]
+      },
+      {
+        "case": "train/problem_010810",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.2735192854497191,
+          "reference_disagreement": 0.238390625
+        },
+        "left": "mean",
+        "right": "COARSE80_MPC",
+        "recipe": null,
+        "moved": 0.3539048793489224,
+        "gain": 4.1574699723391895,
+        "eqfe_delta": -67.7778436465019,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          151,
+          213
+        ]
+      }
+    ],
+    "mean_rule": [
+      {
+        "case": "train/problem_002253",
+        "features": {
+          "load_count": 3,
+          "support_count": 3,
+          "volume_fraction": 0.20043726282561197,
+          "reference_disagreement": 0.160921875
+        },
+        "left": "mean",
+        "right": "rule",
+        "recipe": null,
+        "moved": 0.3582508565453321,
+        "gain": -3.25163266494235,
+        "eqfe_delta": 85.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          204,
+          119
+        ]
+      },
+      {
+        "case": "train/problem_010274",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.3312149761375363,
+          "reference_disagreement": 0.30276562500000004
+        },
+        "left": "mean",
+        "right": "rule",
+        "recipe": null,
+        "moved": 0.34324008981586296,
+        "gain": -2.3172319117242157,
+        "eqfe_delta": 2.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          366,
+          364
+        ]
+      },
+      {
+        "case": "train/problem_016223",
+        "features": {
+          "load_count": 1,
+          "support_count": 4,
+          "volume_fraction": 0.4384707726986451,
+          "reference_disagreement": 0.369859375
+        },
+        "left": "mean",
+        "right": "rule",
+        "recipe": null,
+        "moved": 0.31216570800261717,
+        "gain": -0.00030534175217145076,
+        "eqfe_delta": -77.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          108,
+          185
+        ]
+      },
+      {
+        "case": "train/problem_003679",
+        "features": {
+          "load_count": 3,
+          "support_count": 4,
+          "volume_fraction": 0.4044083542794533,
+          "reference_disagreement": 0.322765625
+        },
+        "left": "mean",
+        "right": "rule",
+        "recipe": null,
+        "moved": 0.31449961203606946,
+        "gain": 0.010185636213211335,
+        "eqfe_delta": 59.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          192,
+          133
+        ]
+      },
+      {
+        "case": "train/problem_004468",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.10155339295246013,
+          "reference_disagreement": 0.099734375
+        },
+        "left": "mean",
+        "right": "rule",
+        "recipe": null,
+        "moved": 0.4000758440308054,
+        "gain": 0.10706981902620649,
+        "eqfe_delta": 5.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          159,
+          154
+        ]
+      },
+      {
+        "case": "train/problem_017647",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.1931808741500436,
+          "reference_disagreement": 0.169
+        },
+        "left": "mean",
+        "right": "rule",
+        "recipe": null,
+        "moved": 0.37850341896323514,
+        "gain": 4.430977072268516,
+        "eqfe_delta": 252.99999999999997,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          247
+        ]
+      },
+      {
+        "case": "train/problem_017998",
+        "features": {
+          "load_count": 6,
+          "support_count": 3,
+          "volume_fraction": 0.2008200277128377,
+          "reference_disagreement": 0.145890625
+        },
+        "left": "mean",
+        "right": "rule",
+        "recipe": null,
+        "moved": 0.3245935766392811,
+        "gain": 16.156298266924342,
+        "eqfe_delta": 0.0,
+        "convergence": [
+          "censored",
+          "censored"
+        ],
+        "stop_steps": [
+          500,
+          500
+        ]
+      }
+    ],
+    "near": [
+      {
+        "case": "train/problem_007620",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.11349272725374387,
+          "reference_disagreement": 0.124359375
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.416489797822265,
+        "gain": -0.44320370639341355,
+        "eqfe_delta": -208.99999999999997,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          144,
+          354
+        ]
+      },
+      {
+        "case": "train/problem_014962",
+        "features": {
+          "load_count": 4,
+          "support_count": 3,
+          "volume_fraction": 0.15460939575171523,
+          "reference_disagreement": 0.147125
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.4134010574074743,
+        "gain": -0.38851222364004734,
+        "eqfe_delta": -235.0,
+        "convergence": [
+          "converged",
+          "censored"
+        ],
+        "stop_steps": [
+          264,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_015827",
+        "features": {
+          "load_count": 1,
+          "support_count": 5,
+          "volume_fraction": 0.2332087586088016,
+          "reference_disagreement": 0.249375
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.4078032243891663,
+        "gain": 0.0001590574464804817,
+        "eqfe_delta": -11.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          150,
+          162
+        ]
+      },
+      {
+        "case": "train/problem_015190",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.12731662921030848,
+          "reference_disagreement": 0.167828125
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.4762870838647942,
+        "gain": 0.0797127312278767,
+        "eqfe_delta": -45.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          136,
+          182
+        ]
+      },
+      {
+        "case": "train/problem_003979",
+        "features": {
+          "load_count": 1,
+          "support_count": 4,
+          "volume_fraction": 0.23626361443663743,
+          "reference_disagreement": 0.21137499999999998
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.39304205014497,
+        "gain": 0.2739043805264352,
+        "eqfe_delta": -2.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          254,
+          257
+        ]
+      },
+      {
+        "case": "train/problem_003041",
+        "features": {
+          "load_count": 2,
+          "support_count": 2,
+          "volume_fraction": 0.10301392628462831,
+          "reference_disagreement": 0.12157812499999998
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.45811966468250265,
+        "gain": 3.6535186598518843,
+        "eqfe_delta": 261.0,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          240
+        ]
+      },
+      {
+        "case": "train/problem_017998",
+        "features": {
+          "load_count": 6,
+          "support_count": 3,
+          "volume_fraction": 0.2008200277128377,
+          "reference_disagreement": 0.145890625
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.3245935766392811,
+        "gain": 12.472132049072837,
+        "eqfe_delta": 1.0,
+        "convergence": [
+          "censored",
+          "censored"
+        ],
+        "stop_steps": [
+          500,
+          500
+        ]
+      }
+    ],
+    "far": [
+      {
+        "case": "train/problem_017047",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.2395386566348337,
+          "reference_disagreement": 0.26389062500000005
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.3991888015892314,
+        "gain": -0.543514237271836,
+        "eqfe_delta": 1.0,
+        "convergence": [
+          "censored",
+          "censored"
+        ],
+        "stop_steps": [
+          500,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_026616",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.45747595501169713,
+          "reference_disagreement": 0.36321875000000003
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.29154675792605295,
+        "gain": -0.35399545168599555,
+        "eqfe_delta": -41.0,
+        "convergence": [
+          "converged",
+          "censored"
+        ],
+        "stop_steps": [
+          458,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_027246",
+        "features": {
+          "load_count": 2,
+          "support_count": 2,
+          "volume_fraction": 0.4854283147568671,
+          "reference_disagreement": 0.41540625
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.29836308638682935,
+        "gain": -2.6281033882469274e-05,
+        "eqfe_delta": 1.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          60,
+          60
+        ]
+      },
+      {
+        "case": "train/problem_010130",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.46215779174872784,
+          "reference_disagreement": 0.36373437499999994
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.2934498290726985,
+        "gain": 0.005328365285917069,
+        "eqfe_delta": 36.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          117,
+          82
+        ]
+      },
+      {
+        "case": "train/problem_023310",
+        "features": {
+          "load_count": 1,
+          "support_count": 4,
+          "volume_fraction": 0.2752039675577337,
+          "reference_disagreement": 0.27928125000000004
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.38536626645038563,
+        "gain": 0.03297142161602373,
+        "eqfe_delta": -143.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          295,
+          439
+        ]
+      },
+      {
+        "case": "train/problem_014654",
+        "features": {
+          "load_count": 2,
+          "support_count": 5,
+          "volume_fraction": 0.4221305583951761,
+          "reference_disagreement": 0.365359375
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.3262988381573549,
+        "gain": 1.349033347083839,
+        "eqfe_delta": 15.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          162,
+          148
+        ]
+      },
+      {
+        "case": "train/problem_013393",
+        "features": {
+          "load_count": 2,
+          "support_count": 5,
+          "volume_fraction": 0.3902449031156434,
+          "reference_disagreement": 0.27160937500000004
+        },
+        "left": "mean",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.2995477901494175,
+        "gain": 1.4397412352737837,
+        "eqfe_delta": -71.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          262,
+          334
+        ]
+      }
+    ],
+    "low_volume": [
+      {
+        "case": "train/problem_020368",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.1171711537786854,
+          "reference_disagreement": 0.1064375
+        },
+        "left": "STRESS_TRAJ_B025",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.0,
+        "gain": -21.976260670414447,
+        "eqfe_delta": 207.79773693916883,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          289
+        ]
+      },
+      {
+        "case": "train/problem_020131",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.1275537676782053,
+          "reference_disagreement": 0.120640625
+        },
+        "left": "STRESS_TRAJ_B025",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.0,
+        "gain": -18.801732542606953,
+        "eqfe_delta": 166.79773693916883,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          330
+        ]
+      },
+      {
+        "case": "train/problem_009080",
+        "features": {
+          "load_count": 1,
+          "support_count": 5,
+          "volume_fraction": 0.1442319035844588,
+          "reference_disagreement": 0.155734375
+        },
+        "left": "STRESS_TRAJ_B025",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.0,
+        "gain": -1.4982240677147374,
+        "eqfe_delta": -90.20226306083117,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          208,
+          295
+        ]
+      },
+      {
+        "case": "train/problem_017763",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.13187217878821245,
+          "reference_disagreement": 0.14765625
+        },
+        "left": "STRESS_TRAJ_B025",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.0,
+        "gain": -0.011942210578652634,
+        "eqfe_delta": -39.20226306083117,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          342,
+          378
+        ]
+      },
+      {
+        "case": "train/problem_004468",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.10155339295246013,
+          "reference_disagreement": 0.099734375
+        },
+        "left": "STRESS_TRAJ_B025",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.0,
+        "gain": 0.47405061713234886,
+        "eqfe_delta": 62.7977369391688,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          221,
+          155
+        ]
+      },
+      {
+        "case": "train/problem_027190",
+        "features": {
+          "load_count": 2,
+          "support_count": 2,
+          "volume_fraction": 0.13380095509580725,
+          "reference_disagreement": 0.139421875
+        },
+        "left": "STRESS_TRAJ_B025",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.0,
+        "gain": 9.959185375028278,
+        "eqfe_delta": 48.7977369391688,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          224,
+          172
+        ]
+      },
+      {
+        "case": "train/problem_012320",
+        "features": {
+          "load_count": 5,
+          "support_count": 4,
+          "volume_fraction": 0.10513457112621834,
+          "reference_disagreement": 0.11421875000000001
+        },
+        "left": "STRESS_TRAJ_B025",
+        "right": "COARSE30_MPC",
+        "recipe": null,
+        "moved": 0.0,
+        "gain": 12.792636066894902,
+        "eqfe_delta": 261.7977369391688,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          462,
+          197
+        ]
+      }
+    ],
+    "generated_mean": [
+      {
+        "case": "train/problem_009119",
+        "features": {
+          "load_count": 3,
+          "support_count": 4,
+          "volume_fraction": 0.16315867635162212,
+          "reference_disagreement": 0.15165625000000002
+        },
+        "left": "bare_alt",
+        "right": "mean",
+        "recipe": {
+          "base": "STRESS_TRAJ_B025",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.15,
+                0.82,
+                0.85,
+                1.0
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.45,
+                0.18,
+                0.75
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.75,
+                0.05,
+                1.0,
+                0.75
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.2,
+                0.0,
+                0.82,
+                0.22
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.28,
+                0.3,
+                0.68,
+                0.78
+              ],
+              "weight": 0.35
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.2,
+                0.95
+              ],
+              "b": [
+                0.25,
+                0.05
+              ],
+              "width": 0.1,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.2,
+                0.95
+              ],
+              "b": [
+                0.82,
+                0.95
+              ],
+              "width": 0.1,
+              "delta": 0.15
+            },
+            {
+              "a": [
+                0.94,
+                0.68
+              ],
+              "b": [
+                0.8,
+                0.05
+              ],
+              "width": 0.1,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.02,
+                0.47
+              ],
+              "b": [
+                0.22,
+                0.05
+              ],
+              "width": 0.08,
+              "delta": 0.2
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.5,
+                0.5
+              ],
+              "radius": 0.18,
+              "delta": -0.25
+            },
+            {
+              "xy": [
+                0.08,
+                0.86
+              ],
+              "radius": 0.1,
+              "delta": -0.15
+            },
+            {
+              "xy": [
+                0.52,
+                0.12
+              ],
+              "radius": 0.12,
+              "delta": -0.15
+            },
+            {
+              "xy": [
+                0.66,
+                0.8
+              ],
+              "radius": 0.12,
+              "delta": -0.15
+            }
+          ],
+          "reason": "稀疏参考用于顶弦、左竖、右竖和底弦，形成桁架式主传力；顶载分两路：向左下支承的斜撑与向右上支承的顶弦；右中载荷经右竖/斜撑下传；左中载荷经左竖与左下斜撑传到支承；中央软补丁降低无效区密度。"
+        },
+        "moved": 0.4,
+        "gain": -132.00031976437242,
+        "eqfe_delta": 203.0,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          297
+        ]
+      },
+      {
+        "case": "train/problem_006379",
+        "features": {
+          "load_count": 4,
+          "support_count": 2,
+          "volume_fraction": 0.12331632900863024,
+          "reference_disagreement": 0.1046875
+        },
+        "left": "bare_alt",
+        "right": "mean",
+        "recipe": {
+          "base": "STRESS_TRAJ_B025",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.0,
+                0.28,
+                0.32
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.38,
+                0.0,
+                0.68,
+                0.26
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.82,
+                0.0,
+                1.0,
+                0.3
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.68,
+                0.32,
+                1.0
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.58,
+                0.7,
+                0.9,
+                1.0
+              ],
+              "weight": 1.0
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.422
+              ],
+              "b": [
+                0.531,
+                0.0
+              ],
+              "width": 0.09,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.109,
+                1.0
+              ],
+              "b": [
+                0.531,
+                0.0
+              ],
+              "width": 0.07,
+              "delta": 0.18
+            },
+            {
+              "a": [
+                0.734,
+                1.0
+              ],
+              "b": [
+                0.953,
+                0.0
+              ],
+              "width": 0.08,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.0,
+                0.203
+              ],
+              "b": [
+                0.531,
+                0.0
+              ],
+              "width": 0.05,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.3,
+                0.5
+              ],
+              "radius": 0.16,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.76,
+                0.48
+              ],
+              "radius": 0.14,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.5,
+                0.78
+              ],
+              "radius": 0.1,
+              "delta": -0.1
+            }
+          ],
+          "reason": "将左上与左侧载荷重组为两条通往下部支座的斜向传力带，右上载荷经右支座斜撑分流；强调整体拱撑与支座连接。"
+        },
+        "moved": 0.323750056056752,
+        "gain": -59.28074924452675,
+        "eqfe_delta": 347.0,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          153
+        ]
+      },
+      {
+        "case": "train/problem_003218",
+        "features": {
+          "load_count": 1,
+          "support_count": 4,
+          "volume_fraction": 0.14609691473502676,
+          "reference_disagreement": 0.196984375
+        },
+        "left": "bare_alt",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.05,
+                0.35,
+                0.95,
+                0.95
+              ],
+              "weight": 0.45
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.7,
+                0.55,
+                1.0
+              ],
+              "weight": 0.3
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.35,
+                0.0,
+                0.95,
+                0.35
+              ],
+              "weight": 0.35
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.5,
+                0.97
+              ],
+              "b": [
+                0.04,
+                0.97
+              ],
+              "width": 0.075,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.5,
+                0.97
+              ],
+              "b": [
+                0.65,
+                0.97
+              ],
+              "width": 0.06,
+              "delta": 0.16
+            },
+            {
+              "a": [
+                0.5,
+                0.95
+              ],
+              "b": [
+                0.5,
+                0.06
+              ],
+              "width": 0.075,
+              "delta": 0.24
+            },
+            {
+              "a": [
+                0.5,
+                0.1
+              ],
+              "b": [
+                0.86,
+                0.08
+              ],
+              "width": 0.05,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.15,
+                0.2
+              ],
+              "radius": 0.18,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.82,
+                0.45
+              ],
+              "radius": 0.12,
+              "delta": -0.08
+            },
+            {
+              "xy": [
+                0.3,
+                0.55
+              ],
+              "radius": 0.1,
+              "delta": -0.06
+            }
+          ],
+          "reason": "保留粗网格强主干，并用应力轨迹平滑其顶部与底部过渡；增加载荷向顶左、顶右支承的水平分流及向底中支承的竖向主干，底中到右下形成辅助传力，左下与右侧中部低效区减料。"
+        },
+        "moved": 0.26181174883824,
+        "gain": -0.14541003582693168,
+        "eqfe_delta": -88.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          124,
+          212
+        ]
+      },
+      {
+        "case": "train/problem_007900",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.48266983050514656,
+          "reference_disagreement": 0.44228124999999996
+        },
+        "left": "bare",
+        "right": "mean",
+        "recipe": {
+          "base": "PG1",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.0,
+                0.55,
+                0.55
+              ],
+              "weight": 0.85
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.25,
+                0.55,
+                0.62,
+                0.95
+              ],
+              "weight": 0.65
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.55,
+                0.35,
+                1.0,
+                0.65
+              ],
+              "weight": 0.55
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.390625,
+                0.71875
+              ],
+              "b": [
+                0.25,
+                1.0
+              ],
+              "width": 0.1,
+              "delta": 0.24
+            },
+            {
+              "a": [
+                0.390625,
+                0.71875
+              ],
+              "b": [
+                0.09375,
+                0.890625
+              ],
+              "width": 0.08,
+              "delta": 0.16
+            },
+            {
+              "a": [
+                1.0,
+                0.46875
+              ],
+              "b": [
+                0.546875,
+                1.0
+              ],
+              "width": 0.12,
+              "delta": 0.28
+            },
+            {
+              "a": [
+                1.0,
+                0.46875
+              ],
+              "b": [
+                0.25,
+                1.0
+              ],
+              "width": 0.09,
+              "delta": 0.18
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.82,
+                0.18
+              ],
+              "radius": 0.16,
+              "delta": -0.22
+            },
+            {
+              "xy": [
+                0.52,
+                0.58
+              ],
+              "radius": 0.12,
+              "delta": 0.12
+            }
+          ],
+          "reason": "以PG1均匀场为底，左下载荷接入区补密COARSE主干；A载荷经上左、左支承双路径，B载荷经斜拉至中上支承；右下低应力区减料。"
+        },
+        "moved": 0.21695878858640044,
+        "gain": -0.004725238442171431,
+        "eqfe_delta": 105.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          182,
+          77
+        ]
+      },
+      {
+        "case": "train/problem_018839",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.35724844257782884,
+          "reference_disagreement": 0.3413125
+        },
+        "left": "bare_alt",
+        "right": "mean",
+        "recipe": {
+          "base": "STRESS_TRAJ_B025",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.2,
+                0.0,
+                0.55,
+                0.24
+              ],
+              "weight": 0.85
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.36,
+                0.66,
+                0.66,
+                1.0
+              ],
+              "weight": 0.85
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.48,
+                0.16,
+                0.86
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.84,
+                0.45,
+                1.0,
+                0.76
+              ],
+              "weight": 0.65
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.3,
+                0.28,
+                0.62,
+                0.68
+              ],
+              "weight": 0.35
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.62,
+                0.15,
+                0.85,
+                0.4
+              ],
+              "weight": 0.25
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.375,
+                0.0
+              ],
+              "b": [
+                0.531,
+                1.0
+              ],
+              "width": 0.11,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.375,
+                0.0
+              ],
+              "b": [
+                0.0,
+                0.672
+              ],
+              "width": 0.1,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.0,
+                0.672
+              ],
+              "b": [
+                0.531,
+                1.0
+              ],
+              "width": 0.06,
+              "delta": 0.1
+            },
+            {
+              "a": [
+                0.531,
+                1.0
+              ],
+              "b": [
+                1.0,
+                0.609
+              ],
+              "width": 0.06,
+              "delta": 0.08
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.08,
+                0.1
+              ],
+              "radius": 0.14,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.88,
+                0.18
+              ],
+              "radius": 0.12,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.88,
+                0.92
+              ],
+              "radius": 0.12,
+              "delta": -0.14
+            },
+            {
+              "xy": [
+                0.1,
+                0.92
+              ],
+              "radius": 0.1,
+              "delta": -0.1
+            }
+          ],
+          "reason": "以STRESS均匀场为基，向COARSE的高密底载扩散区、顶中支承扇与左右支承带搬移材料；三主斜杆强化底载至三支承，上弦连接形成拱式传力，角部低应力区削弱。"
+        },
+        "moved": 0.25928810175447714,
+        "gain": 0.03007884261929661,
+        "eqfe_delta": 39.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          149,
+          110
+        ]
+      },
+      {
+        "case": "train/problem_028628",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.1288622293203372,
+          "reference_disagreement": 0.12160937499999999
+        },
+        "left": "bare",
+        "right": "mean",
+        "recipe": {
+          "base": "PG1",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.62,
+                0.38,
+                1.0,
+                0.82
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.0,
+                0.28,
+                0.25
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.25,
+                0.05,
+                0.75,
+                0.45
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.578
+              ],
+              "width": 0.07,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                0.984,
+                0.0
+              ],
+              "width": 0.1,
+              "delta": 0.18
+            },
+            {
+              "a": [
+                0.984,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.578
+              ],
+              "width": 0.08,
+              "delta": 0.24
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.5,
+                0.86
+              ],
+              "radius": 0.22,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.2,
+                0.72
+              ],
+              "radius": 0.18,
+              "delta": -0.15
+            }
+          ],
+          "reason": "以PG1对角主传力为骨架，导入COARSE的载荷接入与右下支承密集区，STRESS轨迹平滑中部；用斜撑连左支承到载荷并加底边拉杆，顶部低应力区减材。"
+        },
+        "moved": 0.25,
+        "gain": 21.963471546748703,
+        "eqfe_delta": 36.0,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          464
+        ]
+      },
+      {
+        "case": "train/problem_028628",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.1288622293203372,
+          "reference_disagreement": 0.12160937499999999
+        },
+        "left": "bare_alt",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.12,
+                0.08,
+                0.88,
+                0.7
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.3,
+                0.2,
+                0.8,
+                0.7
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.75,
+                0.45,
+                1.0,
+                0.9
+              ],
+              "weight": 0.8
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.578
+              ],
+              "width": 0.06,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                0.984,
+                0.0
+              ],
+              "width": 0.12,
+              "delta": 0.28
+            },
+            {
+              "a": [
+                0.984,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.578
+              ],
+              "width": 0.09,
+              "delta": 0.25
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.18,
+                0.82
+              ],
+              "radius": 0.18,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.55,
+                0.9
+              ],
+              "radius": 0.2,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.4,
+                0.55
+              ],
+              "radius": 0.18,
+              "delta": -0.12
+            }
+          ],
+          "reason": "以COARSE右部载荷集散为主，PG1补对角主拱，STRESS轨迹柔化中部；通过左支承—载荷斜拉、底边拉杆和右支承竖撑形成闭合传力，削减分散与顶部冗余。"
+        },
+        "moved": 0.4,
+        "gain": 22.24010492936248,
+        "eqfe_delta": 36.0,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          464
+        ]
+      }
+    ],
+    "coarse_medium": [
+      {
+        "case": "train/problem_007450",
+        "features": {
+          "load_count": 3,
+          "support_count": 3,
+          "volume_fraction": 0.18463806478332995,
+          "reference_disagreement": 0.19840625
+        },
+        "left": "bare_alt",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.2,
+                0.2,
+                0.8,
+                0.8
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.0,
+                0.35,
+                0.45
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.4,
+                0.65,
+                0.9,
+                1.0
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.3125
+              ],
+              "b": [
+                0.53125,
+                1.0
+              ],
+              "width": 0.09,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.53125,
+                1.0
+              ],
+              "b": [
+                0.9375,
+                1.0
+              ],
+              "width": 0.08,
+              "delta": 0.16
+            },
+            {
+              "a": [
+                0.96875,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.296875
+              ],
+              "width": 0.1,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.0,
+                0.3125
+              ],
+              "b": [
+                0.890625,
+                0.5625
+              ],
+              "width": 0.07,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.85,
+                0.35
+              ],
+              "radius": 0.15,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.25,
+                0.75
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            }
+          ],
+          "reason": "以COARSE30_MPC的右侧高密度主干为基础，用应力轨迹区平滑中部腹板，补强左中载荷到顶部/右中支承的斜向路径，并削减右下次要汇合区。"
+        },
+        "moved": 0.24831392170948502,
+        "gain": -1.7200596558324843,
+        "eqfe_delta": 63.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          349,
+          287
+        ]
+      },
+      {
+        "case": "train/problem_023678",
+        "features": {
+          "load_count": 7,
+          "support_count": 2,
+          "volume_fraction": 0.34329082820701673,
+          "reference_disagreement": 0.258828125
+        },
+        "left": "bare_alt",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.0,
+                0.25,
+                0.45
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.55,
+                0.22,
+                0.95
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.25,
+                0.0,
+                0.7,
+                0.25
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.5,
+                0.45,
+                0.85,
+                0.95
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.7,
+                0.15,
+                1.0,
+                0.75
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.3,
+                0.2,
+                0.65,
+                0.6
+              ],
+              "weight": 0.7
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.78
+              ],
+              "b": [
+                0.0,
+                0.0
+              ],
+              "width": 0.1,
+              "delta": 0.26
+            },
+            {
+              "a": [
+                0.64,
+                1.0
+              ],
+              "b": [
+                1.0,
+                0.61
+              ],
+              "width": 0.08,
+              "delta": 0.24
+            },
+            {
+              "a": [
+                0.58,
+                0.72
+              ],
+              "b": [
+                0.95,
+                0.0
+              ],
+              "width": 0.1,
+              "delta": 0.28
+            },
+            {
+              "a": [
+                0.59,
+                0.0
+              ],
+              "b": [
+                0.0,
+                0.0
+              ],
+              "width": 0.08,
+              "delta": 0.18
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.28,
+                0.55
+              ],
+              "radius": 0.12,
+              "delta": -0.15
+            },
+            {
+              "xy": [
+                0.82,
+                0.88
+              ],
+              "radius": 0.15,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.55,
+                0.3
+              ],
+              "radius": 0.1,
+              "delta": -0.12
+            }
+          ],
+          "reason": "以COARSE30_MPC的右侧拱形传力为骨架，左下支承与底部弦由应力轨迹补强；左侧载荷分别经斜压杆入左下支承和中部节点，顶部与右侧载荷汇入右下支承，形成分叉式传力并削减中间与右上空区材料。"
+        },
+        "moved": 0.23748036320013668,
+        "gain": -1.0392343249594038,
+        "eqfe_delta": 12.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          166,
+          155
+        ]
+      },
+      {
+        "case": "train/problem_022704",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.44098194563973603,
+          "reference_disagreement": 0.3659375
+        },
+        "left": "bare_alt",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.35,
+                0.3,
+                0.75,
+                0.75
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.6,
+                0.1,
+                1.0,
+                0.45
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.15,
+                0.6,
+                0.5,
+                0.95
+              ],
+              "weight": 0.6
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.35,
+                0.0,
+                0.65,
+                0.2
+              ],
+              "weight": 0.7
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.89,
+                0.16
+              ],
+              "b": [
+                0.65,
+                0.45
+              ],
+              "width": 0.14,
+              "delta": 0.3
+            },
+            {
+              "a": [
+                0.65,
+                0.45
+              ],
+              "b": [
+                0.25,
+                0.89
+              ],
+              "width": 0.1,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.48,
+                0.03
+              ],
+              "b": [
+                0.6,
+                0.35
+              ],
+              "width": 0.12,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.65,
+                0.45
+              ],
+              "b": [
+                0.92,
+                0.77
+              ],
+              "width": 0.08,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.08,
+                0.1
+              ],
+              "radius": 0.2,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.15,
+                0.25
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            },
+            {
+              "xy": [
+                0.4,
+                0.9
+              ],
+              "radius": 0.08,
+              "delta": -0.08
+            }
+          ],
+          "reason": "以COARSE30_MPC的高密度骨架为底，中央用PG1软化重组主干，右下载荷至右支承与左上支承分别引入应力轨迹路径，多连接线形成载荷—主干—三支承的强汇合传力。"
+        },
+        "moved": 0.1448408181903981,
+        "gain": -0.01639494260805563,
+        "eqfe_delta": -53.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          114,
+          168
+        ]
+      },
+      {
+        "case": "train/problem_002116",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.4473678461417929,
+          "reference_disagreement": 0.395921875
+        },
+        "left": "bare",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.0,
+                0.45,
+                0.45
+              ],
+              "weight": 0.55
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.55,
+                0.3,
+                1.0
+              ],
+              "weight": 0.85
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.55,
+                0.45,
+                1.0,
+                0.85
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.14,
+                0.06
+              ],
+              "b": [
+                0.42,
+                0.02
+              ],
+              "width": 0.1,
+              "delta": 0.18
+            },
+            {
+              "a": [
+                0.08,
+                0.15
+              ],
+              "b": [
+                0.047,
+                0.92
+              ],
+              "width": 0.075,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.45,
+                0.42
+              ],
+              "b": [
+                0.96,
+                0.72
+              ],
+              "width": 0.1,
+              "delta": 0.16
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.9,
+                0.92
+              ],
+              "radius": 0.14,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.75,
+                0.2
+              ],
+              "radius": 0.12,
+              "delta": -0.15
+            }
+          ],
+          "reason": "以粗网格主干为基，补左上支承连接、直接下支承短传力与右侧斜撑，并削弱右上和右下空隙，避免多余材料。"
+        },
+        "moved": 0.1641376609416759,
+        "gain": 0.0010374907555954493,
+        "eqfe_delta": 64.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          123,
+          60
+        ]
+      },
+      {
+        "case": "train/problem_019582",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.3043379354249859,
+          "reference_disagreement": 0.296640625
+        },
+        "left": "bare_alt",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.05,
+                0.72,
+                0.4,
+                1.0
+              ],
+              "weight": 0.85
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.05,
+                0.0,
+                0.38,
+                0.22
+              ],
+              "weight": 0.75
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.3,
+                0.35,
+                0.7,
+                0.72
+              ],
+              "weight": 0.45
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.84,
+                0.02
+              ],
+              "b": [
+                0.66,
+                0.2
+              ],
+              "width": 0.12,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.66,
+                0.2
+              ],
+              "b": [
+                0.46,
+                0.46
+              ],
+              "width": 0.1,
+              "delta": 0.18
+            },
+            {
+              "a": [
+                0.46,
+                0.46
+              ],
+              "b": [
+                0.22,
+                0.98
+              ],
+              "width": 0.09,
+              "delta": 0.16
+            },
+            {
+              "a": [
+                0.22,
+                0.03
+              ],
+              "b": [
+                0.44,
+                0.26
+              ],
+              "width": 0.08,
+              "delta": 0.14
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.78,
+                0.78
+              ],
+              "radius": 0.18,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.1,
+                0.45
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            },
+            {
+              "xy": [
+                0.45,
+                0.35
+              ],
+              "radius": 0.1,
+              "delta": 0.12
+            }
+          ],
+          "reason": "以COARSE30的集中斜带为主，顶部与底部支承区引入PG1补强连接，中部用STRESS平滑汇合；连接线强化右下载荷至斜带、再分向右上支承和左下支承，形成不同传力重组。"
+        },
+        "moved": 0.1472546391964426,
+        "gain": 0.056303566195403665,
+        "eqfe_delta": 207.0,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          294
+        ]
+      },
+      {
+        "case": "train/problem_028871",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.1299142379870349,
+          "reference_disagreement": 0.159609375
+        },
+        "left": "bare",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.0,
+                1.0,
+                0.13
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.3,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "weight": 0.55
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.42,
+                0.18,
+                0.62
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.34,
+                0.0,
+                0.55,
+                0.22
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.55,
+                0.65,
+                0.95,
+                1.0
+              ],
+              "weight": 0.45
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.9375,
+                0.0
+              ],
+              "b": [
+                0.421875,
+                1.0
+              ],
+              "width": 0.09,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.34375,
+                0.015625
+              ],
+              "b": [
+                0.046875,
+                0.0
+              ],
+              "width": 0.1,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.34375,
+                0.015625
+              ],
+              "b": [
+                0.0,
+                0.53125
+              ],
+              "width": 0.06,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.75,
+                0.45
+              ],
+              "radius": 0.14,
+              "delta": -0.12
+            },
+            {
+              "xy": [
+                0.25,
+                0.75
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            }
+          ],
+          "reason": "底边主梁传递两载荷至左下支承；右载经斜拱传至顶部支承；左中支承作侧向锚固，局部弱化非传力腹区。"
+        },
+        "moved": 0.16414732993729556,
+        "gain": 3.007829955058694,
+        "eqfe_delta": -35.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          118,
+          154
+        ]
+      },
+      {
+        "case": "train/problem_000008",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.21393619775098704,
+          "reference_disagreement": 0.176453125
+        },
+        "left": "bare",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.02,
+                0.0,
+                0.2,
+                1.0
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.18,
+                0.25,
+                0.98,
+                0.78
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.2,
+                0.55,
+                0.65,
+                0.95
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.05,
+                0.02
+              ],
+              "b": [
+                0.11,
+                0.96
+              ],
+              "width": 0.06,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.08,
+                0.08
+              ],
+              "b": [
+                0.99,
+                0.64
+              ],
+              "width": 0.07,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.11,
+                0.96
+              ],
+              "b": [
+                1.0,
+                0.64
+              ],
+              "width": 0.04,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.78,
+                0.12
+              ],
+              "radius": 0.16,
+              "delta": -0.25
+            },
+            {
+              "xy": [
+                0.86,
+                0.88
+              ],
+              "radius": 0.12,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.55,
+                0.18
+              ],
+              "radius": 0.12,
+              "delta": -0.12
+            }
+          ],
+          "reason": "以粗网格为底，左列主脊承接荷载并直达左上固定支承；斜带把底部荷载引向右中支承，顶部弦连接两支承；削弱右下与右上低应力区，形成左脊加斜撑的传力路径。"
+        },
+        "moved": 0.25,
+        "gain": 3.3227514015945814,
+        "eqfe_delta": -2.0,
+        "convergence": [
+          "converged",
+          "censored"
+        ],
+        "stop_steps": [
+          497,
+          500
+        ]
+      }
+    ],
+    "coarse_medium_mean": [
+      {
+        "case": "train/problem_003041",
+        "features": {
+          "load_count": 2,
+          "support_count": 2,
+          "volume_fraction": 0.10301392628462831,
+          "reference_disagreement": 0.12157812499999998
+        },
+        "left": "bare",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.22,
+                0.36,
+                0.78
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.34,
+                0.55,
+                0.88,
+                0.98
+              ],
+              "weight": 0.7
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.375,
+                0.0
+              ],
+              "b": [
+                0.25,
+                0.42
+              ],
+              "width": 0.09,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.640625,
+                1.0
+              ],
+              "b": [
+                0.0,
+                0.890625
+              ],
+              "width": 0.08,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.25,
+                0.42
+              ],
+              "b": [
+                0.015625,
+                0.484375
+              ],
+              "width": 0.07,
+              "delta": 0.16
+            },
+            {
+              "a": [
+                0.25,
+                0.42
+              ],
+              "b": [
+                0.0,
+                0.890625
+              ],
+              "width": 0.06,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.78,
+                0.08
+              ],
+              "radius": 0.14,
+              "delta": -0.16
+            },
+            {
+              "xy": [
+                0.78,
+                0.42
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            }
+          ],
+          "reason": "以COARSE30_MPC为底，用PG1补强左下主干并向中部汇合；用应力轨迹补强顶部载荷至左上支承的传力，使底部载荷经中部节点接入左支承。"
+        },
+        "moved": 0.25,
+        "gain": -4.059962225766944,
+        "eqfe_delta": -349.0,
+        "convergence": [
+          "converged",
+          "censored"
+        ],
+        "stop_steps": [
+          151,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_008106",
+        "features": {
+          "load_count": 1,
+          "support_count": 4,
+          "volume_fraction": 0.18063721725423823,
+          "reference_disagreement": 0.23339062500000002
+        },
+        "left": "bare",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.55,
+                0.35,
+                0.95,
+                0.7
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.5,
+                0.4,
+                0.8,
+                0.65
+              ],
+              "weight": 0.5
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.7,
+                0.35,
+                1.0
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.15,
+                0.55,
+                0.5,
+                0.95
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.703,
+                0.484
+              ],
+              "b": [
+                0.938,
+                0.281
+              ],
+              "width": 0.1,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.703,
+                0.484
+              ],
+              "b": [
+                0.234,
+                1.0
+              ],
+              "width": 0.09,
+              "delta": 0.16
+            },
+            {
+              "a": [
+                0.0,
+                1.0
+              ],
+              "b": [
+                0.234,
+                1.0
+              ],
+              "width": 0.06,
+              "delta": 0.1
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.45,
+                0.55
+              ],
+              "radius": 0.12,
+              "delta": -0.12
+            },
+            {
+              "xy": [
+                0.2,
+                0.2
+              ],
+              "radius": 0.15,
+              "delta": -0.18
+            }
+          ],
+          "reason": "保留COARSE主斜带；在载荷附近用应力轨迹和PG1平滑，补强左上支承与右下支承拉杆，中央交叉处减密，使载荷经斜带分流到两处支承。"
+        },
+        "moved": 0.21719215092975788,
+        "gain": -2.742946690213932,
+        "eqfe_delta": 8.999999999999972,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          256,
+          247
+        ]
+      },
+      {
+        "case": "train/problem_023652",
+        "features": {
+          "load_count": 2,
+          "support_count": 5,
+          "volume_fraction": 0.4793224994198101,
+          "reference_disagreement": 0.36903125
+        },
+        "left": "bare_alt",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.0,
+                0.35,
+                0.35
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.25,
+                0.25,
+                0.65,
+                0.75
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.75,
+                0.5,
+                1.0
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.75,
+                0.75,
+                1.0,
+                1.0
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.9375
+              ],
+              "b": [
+                1.0,
+                0.796875
+              ],
+              "width": 0.06,
+              "delta": 0.18
+            },
+            {
+              "a": [
+                0.453125,
+                0.703125
+              ],
+              "b": [
+                0.0,
+                0.0625
+              ],
+              "width": 0.08,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.453125,
+                0.703125
+              ],
+              "b": [
+                0.515625,
+                1.0
+              ],
+              "width": 0.06,
+              "delta": 0.15
+            },
+            {
+              "a": [
+                0.0,
+                0.0625
+              ],
+              "b": [
+                0.515625,
+                1.0
+              ],
+              "width": 0.05,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.55,
+                0.55
+              ],
+              "radius": 0.15,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.9,
+                0.1
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            },
+            {
+              "xy": [
+                0.15,
+                0.9
+              ],
+              "radius": 0.1,
+              "delta": -0.08
+            }
+          ],
+          "reason": "以MPC离散主干为骨架，用PG1平滑底部左支承和中上支承区，中左载荷改走左下主斜杆并辅以中上竖拱，左上载荷经右倾长斜杆接入右侧支承；中央软补丁降低拥挤区材料，形成与方案一不同的外拱内斜传力路径。"
+        },
+        "moved": 0.1441614085398014,
+        "gain": -0.0656043619365887,
+        "eqfe_delta": 43.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          235,
+          192
+        ]
+      },
+      {
+        "case": "train/problem_024513",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.2906454354981448,
+          "reference_disagreement": 0.33715625000000005
+        },
+        "left": "bare",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.5,
+                0.55,
+                1.0
+              ],
+              "weight": 0.65
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.5,
+                0.0,
+                1.0,
+                0.25
+              ],
+              "weight": 0.45
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.359,
+                0.97
+              ],
+              "b": [
+                0.453,
+                0.97
+              ],
+              "width": 0.07,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.45,
+                0.25
+              ],
+              "b": [
+                0.75,
+                0.156
+              ],
+              "width": 0.08,
+              "delta": 0.18
+            },
+            {
+              "a": [
+                0.21875,
+                0.0
+              ],
+              "b": [
+                0.0,
+                0.156
+              ],
+              "width": 0.09,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.7,
+                0.8
+              ],
+              "radius": 0.15,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.95,
+                0.65
+              ],
+              "radius": 0.15,
+              "delta": -0.15
+            }
+          ],
+          "reason": "以COARSE主干为骨架，上段引入应力轨迹使顶部载荷向顶部支承平滑汇入；下右用PG1弱化并借中心到右支承连接分散支承反力，底部载荷与左支承补线形成短传力路径，右上软补丁去掉未参与传力的材料。"
+        },
+        "moved": 0.16594773036532928,
+        "gain": -0.00722533254187141,
+        "eqfe_delta": 6.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          66,
+          60
+        ]
+      },
+      {
+        "case": "train/problem_022302",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.33898462676071445,
+          "reference_disagreement": 0.33453125
+        },
+        "left": "bare_alt",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.0,
+                0.25,
+                1.0
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.1,
+                0.25,
+                0.95,
+                0.95
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.35,
+                0.0,
+                0.8,
+                0.4
+              ],
+              "weight": 0.5
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.45,
+                0.55,
+                0.75,
+                1.0
+              ],
+              "weight": 0.5
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.953
+              ],
+              "b": [
+                0.2,
+                0.8
+              ],
+              "width": 0.1,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.2,
+                0.8
+              ],
+              "b": [
+                0.656,
+                1.0
+              ],
+              "width": 0.09,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.0,
+                0.047
+              ],
+              "b": [
+                0.32,
+                0.16
+              ],
+              "width": 0.08,
+              "delta": 0.15
+            },
+            {
+              "a": [
+                0.32,
+                0.16
+              ],
+              "b": [
+                0.6,
+                0.78
+              ],
+              "width": 0.07,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.82,
+                0.1
+              ],
+              "radius": 0.18,
+              "delta": -0.25
+            },
+            {
+              "xy": [
+                0.5,
+                0.3
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            },
+            {
+              "xy": [
+                0.88,
+                0.55
+              ],
+              "radius": 0.12,
+              "delta": -0.15
+            }
+          ],
+          "reason": "以COARSE左柱和右上支承芯为骨架，用STRESS_TRAJ应力扇填实左上至右上的主传力带，并用PG1补左下与下弦；新增顶部短斜撑和底左-中下斜杆，右下及中右低应力区减料。"
+        },
+        "moved": 0.25,
+        "gain": 0.00506020658892492,
+        "eqfe_delta": 4.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          154,
+          150
+        ]
+      },
+      {
+        "case": "train/problem_000008",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.21393619775098704,
+          "reference_disagreement": 0.176453125
+        },
+        "left": "bare",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.02,
+                0.0,
+                0.2,
+                1.0
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.18,
+                0.25,
+                0.98,
+                0.78
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.2,
+                0.55,
+                0.65,
+                0.95
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.05,
+                0.02
+              ],
+              "b": [
+                0.11,
+                0.96
+              ],
+              "width": 0.06,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.08,
+                0.08
+              ],
+              "b": [
+                0.99,
+                0.64
+              ],
+              "width": 0.07,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.11,
+                0.96
+              ],
+              "b": [
+                1.0,
+                0.64
+              ],
+              "width": 0.04,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.78,
+                0.12
+              ],
+              "radius": 0.16,
+              "delta": -0.25
+            },
+            {
+              "xy": [
+                0.86,
+                0.88
+              ],
+              "radius": 0.12,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.55,
+                0.18
+              ],
+              "radius": 0.12,
+              "delta": -0.12
+            }
+          ],
+          "reason": "以粗网格为底，左列主脊承接荷载并直达左上固定支承；斜带把底部荷载引向右中支承，顶部弦连接两支承；削弱右下与右上低应力区，形成左脊加斜撑的传力路径。"
+        },
+        "moved": 0.25,
+        "gain": 2.5232026736304647,
+        "eqfe_delta": -3.0,
+        "convergence": [
+          "converged",
+          "censored"
+        ],
+        "stop_steps": [
+          497,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_028871",
+        "features": {
+          "load_count": 2,
+          "support_count": 3,
+          "volume_fraction": 0.1299142379870349,
+          "reference_disagreement": 0.159609375
+        },
+        "left": "bare",
+        "right": "mean",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "medium",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.0,
+                1.0,
+                0.13
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.3,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "weight": 0.55
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.42,
+                0.18,
+                0.62
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.34,
+                0.0,
+                0.55,
+                0.22
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.55,
+                0.65,
+                0.95,
+                1.0
+              ],
+              "weight": 0.45
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.9375,
+                0.0
+              ],
+              "b": [
+                0.421875,
+                1.0
+              ],
+              "width": 0.09,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.34375,
+                0.015625
+              ],
+              "b": [
+                0.046875,
+                0.0
+              ],
+              "width": 0.1,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.34375,
+                0.015625
+              ],
+              "b": [
+                0.0,
+                0.53125
+              ],
+              "width": 0.06,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.75,
+                0.45
+              ],
+              "radius": 0.14,
+              "delta": -0.12
+            },
+            {
+              "xy": [
+                0.25,
+                0.75
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            }
+          ],
+          "reason": "底边主梁传递两载荷至左下支承；右载经斜拱传至顶部支承；左中支承作侧向锚固，局部弱化非传力腹区。"
+        },
+        "moved": 0.16414732993729556,
+        "gain": 2.724426264432356,
+        "eqfe_delta": -54.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          118,
+          172
+        ]
+      }
+    ],
+    "large_edit": [
+      {
+        "case": "train/problem_009119",
+        "features": {
+          "load_count": 3,
+          "support_count": 4,
+          "volume_fraction": 0.16315867635162212,
+          "reference_disagreement": 0.15165625000000002
+        },
+        "left": "bare_alt",
+        "right": "STRESS_TRAJ_B025",
+        "recipe": {
+          "base": "STRESS_TRAJ_B025",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.15,
+                0.82,
+                0.85,
+                1.0
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.45,
+                0.18,
+                0.75
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.75,
+                0.05,
+                1.0,
+                0.75
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.2,
+                0.0,
+                0.82,
+                0.22
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.28,
+                0.3,
+                0.68,
+                0.78
+              ],
+              "weight": 0.35
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.2,
+                0.95
+              ],
+              "b": [
+                0.25,
+                0.05
+              ],
+              "width": 0.1,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.2,
+                0.95
+              ],
+              "b": [
+                0.82,
+                0.95
+              ],
+              "width": 0.1,
+              "delta": 0.15
+            },
+            {
+              "a": [
+                0.94,
+                0.68
+              ],
+              "b": [
+                0.8,
+                0.05
+              ],
+              "width": 0.1,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.02,
+                0.47
+              ],
+              "b": [
+                0.22,
+                0.05
+              ],
+              "width": 0.08,
+              "delta": 0.2
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.5,
+                0.5
+              ],
+              "radius": 0.18,
+              "delta": -0.25
+            },
+            {
+              "xy": [
+                0.08,
+                0.86
+              ],
+              "radius": 0.1,
+              "delta": -0.15
+            },
+            {
+              "xy": [
+                0.52,
+                0.12
+              ],
+              "radius": 0.12,
+              "delta": -0.15
+            },
+            {
+              "xy": [
+                0.66,
+                0.8
+              ],
+              "radius": 0.12,
+              "delta": -0.15
+            }
+          ],
+          "reason": "稀疏参考用于顶弦、左竖、右竖和底弦，形成桁架式主传力；顶载分两路：向左下支承的斜撑与向右上支承的顶弦；右中载荷经右竖/斜撑下传；左中载荷经左竖与左下斜撑传到支承；中央软补丁降低无效区密度。"
+        },
+        "moved": 0.4,
+        "gain": -130.3215411489075,
+        "eqfe_delta": 409.20226306083117,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          95
+        ]
+      },
+      {
+        "case": "train/problem_021797",
+        "features": {
+          "load_count": 2,
+          "support_count": 4,
+          "volume_fraction": 0.115437125666769,
+          "reference_disagreement": 0.11467187499999999
+        },
+        "left": "bare_alt",
+        "right": "STRESS_TRAJ_B025",
+        "recipe": {
+          "base": "STRESS_TRAJ_B025",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.25,
+                0.125,
+                0.5
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.5,
+                0.0,
+                1.0,
+                0.125
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.25,
+                0.75,
+                1.0,
+                0.875
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.0,
+                0.4,
+                0.3
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.3,
+                0.3,
+                0.7,
+                0.7
+              ],
+              "weight": 0.35
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.484375
+              ],
+              "b": [
+                0.765625,
+                0.078125
+              ],
+              "width": 0.1,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.0,
+                0.21875
+              ],
+              "b": [
+                0.984375,
+                0.0
+              ],
+              "width": 0.08,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.140625,
+                1.0
+              ],
+              "b": [
+                0.765625,
+                0.078125
+              ],
+              "width": 0.07,
+              "delta": 0.14
+            },
+            {
+              "a": [
+                0.984375,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.84375
+              ],
+              "width": 0.06,
+              "delta": 0.12
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.5,
+                0.5
+              ],
+              "radius": 0.18,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.2,
+                0.65
+              ],
+              "radius": 0.12,
+              "delta": -0.12
+            },
+            {
+              "xy": [
+                0.65,
+                0.35
+              ],
+              "radius": 0.14,
+              "delta": -0.14
+            }
+          ],
+          "reason": "以应力轨迹为底并注入粗网格带：左载经斜撑汇入右下支承，左支承与右下载荷连成底弦，上支到右下支作斜弦，右载到右支竖连；中央负补丁挖出空腹区，形成不同于外框的斜撑传力。"
+        },
+        "moved": 0.38680681674833073,
+        "gain": -55.68222693218541,
+        "eqfe_delta": 301.20226306083117,
+        "convergence": [
+          "censored",
+          "converged"
+        ],
+        "stop_steps": [
+          500,
+          203
+        ]
+      },
+      {
+        "case": "train/problem_019017",
+        "features": {
+          "load_count": 4,
+          "support_count": 3,
+          "volume_fraction": 0.16828227772329396,
+          "reference_disagreement": 0.171609375
+        },
+        "left": "bare",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.75,
+                1.0,
+                1.0
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.0,
+                0.0,
+                1.0,
+                0.25
+              ],
+              "weight": 0.4
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.75,
+                0.25,
+                1.0,
+                0.75
+              ],
+              "weight": 0.6
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.0,
+                0.25,
+                0.25,
+                0.75
+              ],
+              "weight": 0.6
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.02,
+                0.12
+              ],
+              "b": [
+                0.02,
+                0.82
+              ],
+              "width": 0.08,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.98,
+                0.58
+              ],
+              "b": [
+                0.8,
+                0.98
+              ],
+              "width": 0.08,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.39,
+                0.02
+              ],
+              "b": [
+                0.5,
+                0.98
+              ],
+              "width": 0.1,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.5,
+                0.98
+              ],
+              "b": [
+                0.8,
+                0.98
+              ],
+              "width": 0.07,
+              "delta": 0.18
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.5,
+                0.55
+              ],
+              "radius": 0.12,
+              "delta": -0.12
+            },
+            {
+              "xy": [
+                0.15,
+                0.5
+              ],
+              "radius": 0.1,
+              "delta": -0.08
+            }
+          ],
+          "reason": "保留COARSE主干骨架，补强左、右立柱及中央斜拱以连接三处支承和载荷，顶带把中部荷载导向右上支承，圆补丁削减中腹冗余。"
+        },
+        "moved": 0.31899322471265196,
+        "gain": -0.15209558558235692,
+        "eqfe_delta": -202.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          259,
+          462
+        ]
+      },
+      {
+        "case": "train/problem_023573",
+        "features": {
+          "load_count": 1,
+          "support_count": 4,
+          "volume_fraction": 0.20548655207603397,
+          "reference_disagreement": 0.287625
+        },
+        "left": "bare_alt",
+        "right": "PG1",
+        "recipe": {
+          "base": "PG1",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.5,
+                0.65,
+                0.8,
+                1.0
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.45,
+                0.35,
+                0.72,
+                0.75
+              ],
+              "weight": 0.9
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.55,
+                0.05,
+                0.82,
+                0.38
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.05,
+                0.45,
+                0.35,
+                0.72
+              ],
+              "weight": 0.5
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.55,
+                1.0
+              ],
+              "b": [
+                0.75,
+                0.0
+              ],
+              "width": 0.14,
+              "delta": 0.28
+            },
+            {
+              "a": [
+                0.55,
+                1.0
+              ],
+              "b": [
+                0.58,
+                0.25
+              ],
+              "width": 0.12,
+              "delta": 0.22
+            },
+            {
+              "a": [
+                0.55,
+                0.75
+              ],
+              "b": [
+                0.58,
+                0.25
+              ],
+              "width": 0.1,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.18,
+                0.62
+              ],
+              "radius": 0.15,
+              "delta": -0.15
+            },
+            {
+              "xy": [
+                0.38,
+                0.18
+              ],
+              "radius": 0.1,
+              "delta": -0.1
+            }
+          ],
+          "reason": "载荷区用COARSE30_MPC形成紧凑接入块，主传力改为向底部两支承下行：中段与底段由STRESS_TRAJ_B025强化，保留左侧PG1弱连接作稳定；负补丁抑制左中与左下非主路径材料。"
+        },
+        "moved": 0.30372851666926015,
+        "gain": 0.0008720123112593292,
+        "eqfe_delta": 152.2022630608312,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          207,
+          60
+        ]
+      },
+      {
+        "case": "train/problem_028571",
+        "features": {
+          "load_count": 1,
+          "support_count": 3,
+          "volume_fraction": 0.20520354589798628,
+          "reference_disagreement": 0.27060937500000004
+        },
+        "left": "bare_alt",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.1,
+                0.0,
+                0.55,
+                0.65
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.35,
+                0.55,
+                0.7,
+                1.0
+              ],
+              "weight": 0.8
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.25,
+                0.2,
+                0.75,
+                0.8
+              ],
+              "weight": 0.5
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.18,
+                0.02
+              ],
+              "b": [
+                0.02,
+                0.56
+              ],
+              "width": 0.05,
+              "delta": 0.12
+            },
+            {
+              "a": [
+                0.19,
+                0.02
+              ],
+              "b": [
+                0.6,
+                0.98
+              ],
+              "width": 0.04,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.3,
+                0.4
+              ],
+              "b": [
+                0.02,
+                0.56
+              ],
+              "width": 0.06,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.05,
+                0.2
+              ],
+              "radius": 0.12,
+              "delta": -0.25
+            },
+            {
+              "xy": [
+                0.12,
+                0.08
+              ],
+              "radius": 0.15,
+              "delta": -0.15
+            },
+            {
+              "xy": [
+                0.25,
+                0.85
+              ],
+              "radius": 0.15,
+              "delta": -0.15
+            }
+          ],
+          "reason": "保留COARSE左下密实左柱承担左中支承路径，但引入PG1斜带把载荷更直接引向右上支承；应力轨迹区扩散中部汇合，补链接强化载荷到左中与顶支的传力，并挖除左柱下段和下左块体中过密冗余。"
+        },
+        "moved": 0.3408465121215125,
+        "gain": 0.418924670181009,
+        "eqfe_delta": -91.0,
+        "convergence": [
+          "converged",
+          "converged"
+        ],
+        "stop_steps": [
+          389,
+          481
+        ]
+      },
+      {
+        "case": "train/problem_028628",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.1288622293203372,
+          "reference_disagreement": 0.12160937499999999
+        },
+        "left": "bare_alt",
+        "right": "COARSE30_MPC",
+        "recipe": {
+          "base": "COARSE30_MPC",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "PG1",
+              "box": [
+                0.12,
+                0.08,
+                0.88,
+                0.7
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "STRESS_TRAJ_B025",
+              "box": [
+                0.3,
+                0.2,
+                0.8,
+                0.7
+              ],
+              "weight": 0.7
+            },
+            {
+              "source": "PG1",
+              "box": [
+                0.75,
+                0.45,
+                1.0,
+                0.9
+              ],
+              "weight": 0.8
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.578
+              ],
+              "width": 0.06,
+              "delta": 0.2
+            },
+            {
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                0.984,
+                0.0
+              ],
+              "width": 0.12,
+              "delta": 0.28
+            },
+            {
+              "a": [
+                0.984,
+                0.0
+              ],
+              "b": [
+                1.0,
+                0.578
+              ],
+              "width": 0.09,
+              "delta": 0.25
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.18,
+                0.82
+              ],
+              "radius": 0.18,
+              "delta": -0.18
+            },
+            {
+              "xy": [
+                0.55,
+                0.9
+              ],
+              "radius": 0.2,
+              "delta": -0.2
+            },
+            {
+              "xy": [
+                0.4,
+                0.55
+              ],
+              "radius": 0.18,
+              "delta": -0.12
+            }
+          ],
+          "reason": "以COARSE右部载荷集散为主，PG1补对角主拱，STRESS轨迹柔化中部；通过左支承—载荷斜拉、底边拉杆和右支承竖撑形成闭合传力，削减分散与顶部冗余。"
+        },
+        "moved": 0.4,
+        "gain": 22.508176583545,
+        "eqfe_delta": 1.0,
+        "convergence": [
+          "censored",
+          "censored"
+        ],
+        "stop_steps": [
+          500,
+          500
+        ]
+      },
+      {
+        "case": "train/problem_020368",
+        "features": {
+          "load_count": 1,
+          "support_count": 2,
+          "volume_fraction": 0.1171711537786854,
+          "reference_disagreement": 0.1064375
+        },
+        "left": "bare",
+        "right": "STRESS_TRAJ_B025",
+        "recipe": {
+          "base": "STRESS_TRAJ_B025",
+          "strength": "strong",
+          "regions": [
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.0,
+                0.72,
+                0.32,
+                1.0
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.62,
+                0.0,
+                1.0,
+                0.22
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.82,
+                0.62,
+                1.0,
+                0.92
+              ],
+              "weight": 1.0
+            },
+            {
+              "source": "COARSE30_MPC",
+              "box": [
+                0.3,
+                0.28,
+                0.72,
+                0.65
+              ],
+              "weight": 0.7
+            }
+          ],
+          "links": [
+            {
+              "a": [
+                0.08,
+                0.92
+              ],
+              "b": [
+                0.86,
+                0.08
+              ],
+              "width": 0.09,
+              "delta": 0.25
+            },
+            {
+              "a": [
+                0.55,
+                0.55
+              ],
+              "b": [
+                0.97,
+                0.77
+              ],
+              "width": 0.07,
+              "delta": 0.18
+            },
+            {
+              "a": [
+                0.25,
+                0.75
+              ],
+              "b": [
+                0.55,
+                0.55
+              ],
+              "width": 0.07,
+              "delta": 0.15
+            }
+          ],
+          "patches": [
+            {
+              "xy": [
+                0.15,
+                0.35
+              ],
+              "radius": 0.14,
+              "delta": -0.12
+            },
+            {
+              "xy": [
+                0.65,
+                0.75
+              ],
+              "radius": 0.12,
+              "delta": -0.1
+            }
+          ],
+          "reason": "以应力轨迹为底，强化左上载荷接入、右下与右上支承座，并用显式斜向主干及上部分支把载荷汇入两支承；中部软补丁抑制散布材料。"
+        },
+        "moved": 0.33334512054216026,
+        "gain": 27.254272909182564,
+        "eqfe_delta": 4.2022630608311715,
+        "convergence": [
+          "censored",
+          "censored"
+        ],
+        "stop_steps": [
+          500,
+          500
+        ]
+      }
+    ]
+  },
+  "rule_slots": [
+    {
+      "feature": "reference_disagreement",
+      "op": "<",
+      "threshold": 0.25,
+      "evidence_group": "near"
+    },
+    {
+      "feature": "reference_disagreement",
+      "op": ">=",
+      "threshold": 0.25,
+      "evidence_group": "far"
+    },
+    {
+      "feature": "volume_fraction",
+      "op": "<=",
+      "threshold": 0.15,
+      "evidence_group": "low_volume"
+    }
+  ]
+}
