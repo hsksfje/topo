@@ -1,0 +1,14 @@
+{
+  "purpose": "Original META64 64x64 test_ood300, physical inputs and replayed benchmark endpoints",
+  "benchmark_source": "output/topo_share/extracted/new_package/results_id_ood/full_evaluation/test_ood300",
+  "original_manifest_sha256": "fff9db225ada0e190a064a595096ae8a7beb9fa5a9b4623e751c0d38618aa430",
+  "min_OC": 60,
+  "max_OC": 500,
+  "sha256": {
+    "test_ood300.jsonl": "fff9db225ada0e190a064a595096ae8a7beb9fa5a9b4623e751c0d38618aa430",
+    "physical.zip": "0ec86e8e05b03d5cd162dc79c106e05eb462d0c76ae34737e2b731e74fd7f953",
+    "Skill.json": "6dce2c4687c7d0b86e015456707106fc65c25b6a5d0538e39136622f40a66364",
+    "FROZEN.json": "d1c43f1cae9b456192d84e1bf37079f22044690135d75b5a3c108307d956e774",
+    "baselines.json": "0a50b18eb3f6be6eeed2e3615df06ac223d574faf50056095bc6f4183ac10448"
+  }
+}
