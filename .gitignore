@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+runs/
+NITO_Public/
+NGTO-C04-inputs*.zip
+standalone/InitSkill-Multiref-Campaign/
+standalone/InitSkill-Multiref-ID300/
+standalone/InitSkill-Benchmark/
+standalone/InitSkill-C04-CR300/data/
+standalone/c04_archive.json
