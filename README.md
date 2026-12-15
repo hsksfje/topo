@@ -1,6 +1,8 @@
-# NG-TO · META64／C04 复现
+# NG-TO、DGNN 与 GNN-INR · META64／C04 复现
 
-在完整 Train1000 上先训练 FiLM–SIREN 神经压缩模型，再训练条件潜空间扩散。ID300、OOD300、CR300 各 300 题。每题只采样一个初态并校准体积，再用 C04 SIMP／OC 跑到真收敛，最多 500 次 OC 更新。CR300 按原题的 256×256 网格求解。基于论文和已公开的 NITO 边界条件编码器实现，安装脚本会从原仓库下载固定版本的两个所需文件。[NG-TO 论文](https://doi.org/10.1016/j.ast.2026.111850) · [NITO 源码](https://github.com/ahnobari/NITO_Public/tree/48bb051d5b63e44dbb471d88ab058835eb2e9c79)
+三种方法均用完整 Train1000 训练，在 ID300、OOD300、CR300 各 300 题上评测。每题生成一个初态并校准体积，再用 C04 SIMP／OC 跑到真收敛，最多 500 次 OC 更新。CR300 按原题的 256×256 网格求解。NG-TO 依次训练 FiLM–SIREN 和条件潜空间扩散，安装脚本会从 NITO 原仓库下载固定版本的边界条件编码器。[NG-TO 论文](https://doi.org/10.1016/j.ast.2026.111850) · [NITO 源码](https://github.com/ahnobari/NITO_Public/tree/48bb051d5b63e44dbb471d88ab058835eb2e9c79)
+
+[DGNN 与 GNN-INR 运行步骤](#4-dgnn-与-gnn-inr)
 
 ## 1. 下载代码与输入数据
 
@@ -10,6 +12,8 @@
 git clone --branch ng-to-reproduction --single-branch --depth 1 https://github.com/hsksfje/topo.git ngto
 cd ngto
 ```
+
+如果已经通过第 1 节的命令克隆过该分支，在原目录执行 `git pull --ff-only` 即可更新。已有的 `ng-to-c04` 环境和 `NGTO-C04-inputs.zip` 可继续使用；同一目录已经执行过 `prepare_inputs.py` 时，可直接运行校验。
 
 也可以直接下载 [GitHub 分支 ZIP](https://github.com/hsksfje/topo/archive/refs/heads/ng-to-reproduction.zip)。将从原设备拷来的 **`NGTO-C04-inputs.zip`** 放到代码根目录，与 `run_ng_to.py` 同级。输入包包含四份工况数据、全部 1,000 个 Uniform 标签和可用的 ID／OOD 历史 C04 对照。输入包由本地单独交接，GitHub 分支提供代码和校验清单。
 
@@ -44,7 +48,7 @@ python -c "import torch; from cvxopt import cholmod; print(torch.__version__, to
 python run_ng_to.py smoke --out runs/smoke --split all --device cpu --cr-solver cholmod
 ```
 
-## 3. 正式训练与评测
+## 3. NG-TO 正式训练与评测
 
 ```bash
 python run_ng_to.py train --out runs/train --device cuda
@@ -54,3 +58,38 @@ python run_ng_to.py evaluate --model runs/train/model.pt --out runs/evaluate --d
 CPU 设备将 `--device cuda` 换成 `--device cpu --threads 6`，线程数按设备调整。训练默认沿用论文的 500 轮 NCF、5,000 轮扩散；显存不足可用 `--ncf-batch` 和 `--diffusion-batch` 减小批量。配置改变时使用新的输出目录。保持原环境、原命令和输出路径即可从最近检查点续跑。CR300 的 FE／OC 由 CPU 求解，CHOLMOD 可切换为 `--cr-solver superlu`。
 
 `--split id`、`--split ood`、`--split cr` 可以逐套运行。Uniform 始终配对，`--fixed-controls` 另运行 COARSE30 和等权融合。旧 C04 ID／OOD 对照以同题 Uniform 的状态、停止步和柔度核对后纳入。各套汇总保存在 `runs/evaluate/{id,ood,cr}/SUMMARY.json` 和 `results.csv`。冻结模型为 `runs/train/model.pt`，对应的 `FROZEN.json` 需一起保留。
+
+## 4. DGNN 与 GNN-INR
+
+两种方法共享第 1、2 节的代码检出、Conda 环境和输入包。完整 Train1000 训练后，分别在 ID300、OOD300、CR300 上测试。每题将校准后的初态交给 C04 SIMP／OC，真收敛即停，封顶 500 次更新。
+
+- **DGNN** 逐层重建动态 KNN 图并用 EdgeConv 预测节点密度，随后映射回四边形单元。生成初态计 0 次 FE。CR300 对 257×257 个节点做分块全图 KNN。
+- **GNN-INR** 从均匀设计的一次 FE 提取位移与应力，再用图编码器生成隐式密度网络的权重。CR300 使用原分辨率完成 FE、图编码和分块查询。均匀场求解作为 1 次初始化 FE 计入总开销。
+
+### 校验与短流程
+
+```bash
+conda activate ng-to-c04
+python run_dgnn.py verify --labels
+python run_gnn_inr.py verify --labels
+python run_dgnn.py smoke --out runs/dgnn-smoke --split id --device cpu
+python run_gnn_inr.py smoke --out runs/gnn-inr-smoke --split id --device cpu
+```
+
+短流程用 4 个训练工况训练小模型，在所选测试集的首题上检查接口，OC 预算为 10 次。加 `--split all` 可分别检查三套测试集的首题，包括 256×256 的 CR 工况。
+
+### 正式训练与评测
+
+```bash
+python run_dgnn.py train --out runs/dgnn-train --device cuda
+python run_dgnn.py evaluate --model runs/dgnn-train/model.pt --out runs/dgnn-eval --split all --device cuda --fixed-controls --cr-solver cholmod
+
+python run_gnn_inr.py train --out runs/gnn-inr-train --device cuda
+python run_gnn_inr.py evaluate --model runs/gnn-inr-train/model.pt --out runs/gnn-inr-eval --split all --device cuda --fixed-controls --cr-solver cholmod
+```
+
+仅有 CPU 时，将正式命令中的 `--device cuda` 换成 `--device cpu --threads 6`，线程数按设备调整。每种方法的默认训练轮数为 200，可在训练前通过 `--epochs` 指定。大网格的 FE／OC 在 CPU 上求解，显式设置 `--cr-solver superlu` 可切换线性求解器。
+
+`--split id`、`--split ood`、`--split cr` 可分开评测。两种方法均同题运行 Uniform，`--fixed-controls` 另加 COARSE30 和等权融合。ID300、OOD300 的旧 C04 对照来自输入包，同题 Uniform 的停止状态、步数及柔度一致时纳入。使用原命令、环境和输出路径即可继续未完成的运行。
+
+请保留训练目录里的 `model.pt`、`FROZEN.json` 和 `training_history.json`，以及评测目录下三个分组的 `results.csv` 和 `SUMMARY.json`。这些文件包括终点柔度、500 步封顶指标、收敛数量及初始化和后续求解的 FE 开销。
