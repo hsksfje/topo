@@ -13,9 +13,9 @@ git clone --branch ng-to-reproduction --single-branch --depth 1 https://github.c
 cd ngto
 ```
 
-如果已经通过第 1 节的命令克隆过该分支，在原目录执行 `git pull --ff-only` 即可更新。已有的 `ng-to-c04` 环境和 `NGTO-C04-inputs.zip` 可继续使用；同一目录已经执行过 `prepare_inputs.py` 时，可直接运行校验。
+已克隆该分支的设备可在原目录执行 `git pull --ff-only`，输入包会随代码更新下载到根目录。已有的 `ng-to-c04` 环境可继续使用。
 
-也可以直接下载 [GitHub 分支 ZIP](https://github.com/hsksfje/topo/archive/refs/heads/ng-to-reproduction.zip)。将从原设备拷来的 **`NGTO-C04-inputs.zip`** 放到代码根目录，与 `run_ng_to.py` 同级。输入包包含四份工况数据、全部 1,000 个 Uniform 标签和可用的 ID／OOD 历史 C04 对照。输入包由本地单独交接，GitHub 分支提供代码和校验清单。
+也可以下载 [GitHub 分支 ZIP](https://github.com/hsksfje/topo/archive/refs/heads/ng-to-reproduction.zip)。如果只缺数据，可直接下载 [NGTO-C04-inputs.zip](https://raw.githubusercontent.com/hsksfje/topo/ng-to-reproduction/NGTO-C04-inputs.zip)，保存到与 `run_ng_to.py` 同级的目录，例如 `C:\ngto\NGTO-C04-inputs.zip`。输入包包含 Train1000 的全部 1,000 个 Uniform 标签、三套测试工况及 ID／OOD 历史 C04 对照。
 
 ## 2. 创建 Conda 环境
 
