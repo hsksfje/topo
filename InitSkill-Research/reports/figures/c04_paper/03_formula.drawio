@@ -229,13 +229,13 @@
         <mxCell id="single-7" parent="1" vertex="1" value="" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#202c39;fillColor=none;strokeColor=#90a1b1;strokeWidth=1.3;dashed=1;dashPattern=3 3;">
           <mxGeometry x="368" y="248" width="264" height="166" as="geometry" />
         </mxCell>
-        <mxCell id="single-8" parent="1" vertex="1" value="甲　强化骨架与分支" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=#dce4f1;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
+        <mxCell id="single-8" parent="1" vertex="1" value="骨架增强" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=#dce4f1;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
           <mxGeometry x="379" y="259" width="242" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="single-9" parent="1" vertex="1" value="乙　按材料保留概率修正" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=#e3dff1;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
+        <mxCell id="single-9" parent="1" vertex="1" value="保留概率" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=#e3dff1;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
           <mxGeometry x="379" y="310" width="242" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="single-10" parent="1" vertex="1" value="丙　按局部参考一致性融合" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=#f7dfce;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
+        <mxCell id="single-10" parent="1" vertex="1" value="局部融合" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=#f7dfce;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
           <mxGeometry x="379" y="361" width="242" height="42" as="geometry" />
         </mxCell>
         <mxCell id="single-11" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeWidth=1.8;strokeColor=#7292af;endArrow=block;endSize=6;exitX=1.000000;exitY=0.500000;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryPerimeter=0;" source="single-7" target="56">

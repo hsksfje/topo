@@ -381,11 +381,8 @@
         <mxCell id="single-5" parent="1" vertex="1" value="" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#202c39;fillColor=#dce4f1;strokeColor=#c4cfdb;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
           <mxGeometry x="305" y="163" width="84" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="single-6" parent="single-5" vertex="1" value="甲" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#202c39;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
-          <mxGeometry x="0.0" y="2.0" width="84" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="single-7" parent="single-5" vertex="1" value="骨架增强" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#435569;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
-          <mxGeometry x="0.0" y="29.0" width="84" height="28" as="geometry" />
+        <mxCell id="single-7" parent="single-5" vertex="1" value="骨架增强" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
+          <mxGeometry x="0.0" y="0.0" width="84" height="58" as="geometry" />
         </mxCell>
         <mxCell id="single-8" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeWidth=1.8;strokeColor=#7292af;endArrow=none;endSize=6;exitX=0.500000;exitY=1.000000;exitPerimeter=0;" source="single-5">
           <mxGeometry relative="1" as="geometry">
@@ -402,11 +399,8 @@
         <mxCell id="single-10" parent="1" vertex="1" value="" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#202c39;fillColor=#e3dff1;strokeColor=#c4cfdb;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
           <mxGeometry x="402" y="163" width="84" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="single-11" parent="single-10" vertex="1" value="乙" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#202c39;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
-          <mxGeometry x="0.0" y="2.0" width="84" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="single-12" parent="single-10" vertex="1" value="保留概率" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#435569;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
-          <mxGeometry x="0.0" y="29.0" width="84" height="28" as="geometry" />
+        <mxCell id="single-12" parent="single-10" vertex="1" value="保留概率" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
+          <mxGeometry x="0.0" y="0.0" width="84" height="58" as="geometry" />
         </mxCell>
         <mxCell id="single-13" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeWidth=1.8;strokeColor=#7292af;endArrow=none;endSize=6;exitX=0.500000;exitY=1.000000;exitPerimeter=0;" source="single-10">
           <mxGeometry relative="1" as="geometry">
@@ -423,11 +417,8 @@
         <mxCell id="single-15" parent="1" vertex="1" value="" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#202c39;fillColor=#f7dfce;strokeColor=#c4cfdb;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
           <mxGeometry x="499" y="163" width="84" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="single-16" parent="single-15" vertex="1" value="丙" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#202c39;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
-          <mxGeometry x="0.0" y="2.0" width="84" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="single-17" parent="single-15" vertex="1" value="局部融合" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#435569;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
-          <mxGeometry x="0.0" y="29.0" width="84" height="28" as="geometry" />
+        <mxCell id="single-17" parent="single-15" vertex="1" value="局部融合" style="shape=rectangle;rounded=0;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#202c39;fillColor=none;strokeColor=none;strokeWidth=1.3;dashed=0;dashPattern=3 3;">
+          <mxGeometry x="0.0" y="0.0" width="84" height="58" as="geometry" />
         </mxCell>
         <mxCell id="single-18" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeWidth=1.8;strokeColor=#7292af;endArrow=none;endSize=6;exitX=0.500000;exitY=1.000000;exitPerimeter=0;" source="single-15">
           <mxGeometry relative="1" as="geometry">
