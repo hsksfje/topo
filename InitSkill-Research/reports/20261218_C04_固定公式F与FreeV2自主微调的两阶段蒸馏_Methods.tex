@@ -1,0 +1,642 @@
+% !TeX program = xelatex
+% 独立编译请运行两次 XeLaTeX。并入主文档时复制所需导言设置、正文及附录。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=25mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,caption,placeins}
+\usepackage{algorithm,algpseudocode,graphicx}
+\usepackage[unicode,hidelinks,pdftitle={面向拓扑优化初始化的两阶段蒸馏}]{hyperref}
+\ctexset{section={format=\Large\bfseries\raggedright},subsection={format=\large\bfseries},subsubsection={format=\normalsize\bfseries}}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\floatname{algorithm}{算法}
+\algrenewcommand\algorithmicrequire{\textbf{输入}}
+\algrenewcommand\algorithmicensure{\textbf{输出}}
+\algrenewcommand\algorithmicreturn{\textbf{返回}}
+\algrenewcommand\algorithmicdo{\textbf{执行}}
+\algrenewcommand\algorithmicforall{\textbf{对每个}}
+\algrenewcommand\algorithmicend{\textbf{结束}}
+\algrenewcommand\algorithmicfor{\textbf{循环}}
+\algrenewcommand\alglinenumber[1]{\footnotesize #1}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+% ===== 方法正文 =====
+\section{面向拓扑优化初始化的两阶段蒸馏}\label{sec:c04}
+\subsection{问题定义与评价目标}
+给定载荷、支承和目标体积分数 $v_i$ 构成的工况 $p_i$，本文研究如何选择初始设计场 $X_{0,i}$，以减少拓扑优化达到收敛所需的迭代次数，同时维持收敛可靠性和结构性能。所有方法在 $64\times64$ 单元网格上采用相同的密度过滤、有限元分析和最优性准则法（OC），在体积约束下最小化结构柔度。求解参数及停止判据见附录~\ref{app:A}。
+
+初始化分为两个阶段（图~\ref{fig:flow}）。第一阶段比较同一工况下的参考初态和收敛拓扑，提取跨工况共享的材料分布规律，确定固定公式 $F$。第二阶段以 $F$ 生成的初态为基准，比较不同调整动作的实际求解结果，归纳出逐工况选择动作的文本指引 Free V2。两阶段均由大语言模型归纳经验，程序执行数值运算和可行性校验。模型权重全程固定，文中的“微调”指对初始材料布局的调整。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c04_methods/01_distillation.pdf}
+\caption{两阶段蒸馏与在线应用}\label{fig:flow}
+\end{figure}
+
+设评价集 $\mathcal D$ 有 $N$ 个工况，$M$ 为待评价方法。工况 $i$ 若在 500 步内收敛，令 $z_i(M)=1$，$t_i(M)$ 取首次收敛步数。否则令 $z_i(M)=0$，$t_i(M)=500$。因此，截尾与求解失败均保留在分母中。$C_{500,i}$ 取收敛时的停止柔度或截尾时的第 500 步柔度。记 $U$ 为均匀初态，$\mathcal V_M$ 为 $M$ 与 $U$ 均具有有效终点且基准柔度为正的工况集合。
+
+\begin{equation}\label{eq:1}
+\begin{aligned}
+\overline T_{500}(M)&=\frac{1}{N}\sum_{i\in\mathcal D}t_i(M),\\
+K_{500}(M)&=\sum_{i\in\mathcal D}z_i(M),\\
+G_{500}(M)&=\frac{100}{|\mathcal V_M|}\sum_{i\in\mathcal V_M}
+\left(1-\frac{C_{500,i}(M)}{C_{500,i}(U)}\right).
+\end{aligned}
+\end{equation}
+
+以封顶平均步数 $\overline T_{500}$ 为主指标，收敛工况数 $K_{500}$ 与平均柔度改善率 $G_{500}$ 为辅助指标。第一阶段按 $\overline T_{500}$ 升序排序，精确并列时依次优先选择 $K_{500}$ 和 $G_{500}$ 较大的公式。第二阶段固定 $F$，用 $S$ 表示决策指引，$M_S$ 表示应用该指引的完整方法。其评价目标为
+
+\begin{equation}\label{eq:2}
+\begin{aligned}
+\min_{S}\quad &\overline T_{500}(M_S)\\
+\text{约束条件}\quad
+&K_{500}(M_S)\ge K_{500}(F),\\
+&G_{500}(M_S)\ge G_{500}(F).
+\end{aligned}
+\end{equation}
+
+约束在全体工况上检验。只有终点配对完整、两项约束均满足且平均步数严格下降，才判定微调取得整体改进。
+
+\subsection{数据来源与工况划分}
+\subsubsection{物理工况与历史轨迹}
+
+本研究从 \href{https://zenodo.org/records/21893871}{Zenodo 记录 21893871} 发布的拓扑优化数据中抽取工况。原始训练池包含 30,000 个工况，同分布测试池包含 1,000 个工况。两者均采用 $64\times64$ 单元网格。本文沿用项目已有的 META64 抽样清单，保留原始载荷、支承和材料预算。
+
+\textbf{工况提取。} 每个原始样本包含六个字段（表~\ref{tab:49}）。程序从中提取三个物理输入构造工况 $p_i$，并保留源任务编号用于追溯。
+
+\begin{table}[htbp]
+\centering\small
+\caption{原始数据字段与用途}\label{tab:49}
+\begin{tabularx}{\linewidth}{@{}P{.29\linewidth}LL@{}}
+\toprule
+原始字段 & 提取内容 & 在实验中的用途 \\
+\midrule
+\texttt{forces} & 非零载荷节点的位置及两个方向的力分量 & 构造外载荷向量，计算载荷数和合力方向 \\
+\texttt{normals} & 各节点在两个坐标方向上的位移约束 & 确定支承位置、约束方向和自由度 \\
+\texttt{target\_vf} & 目标体积分数 $v_i$ & 确定材料预算，校准初态及后续更新 \\
+\texttt{id} & 源任务编号 & 关联原始数据、工况清单和历史求解记录 \\
+\texttt{reference\_compliance}、\texttt{strain\_energy} & 原始参考柔度与应变能 & 保留在源数据中，不作为在线决策输入 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{轨迹提取。} 原始数据提供物理工况，蒸馏所用的初态、终态和步数标签来自项目在这些工况上执行的优化轨迹。程序按源任务编号和物理组标识匹配历史记录，核对初态哈希、矩阵方向、停止状态和终点柔度。第一阶段提取四种历史方法的初态与收敛终态。第二阶段固定 $F$，复用已有轨迹，并对缺失的调整方案补算至收敛或 500 步。
+
+\subsubsection{物理分组与分层抽样}
+
+同一载荷与支承布局可能以不同坐标方向、载荷尺度或体积分数出现。为避免这些变体跨集合，程序先将节点映射到统一坐标，保留支承约束方向，并按载荷向量的整体二范数归一化。对正方形的八种对称变换及载荷整体反向取规范表示，再计算 SHA256 得到物理组标识 \texttt{group\_id}。体积分数不进入组键。同一物理组的全部轨迹随工况一起划分。各子集的来源与嵌套关系见图~\ref{fig:data}。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c04_methods/02_datasets.pdf}
+\caption{数据集来源与嵌套关系}\label{fig:data}
+\end{figure}
+
+\textbf{训练集抽样。} 从官方训练池排除与测试组重合及预留验证的物理组后，将体积分数区间 $[0.1,0.5]$ 等分为 10 档，每档宽 0.04。档内按支承节点数（2、3、4 个及以上）与载荷节点数（1、2、3 个及以上）联合分层，依据各层占比用最大余数法分配名额，无放回抽取。先按每档 300 个工况建立 3,000 个工况训练库，再从每档选取 100 个工况构成 Train1000。两次抽样种子分别为 2026111902 和 2026111903。
+
+\textbf{测试集抽样。} 从原始同分布测试池的 1,000 个工况中均匀无放回抽取 300 个工况，使用 NumPy 的 PCG64 生成器和种子 42 派生的第二个子随机流，按原始索引排序。测试集保留随机抽样形成的体积分数分布，不强制各档等量。抽样过程不使用求解成绩。
+
+\subsubsection{训练、开发与复测子集}
+
+表~\ref{tab:75} 汇总各子集的用途。在 Train1000 内，进一步将节点位置、支承方向和归一化载荷布局相同的工况合并为不可拆分的组。按支承布局、单载荷或多载荷、合力方向及体积分数档联合分层。层内以固定哈希顺序排列各组，根据组在层内的相对位置优先按比例抽取，并通过动态规划选出恰好 200 个工况作为 Dev200，其余 800 个工况组成 Evidence800。经清单核验，Evidence800、Dev200 和 ID300 共含 1,300 个互异的物理组。
+
+\begin{table}[htbp]
+\centering\small
+\caption{工况子集及其用途（嵌套子集的工况数不重复累加）}\label{tab:75}
+\begin{tabularx}{\linewidth}{@{}lrL@{}}
+\toprule
+集合 & 工况数 & 提取与用途 \\
+\midrule
+Evidence800 & 800 & 四种历史方法中有 792 个工况至少存在一条收敛轨迹，进入第一阶段空间统计。其余 8 个工况不参与终态统计 \\
+Dev200 & 200 & 对入围的固定公式进行配对复选 \\
+Dev100 & 100 & 从 Dev200 中固定抽取，三轮提案共用同一批工况 \\
+Explore100 & 100 & 从 Evidence800 中分层抽取，提供第一组动作试验 \\
+Confirm200 & 200 & 排除 Explore100 后从剩余 700 个工况抽取，与 Explore100 合并训练 Free V2 \\
+ID300 & 300 & 两阶段产物冻结后在相同工况上复测 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{开发子集。} 使用种子 20261217 固定 Dev100。抽样时平衡体积分数、载荷与支承数量、布局、载荷方向、参考分歧，以及 Uniform 和 COARSE30 的历史求解难度。三轮提案共用这 100 个工况。决选时加入其余 100 个工况，按全部 200 个工况计分。
+
+\textbf{动作训练集。} Explore100 按体积分数四分位、载荷数是否超过 1、支承数是否超过 2、参考分歧是否超过 0.25 分层，按比例和最大余数法分配名额。排除这 100 个工况组后，将余下组按带固定前缀 \texttt{risk-v1/} 的组标识的 SHA256 升序排列，取前 200 组为 Confirm200。两个子集在本阶段均用于学习。
+
+\textbf{信息隔离。} 第一阶段教师读取训练终态证据及 Dev100 的回测反馈。第二阶段教师只读取动作训练集的统计、案例和前一步归纳结果。历史决策指引、Dev200 和 ID300 成绩均不进入 Free V2 的教师输入。在线模型只能使用决策时已知的信息。
+
+ID300 曾用于前期方法比较，本次评价属于同分布复测。其测试结果未用于本轮教师蒸馏或在线调整。
+
+\FloatBarrier
+\subsection{第一阶段：从收敛拓扑提取固定初始化公式}
+\subsubsection{参考初态与双重终态参照}
+
+历史轨迹来自四种初始化方法。均匀初态 $U$ 将全域设为目标体积分数 $v$。PG1 沿载荷至支承的连线布材，COARSE30 在 $32\times32$ 粗网格更新 30 步后插值回细网格，应力方向法沿均匀场的主应力方向布材。四种方法均参与终态比较，后三种经体积校准的初始设计场 $X_P,X_C,X_{S_r}$ 用于构造公式。图~\ref{fig:formula} 概括了固定公式的生成与筛选过程。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c04_methods/03_formula.pdf}
+\caption{固定公式的学习与筛选。A、B 展示历史证据与三轮提案的形成过程，C 展示本次仅按固定公式成绩进行的独立复选。}\label{fig:formula}
+\end{figure}
+
+对每个有收敛轨迹的工况，选取收敛步数最少的终态 $\rho_i^\star$ 作为速度目标，另取柔度最低的终态 $\rho_i^c$ 作为质量参照。前者并列时比较柔度，后者并列时比较步数。这样可以识别快速收敛与低柔度共同支持的结构，也能发现两者存在分歧的区域。
+
+教师读取三种参考初态与两类终态的密度摘要，标出可能需要增减材料的区域。程序回到原始网格，对参考方法 $j$ 和区域 $B$ 计算平均密度差
+
+\begin{equation}\label{eq:3}
+d_{ij}(B)=\frac{1}{|B|}\sum_{e\in B}
+\left(\rho^\star_{i,e}-\rho_{ij,e}\right).
+\end{equation}
+
+$\rho_{ij,e}$ 为参考初态在单元 $e$ 的物理密度。仅在差值大于 0.03 时接受增材标注，小于 $-0.03$ 时接受减材标注。程序进一步按三个参考场的实体投票数和平均密度划分 16 类单元，统计每类在速度目标中的材料保留频率。跨工况汇总按结构特征分组，避免直接平均不同工况的相同坐标。
+
+\subsubsection{参考场融合与结构修正}
+
+教师据此提出融合权重及结构处理顺序。设 $\mathcal J=\{P,C,S_r\}$，$m_e$ 为三个参考场在单元 $e$ 的物理密度中位数。候选公式先由局部密度计算权重，再对参考设计变量加权。
+
+\begin{equation}\label{eq:4}
+w_{j,e}=a_j\exp\!\left(k\rho_{j,e}-b|\rho_{j,e}-m_e|\right),\qquad
+Y_{0,e}=\frac{\sum_{j\in\mathcal J}w_{j,e}X_{j,e}}
+{\sum_{j\in\mathcal J}w_{j,e}}.
+\end{equation}
+
+$a_j$ 为基础权重，$k$ 调节对高密度区域的偏好，$b$ 调节偏离中位场的参考权重。教师随后为 $Y_0$ 选择有序算子，用于局部结构增强、平滑和体积校准。每份提案均转换为确定性程序，单独评价固定初态。
+
+\subsubsection{候选公式的复选与冻结}
+历史提案分三轮生成，每轮至多提出三个候选。首轮探索不同融合方式，后两轮根据训练集剩余密度差和 Dev100 求解反馈调整参数及算子顺序。部分历史提案还受配套决策规则成绩的影响。本次实验沿用这三轮的 9 份提案，单独评价固定公式。算法~\ref{alg:formula} 给出实际复选过程，其结果反映给定候选集内的排序。历史提案的生成细节见附录~\ref{app:B}。
+
+\begin{algorithm}[htbp]
+\caption{基于开发集配对求解的固定公式复选}\label{alg:formula}
+\small
+\begin{algorithmic}[1]
+\Require 按生成时间排列的历史提案 $\mathcal P$，开发集 $\mathcal D_{100}\subset\mathcal D_{200}$，已有轨迹 $\mathcal R$
+\Ensure 冻结的初始化公式 $F$
+\State $\mathcal C\gets\varnothing$
+\ForAll{$f\in\mathcal P$}
+  \State 核验参数，按归一化权重、局部参数和有序算子构造公式标识
+  \State 将合法且标识首次出现的 $f$ 加入 $\mathcal C$
+\EndFor
+\ForAll{$f\in\mathcal C$}
+  \State 从 $\mathcal R$ 匹配 $f$ 在 $\mathcal D_{100}$ 上的轨迹，补算缺失项并按式~\eqref{eq:1} 计分
+\EndFor
+\State $\mathcal C_3\gets$ 按开发集排名取 $\mathcal C$ 中的前三个公式
+\ForAll{$f\in\mathcal C_3$}
+  \State 复用已完成的轨迹，补齐 $\mathcal D_{200}$ 中其余工况的求解记录
+  \State 按完整 $\mathcal D_{200}$ 重新计算 $f$ 的三项指标
+\EndFor
+\State \Return 全集排名第一的公式 $F$，三项指标均相同时取最早的提案
+\end{algorithmic}
+\end{algorithm}
+
+9 份提案去重后得到 5 个公式。经 Dev100 初选和 Dev200 复选，入选公式满足 $b=k=0$，各单元采用相同的融合权重。
+
+\begin{equation}\label{eq:5}
+Y_0=0.55X_P+0.30X_C+0.15X_{S_r}.
+\end{equation}
+
+随后依次增强骨架、增强分支、修补缺口、进行高斯平滑和均匀混合，五个系数依次为 0.30、0.20、0.15、0.12 和 0.08。最后通过公共对数几率偏移将物理体积校准到 $v$，得到 $X_F$。第二阶段保持这一公式及其全部参数不变。
+
+\FloatBarrier
+\subsection{第二阶段：基于配对动作收益蒸馏 Free V2}
+\subsubsection{受控调整与收益标签}
+收敛拓扑中的局部密度差提供了候选调整位置。为估计这些调整对求解过程的影响，本文在同一工况上分别求解固定初态及其调整版本。动作定义和可行性条件见附录~\ref{app:C}。图~\ref{fig:guide} 展示了从动作试验到指引蒸馏的过程。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c04_methods/04_free_v2.pdf}
+\caption{同题动作试验与 Free V2 蒸馏}\label{fig:guide}
+\end{figure}
+
+从 Evidence800 中选取的 300 个工况均保留一份固定初态。程序提取体积分数、载荷与支承数量、参考分歧、灰度和局部区域信息。缺口与细弱连接可作为补材目标，孤岛与边缘区可作为材料供体。每个候选独立从同一 $X_F$ 出发，完整求解至收敛或 500 步。
+
+\begin{table}[htbp]
+\centering\small
+\caption{同一工况下的动作干预与有效轨迹数}\label{tab:168}
+\begin{tabularx}{\linewidth}{@{}lLLr@{}}
+\toprule
+动作 & 训练时改变的因素 & 对照目的 & 纳入统计的轨迹 \\
+\midrule
+保持原解 & 沿用固定 $F$ & 确定配对基准 & 300 \\
+全局对比度 & 对数几率分别乘以 0.98 或 1.02 & 比较两种调整方向 & 600 \\
+局部补强 & 更换目标，或填充剩余容量的 4\%、8\%、12\% & 区分位置与强度的影响 & 544 \\
+材料转移 & 从同一供体向同一目标请求转移可移量的 2\%、5\%、10\% & 估计转移份额对收益与风险的影响 & 293 \\
+\textbf{合计} & \textbf{按工况和实际初态去重} &  & \textbf{1,737} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表~\ref{tab:168} 汇总去重后的动作轨迹。固定目标、改变补强强度的有效对照有 181 个工况。固定补强强度为 0.08、只更换目标的对照有 176 个工况。固定供体和目标、改变转移份额的对照有 123 个工况。没有合法区域的动作记为不可用。
+
+对工况 $i$ 的动作 $a$，分别计算相对固定 $F$ 的步数收益 $B_i$、收敛状态变化 $D_i$ 和柔度改善变化 $H_i$。
+
+\begin{equation}\label{eq:6}
+\begin{aligned}
+B_i(a)&=t_i(F)-t_i(a),\\
+D_i(a)&=z_i(a)-z_i(F),\\
+H_i(a)&=100\,\frac{C_{500,i}(F)-C_{500,i}(a)}{C_{500,i}(U)}.
+\end{aligned}
+\end{equation}
+
+三项为正分别表示节省步数、恢复收敛和降低柔度，最后一项以百分点计。保留三个独立标签，可以识别省步但柔度变差、或同为 500 步却收敛状态不同的工况。标签只用于离线学习和事后评价。
+
+\subsubsection{结构假设的提出与复核}
+
+算法~\ref{alg:guide} 概括指引的蒸馏过程。教师围绕结构诊断、对比度方向、局部补强、目标选择、材料转移和幅度风险六个主题开展两轮推理。第一轮只观察加速正例，提出可能解释收益的结构假设。第二轮从两个方向检验假设。
+
+第一类对照固定工况和初态，仅改变动作的一个因素。例如，固定补强位置并改变填充比例，可检验增大幅度能否进一步加速。第二类对照固定动作编号、请求幅度和区域类型，在其他工况中寻找初态相近却出现减速的案例，以检验结构假设的适用范围。
+
+程序依据标准化后的工况与区域特征匹配近邻。各主题选取 16 个加速例和 16 个减速反例，主题内不重复，六个主题共 96 组配对，跨主题去重后涉及 92 个工况。为避免从精选案例推断收益发生频率，教师复核时还读取全部 300 个工况的分组统计、最大损失与去掉最大收益工况后的净省步。
+
+\begin{algorithm}[htbp]
+\caption{结合配对动作与跨工况反例的 Free V2 指引蒸馏}\label{alg:guide}
+\small
+\begin{algorithmic}[1]
+\Require 动作轨迹集 $\mathcal R_A$，初态特征，主题集 $\mathcal H$，合法动作规范
+\Ensure 冻结的英文决策指引 $S$
+\ForAll{$(i,a)\in\mathcal R_A$}
+  \State 按式~\eqref{eq:6} 计算相对固定公式的标签 $(B_i(a),D_i(a),H_i(a))$
+\EndFor
+\State $\mathcal G\gets$ 全部训练工况的分组统计、最大损失及剔除最大收益后的净省步数
+\ForAll{$h\in\mathcal H$}
+  \State $\mathcal P_h\gets$ 选取 16 个具有匹配反例的加速案例
+  \State $\mathcal L_h\gets$ 教师仅根据 $\mathcal P_h$ 提出结构假设及可推翻假设的条件
+  \State $\mathcal Q_h\gets$ 提取同一工况下的备选动作及式~\eqref{eq:D.1} 匹配的减速反例
+  \State $\mathcal S_h\gets$ 教师结合 $\mathcal Q_h$ 和 $\mathcal G$ 复核 $\mathcal L_h$，归纳建议及适用条件
+\EndFor
+\State 合并 $\{\mathcal S_h\}_{h\in\mathcal H}$，形成七段英文指引
+\State 核对对比度方向、区域角色及决策时可用的信息
+\State \Return 校核后冻结的 $S$
+\end{algorithmic}
+\end{algorithm}
+
+Free V2 将诊断、对比度、补强、目标选择、材料转移、动作取舍和风险控制组织为七段建议。程序固定动作范围、物理校验与输出格式，模型逐工况选择是否修改、修改哪里以及采用多大幅度。
+
+本次共调用教师 14 次，包括六次正例提炼、六次反例复核、一次英文合成和一次中文翻译。实验采用另行编辑的英文校核稿，消除了原稿中依赖试算的表述，并明确了对比度方向与供体角色。该版本未经 Dev200 修订，直接冻结后进入 ID300 复测。
+
+\FloatBarrier
+\subsection{在线决策与配对评价}
+\subsubsection{单次决策与可行性校验}
+对于新工况 $p_i$，依据固定公式生成初态。在线模型 $\pi_S$ 根据摘要 $\phi$ 作出一次决策，完整矩阵保存在本地。程序 $\mathcal A$ 执行数值调整、体积补偿和可行性校验。
+
+\begin{equation}\label{eq:7}
+\begin{aligned}
+X_{F,i}&=F(p_i),\qquad a_i=\pi_S\!\left(\phi(p_i,X_{F,i})\right),\\
+X_{0,i}&=
+\begin{cases}
+\mathcal A(X_{F,i},a_i),&\text{选择调整且校验通过},\\
+X_{F,i},&\text{主动保持、输出无效或校验失败}.
+\end{cases}
+\end{aligned}
+\end{equation}
+
+所有调整均须满足设计变量上下界约束、物理体积误差不超过 $10^{-8}$、保护区密度不下降、原有载荷至支承连通关系保持，以及材料搬移比例不超过 3\%。在线决策与评价流程见图~\ref{fig:online}。
+\clearpage
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c04_methods/05_online.pdf}
+\caption{在线决策与同题评价}\label{fig:online}
+\end{figure}
+
+\subsubsection{评价协议}
+
+\textbf{评价设计。} 先锁定动作与最终初态 $X_0$，再按工况、求解协议和初态哈希匹配已有轨迹。未命中时从第 0 步完整求解。主动保持和校验回退均按实际固定初态成绩计入全部 300 个工况。模型不依据试算结果重新选动作。
+
+在 ID300 上，将 $F$ 与均匀初态、PG1、COARSE30 和应力方向法分别配对，评价共享公式的贡献。主要比较为 $M_S$ 与 $F$，按式~\eqref{eq:2} 检验微调的增量收益。另以无指引模型、S3 和 Free V1 为参照，比较不同策略的动作选择与总体表现。
+
+以工况为单位配对重抽样 5,000 次，报告平均省步的 95\% 百分位区间，并检查去掉最大收益工况后结论是否改变。各方法的主成绩始终保留全体工况。细网格步数不包含参考场构造和模型推理时间，因而不能直接推断端到端耗时。
+
+详细的配对统计与暂停条件见附录~\ref{app:E}。
+% ===== 复现附录 =====
+\appendix
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+
+\clearpage
+\section{求解器参数与停止判据}\label{app:A}
+\setcounter{equation}{0}
+
+每个工况采用 $64\times64$ 细网格，共 $n=4096$ 个单元。省略工况下标，令 $X_e\in[x_{\min},1]$ 为单元 $e$ 的设计变量。密度过滤器以单元中心距离 $d_{ej}$ 构造权重，得到物理密度及其全域均值。
+
+\begin{equation}\label{eq:A.1}
+H_{ej}=\max(0,r_{\min}-d_{ej}),\qquad
+\rho_e(X)=\frac{\sum_jH_{ej}X_j}{\sum_jH_{ej}},\qquad
+\bar\rho(X)=\frac1n\sum_e\rho_e(X).
+\end{equation}
+
+内层求解采用固体各向同性材料惩罚法（SIMP）描述密度与弹性模量的关系，在给定材料用量下最小化柔度。
+
+\begin{equation}\label{eq:A.2}
+\begin{aligned}
+E_e&=E_{\min}+(E_{\max}-E_{\min})\rho_e^{\,p},\\
+\min_X\quad &C(X)=\mathbf f^\top\mathbf u,\\
+\text{约束条件}\quad
+&\mathbf K(\rho)\mathbf u=\mathbf f,\qquad
+\bar\rho(X)=v,\qquad x_{\min}\le X_e\le1.
+\end{aligned}
+\end{equation}
+
+$\mathbf K$ 为整体刚度矩阵，$\mathbf u$ 为位移向量，$\mathbf f$ 为载荷向量。每次有限元求解后，根据柔度灵敏度采用最优性准则法（OC）更新设计场。各初始化方法共用以下参数。
+
+\begin{table}[htbp]
+\centering\small
+\caption{细网格求解器的公共参数}\label{tab:282}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+参数 & 取值 & 参数 & 取值 \\
+\midrule
+过滤半径 $r_{\min}$ & 2.5 个单元 & 惩罚指数 $p$ & 3 \\
+弹性模量下限 $E_{\min}$ & $10^{-9}$ & 弹性模量上限 $E_{\max}$ & 1 \\
+设计变量下限 $x_{\min}$ & $10^{-6}$ & 泊松比 & 0.3 \\
+单步设计变量变化上限 & 0.2 & 细网格更新上限 & 500 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{停止判据与逐工况计分}
+
+从第 60 次更新开始检查收敛。记 $k$ 为当前更新步，$\mathcal I$ 为未受约束的自由度集合，$\varepsilon=10^{-30}$。以下条件首次同时成立时记为收敛。
+
+\begin{table}[htbp]
+\centering\small
+\caption{收敛判据及检查窗口}\label{tab:293}
+\begin{tabularx}{\linewidth}{@{}P{.29\linewidth}L@{}}
+\toprule
+检查范围 & 判据 \\
+\midrule
+最近 10 次更新，每步均满足 & 相对柔度变化 $\lvert C_k-C_{k-1}\rvert/\max(\lvert C_{k-1}\rvert,\varepsilon)\le10^{-4}$ \\
+同一窗口，每步均满足 & 最大设计变化 $\max_e\lvert X_{k,e}-X_{k-1,e}\rvert\le0.01$，体积误差 $\lvert\bar\rho(X_k)-v\rvert\le10^{-8}$ \\
+同一窗口，每步均满足 & 相对平衡残差 $\lVert(\mathbf K_k\mathbf u_k-\mathbf f)_{\mathcal I}\rVert_2/\lVert\mathbf f_{\mathcal I}\rVert_2<10^{-6}$ \\
+最近 11 个柔度值 & 最大值与最小值之差除以 $\max(\lvert C_k\rvert,\varepsilon)$ 不超过 $5\times10^{-4}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+截尾、求解失败和无有效初态均计 500 步。恰好在第 500 步收敛的工况记 500 步并计入收敛数。若微调失败而固定初态有效，则按实际回退后的 $F$ 计分。
+
+\clearpage
+\section{历史证据、候选参数与固定公式的执行细节}\label{app:B}
+\setcounter{equation}{0}
+
+两类终态的两项排序条件均相同时，依次优先取 Uniform、PG1、COARSE30、应力方向法。教师按每批 12 个工况读取 66 批摘要。每个 $4\times4$ 单元块取平均得到 $16\times16$ 摘要图，在差异较大处补充原分辨率的 $8\times8$ 窗口。每批至少一项增减材标注满足正文式~\eqref{eq:3}的核验条件才采纳观察。
+
+\textbf{跨工况证据。} 按三个参考场中密度不低于 0.5 的数量分为四组，再按平均密度以 0.2、0.5 和 0.8 为界分为四档，组合成 16 类。设 $E_{ic}$ 为工况 $i$ 中属于类别 $c$ 的单元，$I_c$ 为该类非空的工况集合。该类单元在速度目标中的实体保留频率为
+
+\begin{equation}\label{eq:B.1}
+P_c=\frac{1}{|I_c|}\sum_{i\in I_c}
+\frac{1}{|E_{ic}|}\sum_{e\in E_{ic}}
+\mathbf 1\{\rho^\star_{i,e}\ge0.5\}.
+\end{equation}
+
+$\mathbf 1$ 为指示函数。先在工况内计算比例，再对工况等权平均，可避免面积较大的单个区域主导统计。另按局部宽度、载荷与支承距离分组，保留不符合总体趋势的反例。
+
+$a_j\in[0.001,1]$ 为基础权重。$k,b\in[-6,6]$ 分别调节对局部高密度和参考分歧的响应。$b>0$ 时，参考场的局部密度越偏离中位数，其权重越小。$b=k=0$ 时，所有单元使用相同的归一化权重。
+
+教师可从保留频率修正、骨架增强、分支增强、缺口修补、高斯平滑、均匀混合和对比度调整中选择算子及其执行顺序，每类至多使用一次。程序检查参数合法性并校准体积。
+
+对候选 $f$，在具有参照终态的训练工况上生成初态物理密度 $\rho_i^f$，计算两张剩余偏差图。
+
+\begin{equation}\label{eq:B.2}
+E_i^{\rm speed}=\rho_i^\star-\rho_i^f,\qquad
+E_i^{\rm quality}=\rho_i^c-\rho_i^f.
+\end{equation}
+
+两图同号提示速度目标与柔度参照在该区域有一致的材料变化方向，异号则提示潜在冲突。程序按结构角色和工况分组汇总偏差。\textbf{Evidence800 用于提取结构证据，每个新公式的真实求解反馈来自 Dev100。} 这一安排避免为每份候选重新求解 800 条轨迹。
+
+\begin{table}[htbp]
+\centering\small
+\caption{历史提案的生成过程}\label{tab:334}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+轮次 & 教师输入 & 本轮探索方向 \\
+\midrule
+第 1 轮 & 双终态、核验后的局部观察、材料保留频率 & 分别探索骨架驱动、保留频率修正和局部加权融合 \\
+第 2 轮 & 首轮领先公式、剩余偏差与 Dev100 逐工况成绩 & 调整参考权重、结构增强强度或组合有效算子 \\
+第 3 轮 & 历轮排名、持续偏差与严重退化案例 & 改变算子顺序、修正收敛或柔度损失、简化重复处理 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+后两轮以当前领先公式为起点。反馈按求解失败、失去收敛、明显减速、加速但柔度变差、速度与柔度同时改善分组，每类最多两个工况，跨类去重。排序只使用完整轨迹的未舍入成绩。
+
+\textbf{冻结公式。} 以正文式~\eqref{eq:5}的 $Y_0$ 为起点，以下顺序和系数固定。
+
+将三个参考场的逐单元中位密度场以 0.5 为阈值二值化并细化，得到骨架。骨架上八邻域内至少有三个骨架邻点的位置记为分支点。将骨架膨胀一格、分支点膨胀两格，得到二值掩膜 $M_b$、$M_r$。相向实体之间的缺口组成 $M_g$。以下操作按行顺序执行，每一步读取上一步的结果，乘法按单元进行。
+
+\begin{table}[htbp]
+\centering\small
+\caption{固定公式的有序更新}\label{tab:346}
+\begin{tabular}{@{}cll@{}}
+\toprule
+顺序 & 操作 & 更新公式 \\
+\midrule
+1 & 骨架增强 & $Y\leftarrow Y+0.30M_b(1-Y)$ \\
+2 & 分支增强 & $Y\leftarrow Y+0.20M_r(1-Y)$ \\
+3 & 缺口修补 & $Y\leftarrow Y+0.15M_g(1-Y)$ \\
+4 & 局部平滑 & $Y\leftarrow0.88Y+0.12\mathcal G_1(Y)$ \\
+5 & 均匀混合 & $Y\leftarrow0.92Y+0.08v$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$\mathcal G_1$ 是标准差为一个单元的高斯滤波。将 $Y$ 裁剪至 $[x_{\min},1-x_{\min}]$ 得到 $\widetilde Y$，求取全域公共偏移 $\lambda$，使过滤后的平均密度满足体积约束。
+
+\begin{equation}\label{eq:B.3}
+X_F=\sigma\!\left(\operatorname{logit}(\widetilde Y)+\lambda\right),
+\qquad |\bar\rho(X_F)-v|\le10^{-8}.
+\end{equation}
+
+$\sigma(q)=1/(1+\exp(-q))$，$\operatorname{logit}(x)=\ln[x/(1-x)]$。至此，所有工况共用的公式及算子顺序均已确定。
+
+\clearpage
+\section{初态特征、动作分配与物理校验}\label{app:C}
+\setcounter{equation}{0}
+
+设 $\rho_F$ 为固定初态的物理密度。对各参考场逐单元取极差后求均值，得到参考分歧 $s$。以中间密度单元的比例描述灰度 $\gamma$。
+
+\begin{equation}\label{eq:C.1}
+s=\frac1n\sum_e\left(\max_{j\in\mathcal J}\rho_{j,e}
+-\min_{j\in\mathcal J}\rho_{j,e}\right),\qquad
+\gamma=\frac1n\sum_e\mathbf 1\{0.1<\rho_{F,e}<0.9\}.
+\end{equation}
+
+程序将载荷和支承邻接单元向外扩展两格作为保护区，并利用密度过滤矩阵识别可能改变保护区密度的设计变量。对剩余区域，以 0.5 为实体密度阈值识别下列角色。
+
+\begin{table}[htbp]
+\centering\small
+\caption{局部区域的角色及候选排序}\label{tab:380}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+角色 & 区域类型与含义 & 训练候选排序 \\
+\midrule
+补材目标 & 缺口为相向实体之间的未充分填充区，细弱连接为局部相对宽度较小的连接区 & 实体投票多、路径桥接覆盖高、已增强比例低者优先 \\
+材料供体 & 孤岛为远离受保护结构的小型独立实体，边缘区为实体周围较分散的材料 & 路径桥接覆盖低、实体投票少、可移容量大者优先 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+候选须有正容量。排序完全并列时按区域编号升序。取首选和次选目标 $T_1,T_2$ 以及首选供体 $D_1$ 分配离线试验。在线模型可以在给出的合法区域中自主选择。
+
+工况特征由 $v$、载荷数、支承数、$s$、$\gamma$、缺口数、细弱连接数和合力方向的两个分量组成。区域特征包括面积、平均密度、相对宽度、参考场实体投票数、通道覆盖、沿合力及沿载荷至支承方向的桥接覆盖、已有强化比例和可用容量。桥接覆盖描述几何对齐程度，无法单独证明该区域实际承载。
+
+\begin{table}[htbp]
+\centering\small
+\caption{离线动作编号与对照设计}\label{tab:389}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+动作 & 训练干预 & 主要比较 \\
+\midrule
+KEEP & 保持固定初态 & 所有调整的配对基准 \\
+A1、A2 & 对比度系数 $\alpha=0.98$ 或 $1.02$ & 减弱与增强的方向差异 \\
+B1 & 在 $T_1$ 补强，$\beta=0.08$ & 与保持原解比较 \\
+B2 & 在 $T_1$ 补强，$\beta=0.04$ 或 $0.12$ & 与 B1 比较强度 \\
+B3 & 在 $T_2$ 补强，$\beta=0.08$ & 与 B1 比较位置 \\
+M1 & 从 $D_1$ 向 $T_1$ 转移，份额 $\eta=0.05$ & 与 B1 比较补材方式 \\
+M2 & 同一供体和目标，$\eta=0.02$ 或 $0.10$ & 与 M1 比较转移份额 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+在两个训练子集内分别按工况组标识的 SHA256 升序，向符合条件的工况交替分配 B2 和 M2 各自的两档参数。若仅有一个目标，B3 改测 B2 未用的另一档强度。此类记录只进入剂量对照。
+
+\textbf{全局对比度。} 将固定场按附录~\ref{app:B} 中的数值安全范围裁剪为 $\widetilde X_F$，构造目标场
+
+\begin{equation}\label{eq:C.2}
+Y_\alpha=\sigma\!\left(\alpha\operatorname{logit}(\widetilde X_F)\right).
+\end{equation}
+
+0.98 使设计变量向 0.5 靠近，1.02 扩大高低密度差异。只在不影响保护区域的位置施加 $\xi(Y_\alpha-X_F)$ 并补偿体积。$\xi$ 从 1 开始，校验失败时逐次减半至 $1/256$。此过程只检查物理可行性，不求解候选终点。
+
+\textbf{局部补强。} 在目标区域 $T$ 填充剩余容量的比例 $\beta$，再从目标和保护邻域以外的可编辑区域补偿体积。
+
+\begin{equation}\label{eq:C.3}
+Y_e=X_{F,e}+\beta(1-X_{F,e}),\qquad e\in T.
+\end{equation}
+
+\textbf{材料转移。} 记供体 $D$ 的可移量为 $Q_D$，目标 $T$ 的接收容量为 $Q_T$，初次转移量为 $q$。
+
+\begin{equation}\label{eq:C.4}
+Q_D=\sum_{e\in D}(X_{F,e}-x_{\min}),\quad
+Q_T=\sum_{e\in T}(1-X_{F,e}),\quad
+q=\min(\eta Q_D,Q_T).
+\end{equation}
+
+按单元可移量比例扣减供体材料，按剩余容量比例向目标分配材料，再在编辑区内校正过滤造成的体积偏差。当 $Q_T$ 较小时，不同请求份额可能得到完全相同的初态。
+
+所有调整均须满足变量有限且不越界、物理体积误差不超过 $10^{-8}$、保护区密度不降低、原有载荷至支承连通关系保持。设 $\rho'$ 为调整后的物理密度，材料搬移比例为
+
+\begin{equation}\label{eq:C.5}
+\mu=\frac{\sum_e|\rho'_e-\rho_{F,e}|}{2\sum_e\rho_{F,e}}\le0.03.
+\end{equation}
+
+分母中的 2 消除等体积搬移时移出与移入的重复计量。按工况和实际初态哈希去重。不可行动作不赋零收益，已求解但未收敛的轨迹按 500 步计分。
+
+\begin{table}[htbp]
+\centering\small
+\caption{动作轨迹的去重与可行性筛查}\label{tab:437}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+训练记录 & 原有或预检 & 初态重复 & 校验拒绝 & 最终轨迹 \\
+\midrule
+KEEP、A1、A2 & 900 & 0 & 0 & 900 \\
+局部补强 & 549 & 0 & 5 & 544 \\
+材料转移 & 340 & 46 & 1 & 293 \\
+\textbf{合计} & \textbf{1,789} & \textbf{46} & \textbf{6} & \textbf{1,737} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{案例匹配、模型设置与在线动作选择}\label{app:D}
+\setcounter{equation}{0}
+
+\textbf{正例抽取。} 以 $B_i(a)>0$ 定义加速正例。轮流覆盖省 1～4 步、5～9 步和至少 10 步的案例，补充恢复收敛、加速且收敛与柔度均不退化、局部动作独有收益等情况。位置与幅度主题还要求正例优于相应的同一工况备选动作。加速但柔度变差的案例保留原标签，供复核时识别代价。
+
+\textbf{匹配反例。} 对每个正例，只在动作编号、请求幅度、目标类型和供体类型均相同且 $B_j(a)<0$ 的其他工况中搜索。将附录~\ref{app:C}的工况向量与涉及的目标及供体向量拼接，得到 $\mathbf x_{ia}\in\mathbb R^{d_a}$。第 $\ell$ 个特征在同编号训练记录中的标准差为 $\sigma_{a\ell}$。选取以下距离最小的可用反例。
+
+\begin{equation}\label{eq:D.1}
+\delta_a(i,j)=
+\sqrt{\frac{1}{d_a}\sum_{\ell=1}^{d_a}
+\left(
+\frac{x_{ia,\ell}-x_{ja,\ell}}{\max(\sigma_{a\ell},10^{-7})}
+\right)^2}.
+\end{equation}
+
+同一主题内工况不重复，无匹配则换用其他正例。每主题选取 16 组，共 96 组配对，跨主题去重后覆盖 92 个不同工况。相似性只刻画观测特征的接近程度。教师另行读取 300 个工况的统计，以免将定向抽取案例的比例当作总体成功率。
+
+训练蒸馏共完成 14 次调用，包括 6 次正例提炼、6 次反例复核、1 次英文合成和 1 次中文翻译。教师与在线决策采用火山方舟 DeepSeek Flash 4.1（\texttt{deepseek-v4-1-flash-261017}），思考强度为 low，温度为 0.2。实验采用英文提示词，中文译文仅供阅读。
+
+\textbf{冻结指引的决策依据。} 下表概括实际英文校核稿的决策依据。每行描述一种可考虑的操作，模型结合当前工况权衡，行序不代表优先级。
+
+\begin{table}[htbp]
+\centering\small
+\caption{冻结指引中的决策依据与适用条件}\label{tab:468}
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+可见的初态迹象 & 可考虑的动作 & 限制条件 \\
+\midrule
+材料明显极化，参考场仍支持多条可能被削弱的路径 & 以 0.98 降低对比度 & 单凭灰度或体积分数不能确定方向 \\
+主路径明确但材料分散 & 以 1.02 增强对比度 & 若潜在的细弱备选连接可能受损，应放弃增强 \\
+某一连接填充不足，参考投票与桥接覆盖相互支持 & 在该目标补强，依据缺口和已有强化程度选择幅度 & 若仅有几何对齐证据，不能据此判定承载作用 \\
+目标明确缺材，另有参考支持弱、桥接覆盖低的合法供体 & 比较转移量与接收容量后选择定向转移 & 若移出材料可能损伤有用路径，放弃转移 \\
+原布局合理，或不同诊断相互冲突 & 保持固定初态 & 无需满足预设的调整比例 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{配对统计、暂停条件与解释范围}\label{app:E}
+\setcounter{equation}{0}
+
+历史对照复用相同工况已有的求解记录。S3 只在保持与降低对比度之间选择。Free V1 与 Free V2 的补强幅度、转移参数和输出规范也有差异。因此，跨版本对照评价整套初始化策略，不能把差异全部归因于提示词或蒸馏方式。
+
+对任一参照方法 $R$，逐工况定义省步量 $b_i=t_i(R)-t_i(M_S)$。为区分普遍的小幅收益与少数工况的大幅收益，报告平均省步、加速、持平和减速的工况数及去除最大收益工况后的均值。
+
+\begin{equation}\label{eq:E.1}
+\bar b=\frac1N\sum_i b_i,\qquad
+\bar b_{-\max}=\frac{\sum_i b_i-\max_i b_i}{N-1}.
+\end{equation}
+
+以工况为配对单位，有放回重抽样 5,000 次，每次保留 $N$ 对成绩，随机种子为 17。取重抽样平均省步的第 2.5 与 97.5 百分位数构造 95\% 区间。敏感性分析只用于解释结果，正式成绩保留全部工况。
+
+ID300 按固定前缀 \texttt{20261218/} 与工况组标识拼接后的 SHA256 升序执行。每 30 个工况完成后，对已计分的累计样本与相同工况下的 $F$ 进行比较。以下规则用于控制计算成本。
+
+\begin{table}[htbp]
+\centering\small
+\caption{同分布复测的分批暂停条件}\label{tab:495}
+\begin{tabularx}{\linewidth}{@{}P{.34\linewidth}L@{}}
+\toprule
+检查方式 & 暂停条件，任一项成立即可 \\
+\midrule
+单次累计检查 & 平均多用至少 15 步、净少收敛至少 3 个工况、柔度改善下降至少 0.05 个百分点，或缺少有效柔度终点 \\
+同一指标连续两次累计检查 & 平均多用至少 5 步、净少收敛至少 2 个工况，或柔度改善下降至少 0.01 个百分点 \\
+单批输出检查 & 30 个工况中至少 6 个工况没有获得有效模型输出 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+分批检查只决定是否继续运行，不能用于更新指引。实际复测完成了全部 300 个工况。置信区间描述当前工况与已锁定决策的抽样波动，未校正分批查看或历史重复使用测试集的影响。
+
+% ===== 本地归档索引（保留源文件相对路径，不进入排印稿） =====
+
+% ![图 1　两阶段蒸馏与在线应用](figures/c04_methods/01_distillation.svg)
+% **图 1　两阶段蒸馏与在线应用。** 离线阶段可利用完整求解轨迹。在线阶段只观察当前工况和初态，最终向求解器提交一个初始设计场。 [draw.io 源文件](figures/c04_methods/01_distillation.drawio)
+% ![图 2　数据集来源与嵌套关系](figures/c04_methods/02_datasets.svg)
+% **图 2　数据集来源与嵌套关系。** 动作训练集属于 Evidence800，Dev100 属于 Dev200。ID300 来自独立的同分布测试池。各子集的工况数不重复累加。 [draw.io 源文件](figures/c04_methods/02_datasets.drawio)
+% ![图 3　固定公式的学习与筛选](figures/c04_methods/03_formula.svg)
+% **图 3　固定公式的学习与筛选。** 本次复用历史提案，按同题回测成绩选定公式。 [draw.io 源文件](figures/c04_methods/03_formula.drawio)
+% ![图 4　同题动作试验与 Free V2 蒸馏](figures/c04_methods/04_free_v2.svg)
+% **图 4　同题动作试验与 Free V2 蒸馏。** 各动作从同一固定初态出发，以保持原解为基准衡量收益。 [draw.io 源文件](figures/c04_methods/04_free_v2.drawio)
+% ![图 5　在线决策与同题评价](figures/c04_methods/05_online.svg)
+% **图 5　在线决策与同题评价。** 输出无效或校验失败时沿用固定初态。求解结果不参与动作选择。 [draw.io 源文件](figures/c04_methods/05_online.drawio)
+% | 原始数据 | [来源与字段统计](../data/META64_stratified_3000_v1/source_metadata/dataset_statistics.json) · [物理分组与抽样](../data/META64_stratified_3000_v1/README_zh.md) · [训练抽样记录](../data/META64_stratified_3000_v1/selection.json) |
+% | 主集合 | [Train1000 原始清单](../data/META64_stratified_3000_v1/manifests/train1000.jsonl) · [800/200 划分](../standalone/InitSkill-Multiref-Campaign/data/PARTITION.json) · [ID300 抽样索引](../data/META64_uniform_1000_100_300_v3/SAMPLING.json) · [实际测试清单](../standalone/InitSkill-Multiref-ID300/data/test_id300.jsonl) |
+% | 轨迹与子集 | [Train1000 历史记录](../output/c04_four_f_id300/Train1000.json) · [开发集名单](../output/c04_four_f_id300/split/panels.json) · [动作训练集名单](../output/c04_adaptive_v1/folds.csv) |
+% | 固定公式 | [参照终态索引](../output/c04_joint_plan/Evidence800_targets.csv) · [独立复选记录](20261217_C04_固定F去重后Dev200三选一复核.md) · [冻结参数](../output/c04_fixed_reselect/final.json) · [公式执行器](../standalone/InitSkill-Multiref-ID300/c04_selective/design.py) |
+% | 动作试验 | [候选与查重清单](../output/c04_action_train/inventory.csv) · [同题收益](../output/c04_action_train/evidence.csv) · [方法实现](../standalone/InitSkill-Multiref-ID300/c04_action_train/README.md) |
+% | 经验蒸馏 | [教师提示词](../standalone/InitSkill-Multiref-ID300/c04_free_v2/prompts.py) · [六主题证据与复核](20261218_C04_FreeV2_蒸馏证据与核验.md) · [蒸馏程序](../standalone/InitSkill-Multiref-ID300/c04_free_v2/README.md) |
+% | 指引版本 | [模型英文原稿](../output/c04_free_v2/Skill_EN.md) · [实际测试英文校核稿](../output/c04_free_v2/Skill_EN_reviewed.md) · [中文校核稿](../output/c04_free_v2/Skill_ZH_reviewed.md) |
+% | 完整方法评价 | [ID300 冻结配置](../output/c04_free_v2_id300/locked.json) · [同题对照表](20261218_C04_FreeV2_ID300实时进度与对比.md) · [配对敏感性分析](20261218_C04_FreeV2_ID300配对敏感性.md) |
+
+\end{document}
