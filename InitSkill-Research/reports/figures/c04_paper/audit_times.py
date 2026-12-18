@@ -25,6 +25,12 @@ for r in data('times.csv'):
  put('validation' if m.startswith('A') else 'test_id',{'full':'F + skill'}.get(m,m),r['case'],r['status']=='converged',r['seconds'],r['source'].split('/')[1],r['stop_step'])
 for r in data('ood_coarse_times.csv'):
  put('test_ood','coarse',r['case'],r['status']=='converged',r['seconds'],'ood_archive',r['step'])
+from timing_pairs import verified_times
+for k,pair in verified_times().items():
+ for m,r in zip(('fixed','F + skill'),pair):
+  v=records['test_id',m,k]
+  assert v[1]==int(r['converged'])
+  v[:]=['ID300_Timing_Results',v[1],r['seconds'],'timed','ID300_F_pair']
 assert len(records)==6300
 with (P/'rerun.csv').open('w') as f:
  w=csv.writer(f);w.writerow(['split','method','case','archive','converged','eligible_seconds','timing_status','same_machine'])

@@ -29,3 +29,7 @@ dataset_counts.csv 含四组共 1900 个工况。load_run 和 support_run 分别
 在完整项目内使用 standalone/InitSkill-C04-CR300 的 Python 环境运行 `python sample_uniform_cr.py` 可单独复算图中三例高分辨率样本。该脚本调用原始求解器，无需大模型。默认输出为项目的 output/c04_sample_uniform_cr，已有求解结果将被复用。如需从头计算，可通过 C04_UNIFORM_CR 指定新的空目录。
 
 从几何连线法示例切换到 Uniform 时，ID300 的 030445、030190 和 CR300 的 000538 到第 500 步仍未收敛，分别改用 030708、030609、000421，受力节点数保持不变。CR300 共补跑六个候选（原三例及按既有基线收敛情况选出的三例备选），优先展示原工况。000158 和 000538 从检查点续跑，收敛步数按优化轨迹计算，重复计算的步不计入图中样本的迭代步数。示例不用于计时或方法排名。
+
+## ID300 配对计时
+
+执行 `python timing_pairs.py` 可核对 ID300_Timing_Results.zip 与 paired.csv，复算 300 对平均节时和 95% 区间（NumPy default_rng，种子 42，重抽样 5000 次）。若项目内有 standalone/C04_ID300_Timing，还会校验程序和输入哈希及逐工况参考值。audit_times.py 对 fixed 和 F + skill 使用此批结果覆盖 times.csv 的旧计时。
