@@ -22,4 +22,10 @@
 
 在本目录执行 `python sample_plot.py`（NumPy、PyMuPDF）可用 sample_cases.json 和 sample_density.npz 重建三份 draw.io 文件，并从其 XML 导出 PDF 和 PNG。此操作会覆盖手工编辑。sample_cases.json 中 original 为清单字段，load 和 support 每行依次为两个节点下标和两个分量。密度矩阵第一行对应底边。
 
-dataset_counts.csv 含四组共 1900 个工况。load_run 和 support_run 分别表示水平、竖直或对角方向有至少三个连续受力或支承节点。sample_extract.py 用于从完整项目归档重新提取，依赖 standalone 中的物理数据、output 中的训练轨迹与划分，以及 C04_PG1_ROOT 指向的几何连线法复测归档（下设 id、ood、cr）。仅重绘无需这些归档。
+dataset_counts.csv 含四组共 1900 个工况。load_run 和 support_run 分别表示水平、竖直或对角方向有至少三个连续受力或支承节点。sample_extract.py 用于从完整项目归档重新提取，依赖 standalone 中的物理数据、output 中的训练轨迹与划分、fixed20_selector_evolution_v2 下的 ID 和 OOD 均匀初态记录，以及 C04_UNIFORM_CR 指向的 CR300 均匀初态求解输出目录。仅重绘无需这些归档。
+
+样本图只采用 Uniform 收敛解。按图中每行从左到右的顺序，sample_cases.json 中的 key 对应 sample_density.npz 内同名数组，step 是收敛步。抽取时逐单元核对初始设计变量和物理密度均为目标体积分数，排除到 500 步仍未收敛的记录。训练集取 U.npz 的 rho_stop，ID300 与 OOD300 取 U/state_final.npz 的 density，CR300 取 uniform/result.json 指向的收敛步检查点的 density。对 CR300 仅补算示例候选，不用于估算全组性能。
+
+在完整项目内使用 standalone/InitSkill-C04-CR300 的 Python 环境运行 `python sample_uniform_cr.py` 可单独复算图中三例高分辨率样本。该脚本调用原始求解器，无需大模型。默认输出为项目的 output/c04_sample_uniform_cr，已有求解结果将被复用。如需从头计算，可通过 C04_UNIFORM_CR 指定新的空目录。
+
+从几何连线法示例切换到 Uniform 时，ID300 的 030445、030190 和 CR300 的 000538 到第 500 步仍未收敛，分别改用 030708、030609、000421，受力节点数保持不变。CR300 共补跑六个候选（原三例及按既有基线收敛情况选出的三例备选），优先展示原工况。000158 和 000538 从检查点续跑，收敛步数按优化轨迹计算，重复计算的步不计入图中样本的迭代步数。示例不用于计时或方法排名。

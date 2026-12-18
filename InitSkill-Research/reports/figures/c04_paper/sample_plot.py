@@ -82,20 +82,18 @@ for x,n in [(400,8),(720,32)]:
  txt(x+44,362,f'{n} × {n} elements',23,w=215)
 save('design_domain')
 for k,name in enumerate(['dataset_examples','dataset_transfer']):
- start(name,1180)
+ start(name,424)
  for i in range(6):
-  j=6*k+i;r=rows[j];z=r['original'];y=(i//3)*590+(i%3)*178
+  r=rows[6*k+i];y=(i//3)*216;x=10+337*(i%3)
   if i%3==0:
-   cell(0,y,1000,50,light)
-   txt(14,y+25,r['dataset']+f"     {r['n']} × {r['n']}",26,w=345)
-   txt(370,y+25,'原始工况字段',24)
-  y+=61
-  bc(12,y,154,r)
+   cell(0,y,1000,40,light)
+   txt(14,y+20,r['dataset']+f"     {r['n']} × {r['n']}",26,w=345)
+  else:
+   cell(x-16,y+50,1.5,154,'#c0d1dc')
+  y+=52
+  bc(x,y,148,r)
   rho=fields[r['key']][::-1];n=len(rho)
   png=pdf.Pixmap(pdf.csGRAY,n,n,np.rint(255*(1-rho)).clip(0,255).astype('uint8').tobytes(),0).tobytes()
-  cell(190,y,154,154,'none',extra='shape=image;image=data:image/png,'+base64.b64encode(png).decode()+';')
-  cell(190,y,154,154,'none','#829bac')
-  for idx,label in enumerate(['source_key = '+z['source_key'],f"load_nodes = {z['load_nodes']}      support_nodes = {z['support_nodes']}",f"volume_fraction = {z['volume_fraction']}"]):
-   txt(370,y+33+44*idx,label,24)
-  cell(0,y+165,1000,1,'#cbdbe4')
+  cell(x+160,y,148,148,'none',extra='shape=image;image=data:image/png,'+base64.b64encode(png).decode()+';')
+  cell(x+160,y,148,148,'none','#829bac')
  save(name)
