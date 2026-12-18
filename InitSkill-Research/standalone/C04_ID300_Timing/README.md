@@ -1,6 +1,17 @@
 # ID300 固定公式 F 与 F + skill 同机计时
 
+**论文主指标为 mean_all_seconds**。正式运行完成且 pairs 为 300 时，每种方法的 300 份实际用时相加后除以 300，包含达到上限的工况。
+
 本包包含 300 个工况，每个工况各有一份 F 和 F + skill 的初始设计变量，共 600 项。直接从已保存的初态做细网格有限元分析和最优性准则更新，无需原仓库、训练数据、模型接口或密钥。只测初始化完成后的求解时间，不能据此计算包含模型调用或参考构造的端到端时间。
+
+## 下载
+已登录 GitHub 时可直接[下载压缩包](https://github.com/hsksfje/topo/raw/main/InitSkill-Research/standalone/C04_ID300_Timing.zip)。若仓库要求登录，先在浏览器登录有权限的账号再下载。已登录 GitHub CLI 的终端也可执行以下命令，下载后解压。
+
+```bash
+gh api -H "Accept: application/vnd.github.raw+json" repos/hsksfje/topo/contents/InitSkill-Research/standalone/C04_ID300_Timing.zip > C04_ID300_Timing.zip
+```
+
+上面的二进制重定向命令适用于 Bash。Windows PowerShell 请用浏览器下载或用 curl.exe 下载公开文件。
 
 ## 在另一台设备上运行
 
@@ -29,7 +40,7 @@ python run.py full
 | summary.json | 两种方法的平均求解时间、平均收敛时间、收敛数、共同收敛样本数和配对节时 |
 | pair_*.json | 每个工况的两次独立结果，用于断点续跑 |
 
-mean_all_seconds 含收敛和达到 500 步上限的工况。mean_converged_seconds 只计本方法收敛的工况，供替换原论文收敛时间列。common_mean_seconds_saved_by_skill 在双方均收敛的工况上计算 F 用时减去 F + skill 用时，正值表示节省。all_mean_seconds_saved_by_skill 对全部工况计算同一差值。请先核对 pairs 为 300 及 reference_mismatches。不同平台的浮点误差可能改变停止步，差异会保留在 CSV 中，未按历史步数强行停止。
+mean_all_seconds 含收敛和达到 500 步上限的工况。mean_converged_seconds 只计本方法收敛的工况，只用于辅助分析。common_mean_seconds_saved_by_skill 在双方均收敛的工况上计算 F 用时减去 F + skill 用时，正值表示节省。all_mean_seconds_saved_by_skill 对全部工况计算同一差值。请先核对 pairs 为 300 及 reference_mismatches。不同平台的浮点误差可能改变停止步，差异会保留在 CSV 中，未按历史步数强行停止。
 
 ## 输入和计时范围
 
