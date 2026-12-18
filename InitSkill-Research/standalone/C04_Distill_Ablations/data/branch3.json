@@ -1,0 +1,380 @@
+{
+ "branch": "A3",
+ "direction": "Explore spatial agreement or another distinct mechanism.",
+ "champion": null,
+ "champion_residual": null,
+ "feedback": {},
+ "prior": {},
+ "evidence": {
+  "probability": [
+   0.007642691878724108,
+   0.11909068577487558,
+   0.625,
+   0.875,
+   0.125,
+   0.6949147252512776,
+   0.9792269611637768,
+   0.875,
+   0.125,
+   0.43012568337465235,
+   0.9750535799033702,
+   0.875,
+   0.125,
+   0.375,
+   0.9939954733741324,
+   0.875
+  ],
+  "support": [
+   530,
+   792,
+   0,
+   0,
+   0,
+   792,
+   633,
+   0,
+   0,
+   165,
+   199,
+   0,
+   0,
+   0,
+   169,
+   0
+  ],
+  "cases": 792,
+  "fingerprint": "dae38ce659478a5e1969e0981ce497ca6be8e26213398cea7ef7783d6e66b096"
+ },
+ "observations": [
+  {
+   "pattern": "Fastest endpoint keeps a narrow bottom-left spine and clears much of the central diagonal relative to PG1/stress, with left-column gains in rows 1,4,14 and losses where the reference stays uniformly high.",
+   "risk": "Counterexample: E3 ref0 row0 x1 is a loss even though lower rows are mostly cleared, so the spine-clearing rule is conditional rather than universal.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast high-value bands often gain where reference skeleton remains low, but trailing low-value rows can lose.",
+   "risk": "Broad fast A/9 bands can overstate convergence when PG1/coarse endpoints are weak or censored.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint adds high-value cells on sparse high-gradient channels, but gains are local and not uniform against coarse/stress references",
+   "risk": "Loss counterexamples occur where coarse reference keeps sustained high bands, e.g. E25 ref1 x1 and E30 ref1 x9; local gains do not guarantee global convergence",
+   "verified": 7
+  },
+  {
+   "pattern": "STRESS_TRAJ_B025 has lowest mean capped steps and 12/12 true convergence; fast-grid deviations from references are sparse local bands.",
+   "risk": "Counterexample: faster convergence can worsen terminal compliance (e.g. E41/E44), so do not branch on case identity.",
+   "verified": 6
+  },
+  {
+   "pattern": "Default PG1-like baselines minimize all-case capped steps (mean 245.1 vs coarse 256.3, stress 247.9); stress is the robust fallback when PG1 censors, and coarse is not generally preferred despite occasional step wins.",
+   "risk": "Counterexample: E55 PG1 and coarse are censored at 500 while stress converges at 390; E54 coarse has 165 steps vs PG1 403; E56 coarse 69 vs PG1 279, so a coarse/stress switch can beat PG1 on individual cases.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast endpoint tends to raise load-facing upper/left bands by at least one tenth while occasionally losing a tenth in reference-supported lower-left cells; compare only blocks where fast differs from the indexed initial reference by >0.03.",
+   "risk": "Counterexample: E61 ref0 y1 x0 and E63 ref1 y0 x8 show fast below the reference, so the shift is not uniformly dominant and depends on support/load placement.",
+   "verified": 5
+  },
+  {
+   "pattern": "Short observation: fast-ref deviations cluster at left-edge/high-contrast cells, with signs depending on reference and endpoint.",
+   "risk": "Counterexample: a cell can gain versus one reference and lose versus another, so aggregate gains are not uniformly safe.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint often raises digits along load/support-facing edge bands relative to PG1, coarse, or stress references, while leaving interior cells low; edge gains are conditional rather than uniform.",
+   "risk": "E86 ref0 bottom-left is a counterexample: fast is lower than PG1 there despite PG1 converging, so edge-high patterns can lose at low-support corners; E92 also shows PG1 convergence can exceed U despite fast edge highs.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast endpoint sharpens boundary digits versus initial references: high cells gain and low cells lose by at least one tenth, often at support/load-edge branches.",
+   "risk": "Counterexample: the same boundary region can move opposite or match the coarse reference, so a single-cell gain/loss is not a safe branch rule.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fastest endpoint often fills load-to-support corridors with high A/9 cells, raising values where PG1/coarse refs are low, but upper/boundary tips can be underfilled.",
+   "risk": "Counterexample: some boundary cells drop below the indexed reference, so corridor gains do not guarantee uniform improvement.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint tends to raise local high-compliance cells near load-support interfaces while suppressing background regions, but the sign and size are reference-dependent.",
+   "risk": "E122 versus PG1 at (y=0,x=0) is a loss, showing background suppression can outweigh nearby interface gains.",
+   "verified": 7
+  },
+  {
+   "pattern": "COARSE30_MPC default: lowest all-case mean capped steps and full true convergence, but terminal compliance is not uniformly better than Uniform.",
+   "risk": "Counterexample E139: COARSE30_MPC has lower terminal compliance than Uniform despite faster convergence; E136 and E144 also show compliance regressions.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fastest endpoint often raises mid/interior A-cells versus refs, but drops left/edge plateau cells; judge by cell checks, not alias identity.",
+   "risk": "Counterexamples E145/E154/E156 have fast 0 at left boundary where refs have 3-5, so local gains can coexist with worse capped steps or convergence.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast-vs-reference shifts are cell-local: bottom-left losses dominate sparse/moderate support, while dense-support cases can flip to gains; compare only the same-cell fast digit against the indexed reference.",
+   "risk": "Counterexample: E162 ref2 y0 x0 is a bottom-left gain versus stress, whereas E157/E158 show bottom-left losses, so a blanket lower-than-reference rule fails.",
+   "verified": 5
+  },
+  {
+   "pattern": "Fastest true endpoints gain mainly along high-volume skeleton corridors and upper-left load paths, while PG1 is the strongest initial reference overall: lowest mean capped steps with 11/12 true convergence and compliance near or better than Uniform.",
+   "risk": "Counterexample pattern: sparse low-volume branching can invert the ranking, where PG1 is censored while coarse/stress converge, and stress can still censor cases with apparent fast-endpoint gains.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint often raises activated diagonal/edge cells relative to PG1/coarse/stress, but left-edge saturation can favor coarse.",
+   "risk": "E188 row 4 col 0 is a counterexample: fast digit 7 is below coarse ref1 digit 9, so gains are conditional on reference and cell location.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fastest-endpoint gains cluster at branch/high-gradient cells, while broad reference plateaus often make the same cells losses; compare cellwise only, not temporal dynamics.",
+   "risk": "A local gain can coexist with a slower or censored endpoint (for example E194), so single-block gains are not evidence of overall fastest convergence.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint shows local high-cell gains over PG1/coarse, mainly at row 0 and mid rows; gains are conditional on references staying low.",
+   "risk": "E207 ref1 y0 x3 is a counterexample: fast 7 is below coarse 9 at a high-value cell.",
+   "verified": 8
+  },
+  {
+   "pattern": "Short observation: fastest endpoint often exceeds the low PG1 reference on cells near support edges or high-contrast boundaries; interior edge-adjacent cells can still lose where the reference is already high.",
+   "risk": "Counterexample: E217 ref0 y1 x5 has fast 3 vs PG1 5, and E218 ref0 y7 x14 has fast 7 vs PG1 A, so local edge gains can reverse into losses.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint generally raises mid/upper-support digits above PG1, coarse, and stress references, while dropping low-load edge digits; gains are conditional on unsaturated reference cells.",
+   "risk": "Losses occur where the reference is already saturated or support orientation reverses (e.g. E229 edge loss, E232 mid-block tradeoff), so the pattern is not universal.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint gains cluster on high-value ridges but can lose in low-compliance tails; local gains are not globally safe.",
+   "risk": "Counterexample: E244 and E247 show fast-endpoint gains on some ridge cells alongside losses/tail mismatches versus the same reference family.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast endpoint often raises load-path/central cells and trims boundary/support cells; gains concentrate near ridges, losses at sparse-support edges.",
+   "risk": "Conditional counterexample: E264's fastest true endpoint is PG1 but its stress endpoint is censored at 500, so cell-level gains do not guarantee robust convergence.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fastest endpoint usually matches coarse/stress in high-A upper-left corridors while flattening PG1's uniform mid/right cells: it gains A/9 cells at left/top support and loses isolated edge cells versus coarse/stress. Local 8x8 median-fast-quality windows with A-level corridors support this; absent windows plus low volume give mixed/censored counterexamples.",
+   "risk": "High-A boundary clusters can be reference artifacts or overfit; E267/E271/E276 show fast-vs-coarse/stress edge losses or censoring despite local A gains, so every A gain is not convergence evidence.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fastest endpoint often shifts boundary/interface cells by at least 0.1 versus PG1, coarse, or stress; gains and losses coexist, so inspect both sides before accepting a local gain.",
+   "risk": "Counterexample: E279 ref1 x6 y0 is lower in the fast endpoint than in coarse, showing a local loss even where surrounding cells gain.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoints commonly raise corner/edge cells above the initial reference, while central braid cells can move either way; verify gains against PG1, coarse, and stress plus at least one lowest-compliance counterexample.",
+   "risk": "E296 ref0 (PG1, the lowest compliance endpoint for that case) has a central loss at y=0,x=5; E293 shows censoring under non-stress baselines, so corner gains do not guarantee step reduction or true convergence.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint keeps interior ridges but often sacrifices low-corner and boundary cells versus PG1/coarse/stress; gains cluster where references are flat mid-level, while losses are common at saturated low edges. Conditional tradeoff: coarse/stress can outperform on convergence despite local fast gains.",
+   "risk": "Counterexample: local fast gains do not guarantee lower capped steps or higher true convergence; e.g., E302 has interior gain versus coarse but coarse/stress still converge better overall.",
+   "verified": 7
+  },
+  {
+   "pattern": "Local fast-vs-reference digit gaps exceed 0.03, with both gains and losses in adjacent blocks.",
+   "risk": "Counterexample: a single-cell gain can reverse under another reference or the lowest-compliance endpoint, so do not generalize from isolated blocks.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fixed COARSE30_MPC gives 12/12 true convergence and is the fastest converged endpoint in 5/12 cases; capped mean steps are close to Uniform but censoring is avoided.",
+   "risk": "Step-first mean capped steps still favors U (228.4 vs 233.2), and COARSE is much slower on counterexamples such as E325 (306 vs STRESS 105) and E329 (302 vs PG1 138), so it is not uniformly fastest.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint often beats coarse/stress in high-compliance cores but drops below PG1 at low-left boundary cells.",
+   "risk": "Counterexample: E338/E340 gains vs coarse/stress do not carry to PG1, while E344 shows a boundary loss; gains are reference-conditional.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast true endpoints keep A/9 diagonal load paths and zero low-load branch quadrants; gains cluster where references retain uniform 2-5 filler.",
+   "risk": "Sparse oblique multi-load supports can under-fill: E353 censors U/PG1 despite coarse/stress convergence, and E360 censors three endpoints.",
+   "verified": 6
+  },
+  {
+   "pattern": "short observation: fastest-endpoint cells differ sharply from initial references, often with local high-compliance blocks but variable terminal risk",
+   "risk": "counterexample: high fast cells can coincide with censoring or weaker true convergence, so do not treat a single block as reliable",
+   "verified": 8
+  },
+  {
+   "pattern": "Prefer COARSE30_MPC: lowest mean capped steps with all cases converged; fastest-cell checks show where it differs from references.",
+   "risk": "Counterexample: coarse can converge but be slower or lower-compliance than PG1/U on some low-volume cases; do not assume every coarse gain is a terminal compliance gain.",
+   "verified": 8
+  },
+  {
+   "pattern": "fastest endpoint often raises active branch/support cells and lowers sparse tail cells versus PG1/coarse/stress refs, but only locally",
+   "risk": "counterexample: E388 COARSE30 censored and E392 U/PG1/stress censored despite high fast branch values; local fast gain does not ensure all-case capped-step or compliance ranking",
+   "verified": 7
+  },
+  {
+   "pattern": "short observation",
+   "risk": "E405 PG1 censors at 500 steps while U converges at 257, so a short-window fastest endpoint can be misleading without convergence filtering.",
+   "verified": 6
+  },
+  {
+   "pattern": "COARSE30_MPC gives the lowest all-case mean capped steps (175.0) with 11/12 converged; stress only helps the main branch-heavy censoring failure.",
+   "risk": "Counterexample E414: COARSE30_MPC censored at 500 while STRESS_TRAJ_B025 converged at 465, so branch-heavy cases can reverse the speed ranking.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint often raises branch-adjacent digits and lowers peripheral digits versus indexed refs; checks target lowest-compliance refs where available.",
+   "risk": "Counterexample: boundary high digits in refs can make fast values look like losses even when convergence is better; do not infer temporal dynamics.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint often raises lower-edge high-compliance cells but can lower adjacent ridge cells relative to reference endpoints.",
+   "risk": "Local gain cells do not ensure convergence; censoring can persist even when lower-edge cells improve versus coarse/reference.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast grids usually sharpen central A/9 load bands versus PG1, coarse and stress, but edge cells can be lower.",
+   "risk": "Non-monotone: E456 loses bottom-left versus PG1 and stress is censored; E455 PG1 converged 426 vs fast 111.",
+   "verified": 7
+  },
+  {
+   "pattern": "short observation: fast endpoints often shift lower-left branch cells away from the initial reference, with local gains on some cells and losses on others; use cell-level >0.03 only as local evidence, not a global rule.",
+   "risk": "counterexample: lower-left gain is not universal; several cases lose at y0,x0 relative to PG1, so the same block can reverse by reference or case.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint lifts supported central cells over references; branch-rich supports can censor despite gains.",
+   "risk": "counterexample",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast endpoint gains over refs in broad central bands, but loses at sparse boundary cells; prefer broad-support, low-width skeletons.",
+   "risk": "E483 is a counterexample: sparse low-volume support lets coarse ref beat fast in several cells.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fastest true endpoint often beats stress but can lose to PG1/coarse; fastest does not imply lowest compliance.",
+   "risk": "Counterexample: E493 fastest loses 0.044 to PG1; E501 fastest loses 1.93 to COARSE; E498 tied fastest PG1 loses 0.033 to stress.",
+   "verified": 2
+  },
+  {
+   "pattern": "Fast endpoint usually lifts central/right plume cells relative to refs, with edge/upper-row losses.",
+   "risk": "Counterexample: E508 has coarse gains but lower convergence than Uniform; E511 row1 x9 loses vs coarse despite stress convergence.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint tends to shift sparse boundary cells by at least one tenth versus PG1/coarse/stress refs, with interior cells often moving the other way.",
+   "risk": "Local gains can be counterexamples: E520 and E526 show censoring or ref-specific convergence, so a fast-cell improvement is not a global success.",
+   "verified": 7
+  },
+  {
+   "pattern": "Common fast endpoint: high bottom-left/central digits (A/9/8) replace uniform 2/3/4 references; top rows often stay low, favoring convergence when stress/coarse are not censored.",
+   "risk": "Counterexample: E531 fast bottom row is all 0 versus stress ref 1s and stress is censored; E537 fast lowers coarse digits at x10-13 while coarse convergence is low, so lower-left high digits alone are insufficient.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast-endpoint cell deltas over 0.03 cluster at support/load-facing edges: gains often raise boundary digits vs PG1/coarse, while losses refill central spans; compare only to the matched reference index.",
+   "risk": "Counterexample: E543 PG1 is censored and E550 COARSE30_MPC is censored despite favorable fast-cell digits; E552 converges 60 for all outcomes, so low steps alone do not imply robustness.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint gains cluster in high-digit interior/right cells versus PG1, coarse, and stress references, while left-edge cells can lose; compare cellwise only, never by case identity or future outcome.",
+   "risk": "E553 fast is 0 at y=0,x=6 versus PG1 2, so high-digit gains are not uniform and can reverse within the same grid.",
+   "verified": 6
+  },
+  {
+   "pattern": "short observation: fastest endpoint can exceed PG1/coarse/stress at isolated cells, but sign and magnitude invert across aliases and within the same alias across references",
+   "risk": "counterexample: a single-cell gain versus one reference does not imply gain versus another reference or lower censoring/failures",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast endpoint gains in mid-left high-compliance bands but loses at bottom-left edges against stress/coarse references.",
+   "risk": "E578 stress bottom-left loss and E588 censoring show edge losses can outweigh local mid-grid gains.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint shifts support-edge cells by >=1 tenth versus refs; gains can reverse against coarse/stress.",
+   "risk": "E600 has fast-vs-PG1 gain at y15 x4 but PG1 is censored, so local gain does not ensure true fast convergence.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast true endpoint often raises terminal compliance over PG1/coarse along trunk cells, but boundary and branch cells can lose; stress can censor in branching cases, so prefer low-branch robust cases.",
+   "risk": "Counterexample: boundary losses can overturn trunk gains, and stress censor can occur despite apparent fast-endpoint gains; do not branch on identity or future information.",
+   "verified": 5
+  },
+  {
+   "pattern": "Fast endpoints often gain at lower-left support cells versus all three initial refs, but central and low-left losses occur in some cases; PG1 minimizes capped steps while stress gives only sporadic compliance gains.",
+   "risk": "E624 and E622 show fast-endpoint losses versus PG1 at low-left cells, so the gain pattern is not uniform.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast maps tend to gain by raising central/lower-edge cells toward 9/A while thinning low-value fields, but the same edits hurt when they zero PG1-connected bridge cells near sparse rows.",
+   "risk": "E633 is a counterexample: PG1 converged at 213 steps while U, COARSE30_MPC, and STRESS_TRAJ_B025 were censored at 500; the row-0 drops at x4 and x7 sit on a sparse bridge.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint often raises top/sparse corner cells but loses bottom-left mass versus PG1, stress, and coarse references.",
+   "risk": "Censoring counterexamples: PG1 or stress can be censored while local fast gains appear, and lowest-compliance coarse/stress endpoints can invert the sign.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fastest true endpoint is usually the Uniform pattern on capped steps; local gains are cell-specific and often reverse, while coarse/stress are only sporadically faster and can censor.",
+   "risk": "Counterexample: E650 and E659 show stress/coarse can hit 500 censored steps despite favorable local cells; E651 PG1 has higher compliance but slower convergence.",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint commonly lifts selected bottom-left/central cells above PG1/stress (E661, E664) but can fall below the lowest-compliance reference at boundary cells (E662 vs coarse, E665 vs PG1); use cell-level checks rather than a global shading rule.",
+   "risk": "Counterexample: E662 has coarse as the lowest-compliance endpoint yet the fast grid loses at its lower-left corner, while E665 loses versus PG1 at bottom-left despite PG1 being the lowest-compliance endpoint.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint sharpens high-conductivity support bands and suppresses low-value cells; gains cluster near active axes, while losses occur where reference grids are uniformly moderate.",
+   "risk": "Local gains can coexist with censoring or slow true convergence (e.g., E675 stress, E676 U, E682 PG1/stress, E683 U/coarse), so cell gain alone is not sufficient.",
+   "verified": 6
+  },
+  {
+   "pattern": "Fast endpoint tends to gain over the lowest-compliance reference on lower-edge and central branch cells, but loses on nearby interior cells.",
+   "risk": "E692 is a counterexample: a large fast-vs-stress gain at the top-left corner does not make it faster than PG1, so edge gain alone is insufficient.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fast-grid high digits often exceed PG1/coarse/stress references, while low fast digits against high reference digits mark losses; gaps do not guarantee convergence.",
+   "risk": "Counterexample: E708 has a large fast-over-stress gain yet Uniform is censored; E702 also shows large fast-reference gaps with Uniform censored.",
+   "verified": 7
+  },
+  {
+   "pattern": "Uniform endpoint has the lowest all-case mean capped steps and the most true convergences; use converged fast/quality agreement, and treat high fast-grid digits as local evidence only, not as a censoring-free guarantee.",
+   "risk": "Counterexample E716: fast has a strong A-vs-4 gain over the stress reference at a block, but PG1, coarse, and stress all censor while Uniform converges; E711 similarly gains over PG1/coarse/stress at blocks but only Uniform converges.",
+   "verified": 5
+  },
+  {
+   "pattern": "Fast endpoint often tracks sparse coarse/stress rows and gains over PG1 in plume cores, but lower-left boundary cells can be lower than PG1 despite faster convergence.",
+   "risk": "Counterexample: E730/E732 converge faster but lose >0.03 vs PG1 at lower-left cells, so fastest endpoint does not imply cellwise dominance.",
+   "verified": 7
+  },
+  {
+   "pattern": "Fastest endpoint shows mixed per-cell gains and losses versus the lowest-compliance reference; use local cell deltas, not uniform dominance.",
+   "risk": "Counterexamples exist where fast undercuts the reference despite other gains, so gains are not uniform across cases.",
+   "verified": 8
+  },
+  {
+   "pattern": "Default to COARSE30_MPC for fastest true endpoints; switch to STRESS_TRAJ_B025 for low-volume single-load cases and avoid COARSE when branch_cells>20 with high skeleton.",
+   "risk": "COARSE can censor at 500 on mid-volume high-skeleton cases (E747), and branch-free PG1 can beat COARSE (E750).",
+   "verified": 8
+  },
+  {
+   "pattern": "Fast endpoint tends to raise sparse bottom/left boundary cells over PG1 and coarse references, while top-row cells often show losses versus PG1; use only as a local comparison, not a temporal signal.",
+   "risk": "Counterexample: strong boundary gain can coexist with censoring or low convergence (e.g. E758/E768), and top-row loss can reverse elsewhere, so a single boundary pattern is insufficient.",
+   "verified": 6
+  },
+  {
+   "pattern": "Use fast-endpoint cells only when they exceed an initial coarse/stress reference by at least 0.1; otherwise keep the safer reference path. Fast gains are common versus coarse, but fast can coincide with censored stress/quality while coarse is the only converged endpoint.",
+   "risk": "When coarse is the sole converged outcome and fast matches the censored stress/quality pattern, fast-only selection is unsafe; the fastest-looking grid is not a reliable endpoint by itself.",
+   "verified": 6
+  },
+  {
+   "pattern": "Short observation: fastest endpoint differs from initial references mainly along skeleton-edge cells; cite explicit cell gains/losses versus refs 0/1/2.",
+   "risk": "Counterexample: E785 is mixed-direction, with fast row0 x7 above ref1 while other cells fall below ref0, so a single global gain/loss direction is unsafe.",
+   "verified": 7
+  }
+ ]
+}
