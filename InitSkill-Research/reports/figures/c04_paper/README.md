@@ -15,3 +15,11 @@
 ## 从项目原始归档重新提取
 
 只有原项目的 output 和 standalone 数据齐全时才需要这一步。extract.py 提取四种方法的轨迹，recover.py 回放学习基线并读取初始拓扑，physical.py 同时调用 timing.py 跟踪归档求解时间，summarize.py 从分布外回传包读取粗网格时间。重新提取后再执行上述复算命令。详见根目录的设备核查文档。
+
+## 设计域及工况样本
+
+用 diagrams.net 打开 design_domain.drawio、dataset_examples.drawio 和 dataset_transfer.drawio。网格、箭头、支承、标注均为独立对象。灰度图是从求解器导出的终态密度，作为 PNG 嵌入。手动修改后可在 draw.io 直接导出同名 PDF。
+
+在本目录执行 `python sample_plot.py`（NumPy、PyMuPDF）可用 sample_cases.json 和 sample_density.npz 重建三份 draw.io 文件，并从其 XML 导出 PDF 和 PNG。此操作会覆盖手工编辑。sample_cases.json 中 original 为清单字段，load 和 support 每行依次为两个节点下标和两个分量。密度矩阵第一行对应底边。
+
+dataset_counts.csv 含四组共 1900 个工况。load_run 和 support_run 分别表示水平、竖直或对角方向有至少三个连续受力或支承节点。sample_extract.py 用于从完整项目归档重新提取，依赖 standalone 中的物理数据、output 中的训练轨迹与划分，以及 C04_PG1_ROOT 指向的几何连线法复测归档（下设 id、ood、cr）。仅重绘无需这些归档。
